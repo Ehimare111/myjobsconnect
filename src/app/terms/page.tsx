@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SUPPORT_EMAIL, SUPPORT_PHONE } from "@/lib/support";
 
 export const metadata: Metadata = { title: "Terms and posting rules" };
 
@@ -20,7 +21,7 @@ export default function Terms() {
         <li>We check listings, but we can&apos;t verify every employer. Never pay to apply or to get a job.</li>
       </ul>
       <h2>Report a problem</h2>
-      <p>If a listing looks like a scam or breaks these rules, email us at the contact address shown on this page once it is set up, with the link to the job.</p>
+      <p>If a listing looks like a scam or breaks these rules, or you need help with your account, contact the myjobsconnect team. Call or WhatsApp <a href="tel:+2348058887621">{SUPPORT_PHONE}</a>, or email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. Include the link to the job if you&apos;re reporting one.</p>
     </div>
   );
 }

@@ -38,6 +38,6 @@ npm run dev
 
 ## Help chat
 
-- A "Help" button on every page opens an AI assistant (`/api/support`) that answers questions about using the site. It runs through Vercel AI Gateway (free tier, signed in automatically on Vercel), using `SUPPORT_MODEL` (default `anthropic/claude-haiku-5.5`) with fallbacks.
-- Optional env: `SUPPORT_EMAIL` for where the assistant sends people it can't help.
+- A "Help" button on every page opens an AI assistant (`/api/support`) that answers questions about using the site. It runs through Vercel AI Gateway (free tier, signed in automatically on Vercel), using `SUPPORT_MODEL` (default `google/gemini-2.5-flash-lite`, fallback `openai/gpt-4.1-nano`, both free tier).
+- Support contact (phone, WhatsApp, email) is set in `src/lib/support.ts` and shown on the Terms page.
 - Limits: 30 messages per visitor per day, last 10 messages of context, short replies.
