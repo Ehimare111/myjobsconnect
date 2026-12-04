@@ -52,14 +52,22 @@ const joobleSearch = unstable_cache(
   async (keywords: string, location: string): Promise<PartnerJob[]> => {
     const key = process.env.JOOBLE_API_KEY;
     if (!key) return [];
-    const res = await fetch(`https://jooble.org/api/${encodeURIComponent(key)}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ keywords, location, page: 1, ResultOnPage: 10 }),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-      cache: "no-store",
-    });
-    if (!res.ok) throw new Error(`Jooble ${res.status}`);
+    // Each Jooble country site issues its own key, so try the Nigerian host first.
+    const hosts = [process.env.JOOBLE_HOST || "ng.jooble.org", "jooble.org"];
+    let res: Response | null = null;
+    const errors: string[] = [];
+    for (const host of hosts) {
+      res = await fetch(`https://${host}/api/${encodeURIComponent(key.trim())}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ keywords, location, page: 1, ResultOnPage: 10 }),
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+        cache: "no-store",
+      });
+      if (res.ok) break;
+      errors.push(`${host} ${res.status} ${(await res.text()).slice(0, 120)}`);
+    }
+    if (!res?.ok) throw new Error(`Jooble ${errors.join(" | ")}`);
     const data = await res.json();
     return (Array.isArray(data?.jobs) ? data.jobs : []).map((j: Record<string, unknown>) => ({
       id: `jooble-${j.id}`,
@@ -91,18 +99,34 @@ async function careerjetSearch({ keywords, location }: PartnerQuery, v: Visitor)
     fragment_size: "200",
   });
   if (location) p.set("location", location);
-  const res = await fetch(`https://search.api.careerjet.net/v4/query?${p}`, {
-    headers: {
-      Authorization: `Basic ${Buffer.from(`${key}:`).toString("base64")}`,
-      Referer: process.env.NEXT_PUBLIC_SITE_URL || "https://myjobsconnect.co",
-    },
+  const site = process.env.NEXT_PUBLIC_SITE_URL || "https://myjobsconnect.co";
+  let res = await fetch(`https://search.api.careerjet.net/v4/query?${p}`, {
+    headers: { Authorization: `Basic ${Buffer.from(`${key.trim()}:`).toString("base64")}`, Referer: site },
     signal: AbortSignal.timeout(TIMEOUT_MS),
     cache: "no-store",
   });
-  if (!res.ok) throw new Error(`Careerjet ${res.status}`);
+  if (res.status === 401 || res.status === 403) {
+    // Older Careerjet accounts have an affiliate ID instead of an API key.
+    const first = `${res.status} ${(await res.text()).slice(0, 120)}`;
+    const legacy = new URLSearchParams(p);
+    legacy.set("affid", key.trim());
+    legacy.set("pagesize", "10");
+    legacy.set("url", site);
+    res = await fetch(`http://public.api.careerjet.net/search?${legacy}`, { headers: { Referer: site }, signal: AbortSignal.timeout(TIMEOUT_MS), cache: "no-store" });
+    if (!res.ok) throw new Error(`Careerjet v4 ${first} | legacy ${res.status}`);
+    const d = await res.json().catch(() => null);
+    if (d?.type !== "JOBS") throw new Error(`Careerjet v4 ${first} | legacy ${JSON.stringify(d)?.slice(0, 120)}`);
+    return mapCareerjet(d.jobs);
+  }
+  if (!res.ok) throw new Error(`Careerjet ${res.status} ${(await res.text()).slice(0, 120)}`);
   const data = await res.json();
   if (data?.type !== "JOBS" || !Array.isArray(data.jobs)) return [];
-  return data.jobs.map((j: Record<string, unknown>, i: number) => ({
+  return mapCareerjet(data.jobs);
+}
+
+function mapCareerjet(jobs: unknown): PartnerJob[] {
+  if (!Array.isArray(jobs)) return [];
+  return jobs.map((j: Record<string, unknown>, i: number) => ({
     id: `careerjet-${i}-${safeUrl(j.url)}`,
     title: clean(j.title),
     company: clean(j.company),
