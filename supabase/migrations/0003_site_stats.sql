@@ -12,11 +12,12 @@ insert into public.site_stats (id) values (1) on conflict do nothing;
 alter table public.site_stats enable row level security;
 
 drop policy if exists "Anyone can read published numbers" on public.site_stats;
-create policy "Anyone can read published numbers" on public.site_stats
-  for select using (published or public.is_admin());
-
+create policy "Anyone can read published numbers" on public.site_stats for select to anon, authenticated using (published);
+drop policy if exists "Admins can read numbers" on public.site_stats;
+create policy "Admins can read numbers" on public.site_stats for select to authenticated using (public.is_admin());
 drop policy if exists "Admins can update numbers" on public.site_stats;
-create policy "Admins can update numbers" on public.site_stats
-  for update using (public.is_admin()) with check (public.is_admin());
+create policy "Admins can update numbers" on public.site_stats for update to authenticated using (public.is_admin()) with check (public.is_admin());
+revoke update on public.site_stats from anon;
 
-grant select, update on public.site_stats to anon, authenticated;
+grant select on public.site_stats to anon, authenticated;
+grant update on public.site_stats to authenticated;
