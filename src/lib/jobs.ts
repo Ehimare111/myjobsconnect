@@ -65,6 +65,7 @@ export function addDays(day: string, n: number) {
   return t.toISOString().slice(0, 10);
 }
 export const endOfLagosDay = (day: string) => new Date(`${day}T23:59:59+01:00`).toISOString();
-export function closingDate(iso: string, month: "long" | "short" = "long") {
-  return new Date(iso).toLocaleDateString("en-NG", { timeZone: "Africa/Lagos", day: "numeric", month, year: "numeric" });
+// Closing dates are shown as DD/MM/YY, e.g. 03/01/27.
+export function closingDate(iso: string) {
+  return new Date(iso).toLocaleDateString("en-GB", { timeZone: "Africa/Lagos", day: "2-digit", month: "2-digit", year: "2-digit" });
 }

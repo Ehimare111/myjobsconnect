@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import JobForm from "@/components/JobForm";
-import { daysAgo, type Job } from "@/lib/jobs";
+import { closingDate, daysAgo, type Job } from "@/lib/jobs";
 import { requireAdmin } from "@/lib/admin";
 import { saveJob } from "../../actions";
 import StatusButtons from "../../StatusButtons";
@@ -30,7 +30,7 @@ export default async function EditJob({ params, searchParams }: PageProps<"/admi
         <JobForm action={saveJob} job={job} submitLabel="Save changes" />
       </div>
       <aside className="box" style={{ position: "static" }}>
-        <p style={{ marginTop: 0 }}><span className={`status ${job.status === "live" ? "live" : ""}`}>{job.status[0].toUpperCase() + job.status.slice(1)}</span> · posted {daysAgo(job.created_at).toLowerCase()} · expires {new Date(job.expires_at).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" })}</p>
+        <p style={{ marginTop: 0 }}><span className={`status ${job.status === "live" ? "live" : ""}`}>{job.status[0].toUpperCase() + job.status.slice(1)}</span> · posted {daysAgo(job.created_at).toLowerCase()} · closes {closingDate(job.expires_at)}</p>
         <p><Link href={`/jobs/${job.id}`}>View on the site</Link></p>
         <StatusButtons job={job} back />
         <h2 style={{ fontSize: 18, marginBottom: 6 }}>Applicants ({apps.length})</h2>

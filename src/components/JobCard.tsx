@@ -23,7 +23,7 @@ export default function JobCard({ job }: { job: Job }) {
       <div className="side">
         <div className="pay">{pay(job)}</div>
         <div className="when">{daysAgo(job.created_at)}</div>
-        <div className="when">Closes {closingDate(job.expires_at, "short")}</div>
+        <div className="when">Closes {closingDate(job.expires_at)}</div>
       </div>
     </Link>
   );
