@@ -39,17 +39,15 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     ? query.order("salary_max", { ascending: false, nullsFirst: false })
     : query.order("created_at", { ascending: false });
   const from = (page - 1) * PER_PAGE;
-  const [{ data, count, error }, { data: facets }, { data: stats }] = await Promise.all([
+  const [{ data, count, error }, { count: facetCount }, { data: stats }] = await Promise.all([
     query.range(from, from + PER_PAGE - 1),
-    supabase.from("jobs").select("industry").eq("status", "live").gt("expires_at", now),
+    supabase.from("jobs").select("id", { count: "exact", head: true }).eq("status", "live").gt("expires_at", now),
     // Only published numbers are readable by visitors (row-level security).
     supabase.from("site_stats").select("open_jobs, employers, added_today").eq("id", 1).eq("published", true).maybeSingle(),
   ]);
   const jobs = (data ?? []) as Job[];
   const total = count ?? 0;
-  const all = facets ?? [];
-  const byInd: Record<string, number> = {};
-  for (const f of all) byInd[f.industry] = (byInd[f.industry] || 0) + 1;
+  const anyJobs = (facetCount ?? 0) > 0;
   const nFilters = industries.length + types.length + (level ? 1 : 0);
 
   const link = (set: { page?: number; sort?: string }) => {
@@ -64,9 +62,9 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const showPartners = partnersConfigured() && page === 1;
   const emptyBox = (
     <div className="empty">
-      <strong>{all.length ? "No jobs match these filters." : "No jobs posted yet."}</strong><br />
-      {all.length ? "Try a different keyword or clear a filter." : "Be the first employer to post, it's free."}<br /><br />
-      <Link className="btn ghost" href={all.length ? "/" : "/post"}>{all.length ? "Clear filters" : "Post a job"}</Link>
+      <strong>{anyJobs ? "No jobs match these filters." : "No jobs posted yet."}</strong><br />
+      {anyJobs ? "Try a different keyword or clear a filter." : "Be the first employer to post, it's free."}<br /><br />
+      <Link className="btn ghost" href={anyJobs ? "/" : "/post"}>{anyJobs ? "Clear filters" : "Post a job"}</Link>
     </div>
   );
 
@@ -134,7 +132,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
           <section>
             <div className="bar">
-              <h2>{total === 0 && showPartners ? "Jobs" : `${total} ${total === 1 ? "job" : "jobs"}`}{city ? ` in ${city}` : ""}{q ? ` for “${q}”` : ""}</h2>
+              <h2>Jobs{city ? ` in ${city}` : ""}{q ? ` for “${q}”` : ""}</h2>
               <div style={{ display: "flex", gap: 8 }}>
                 <Link className="btn ghost small" href={link({ sort: sort === "pay" ? "new" : "pay" })}>
                   {sort === "pay" ? "Sort: highest pay" : "Sort: newest"}
@@ -166,7 +164,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <p className="co" style={{ margin: "0 0 12px" }}>Every sector, one place.</p>
           <div className="cats">
             {INDUSTRIES.map((i) => (
-              <Link className="cat" key={i} href={`/?industry=${encodeURIComponent(i)}`}>{i}<span>{byInd[i] || 0}</span></Link>
+              <Link className="cat" key={i} href={`/?industry=${encodeURIComponent(i)}`}>{i}</Link>
             ))}
           </div>
         </div>
