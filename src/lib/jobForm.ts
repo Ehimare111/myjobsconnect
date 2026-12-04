@@ -1,4 +1,4 @@
-import { CITIES, INDUSTRIES, JOB_TYPES, LEVELS } from "@/lib/jobs";
+import { addDays, CITIES, endOfLagosDay, INDUSTRIES, JOB_TYPES, lagosDay, LEVELS, MAX_OPEN_DAYS } from "@/lib/jobs";
 
 // Validates the job form and returns the database fields, or an error message.
 export function parseJobForm(form: FormData): { error: string } | { fields: Record<string, unknown> } {
@@ -14,6 +14,11 @@ export function parseJobForm(form: FormData): { error: string } | { fields: Reco
   const min = parseInt(v("salary_min").replace(/[^\d]/g, "")) || null;
   const max = parseInt(v("salary_max").replace(/[^\d]/g, "")) || null;
   if (min && max && min > max) return { error: "The salary 'from' amount should be lower than 'to'." };
+  const today = lagosDay();
+  const closes = v("expires_on") || addDays(today, 30);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(closes) || Number.isNaN(Date.parse(closes))) return { error: "Please choose a valid closing date." };
+  if (closes < today) return { error: "The closing date can't be in the past." };
+  if (closes > addDays(today, MAX_OPEN_DAYS)) return { error: `The closing date can be at most ${MAX_OPEN_DAYS} days from today.` };
   return {
     fields: {
       title: v("title").slice(0, 90),
@@ -26,6 +31,7 @@ export function parseJobForm(form: FormData): { error: string } | { fields: Reco
       salary_min: min,
       salary_max: max ?? min,
       description: v("description").slice(0, 5000),
+      expires_at: endOfLagosDay(closes),
       requirements: v("requirements").split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 15),
     },
   };

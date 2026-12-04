@@ -1,4 +1,5 @@
 "use server";
+import { addDays, endOfLagosDay, lagosDay } from "@/lib/jobs";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 
@@ -9,7 +10,11 @@ export async function setStatus(form: FormData) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return;
   const patch: Record<string, string> = { status };
-  if (status === "live") patch.expires_at = new Date(Date.now() + 30 * 86_400_000).toISOString();
+  if (status === "live") {
+    // Keep a closing date that is still ahead; otherwise reopen for 30 more days.
+    const { data: cur } = await supabase.from("jobs").select("expires_at").eq("id", id).maybeSingle();
+    if (!cur || new Date(cur.expires_at) <= new Date()) patch.expires_at = endOfLagosDay(addDays(lagosDay(), 30));
+  }
   await supabase.from("jobs").update(patch).eq("id", id).eq("employer_id", user.id);
   revalidatePath("/dashboard");
   revalidatePath("/");

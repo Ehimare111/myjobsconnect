@@ -53,3 +53,18 @@ export function avatar(company: string) {
   const initials = company.split(/\s+/).filter((w) => /^[A-Za-z]/.test(w)).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
   return { color: COLORS[Math.abs(h) % COLORS.length], initials: initials || "•" };
 }
+
+// Closing dates are whole days in Nigerian time (WAT, UTC+1). A job closes at the end of its closing day.
+export const MAX_OPEN_DAYS = 90;
+export function lagosDay(d: Date | string = new Date()) {
+  return new Date(d).toLocaleDateString("en-CA", { timeZone: "Africa/Lagos" }); // YYYY-MM-DD
+}
+export function addDays(day: string, n: number) {
+  const t = new Date(`${day}T12:00:00Z`);
+  t.setUTCDate(t.getUTCDate() + n);
+  return t.toISOString().slice(0, 10);
+}
+export const endOfLagosDay = (day: string) => new Date(`${day}T23:59:59+01:00`).toISOString();
+export function closingDate(iso: string, month: "long" | "short" = "long") {
+  return new Date(iso).toLocaleDateString("en-NG", { timeZone: "Africa/Lagos", day: "numeric", month, year: "numeric" });
+}

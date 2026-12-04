@@ -1,6 +1,6 @@
 "use client";
 import { useActionState } from "react";
-import { CITIES, INDUSTRIES, JOB_TYPES, LEVELS, type Job } from "@/lib/jobs";
+import { addDays, CITIES, INDUSTRIES, JOB_TYPES, lagosDay, LEVELS, MAX_OPEN_DAYS, type Job } from "@/lib/jobs";
 
 export type FormState = { error?: string; ok?: string };
 type Props = {
@@ -14,6 +14,9 @@ type Props = {
 
 export default function JobForm({ action, job = {}, email = "", submitLabel, pendingLabel = "Saving…", note }: Props) {
   const [state, run, pending] = useActionState<FormState, FormData>(action, {});
+  const today = lagosDay();
+  const current = job.expires_at ? lagosDay(job.expires_at) : "";
+  const closes = current && current >= today ? current : addDays(today, 30);
   return (
     <form action={run}>
       {job.id && <input type="hidden" name="id" value={job.id} />}
@@ -27,6 +30,7 @@ export default function JobForm({ action, job = {}, email = "", submitLabel, pen
         <div className="fld"><label htmlFor="level">Experience</label><select id="level" name="level" defaultValue={job.level ?? "Mid level"}>{LEVELS.map((t) => <option key={t}>{t}</option>)}</select></div>
         <div className="fld"><label htmlFor="salary_min">Monthly salary from (₦)</label><input id="salary_min" name="salary_min" inputMode="numeric" placeholder="200000" defaultValue={job.salary_min ?? ""} /></div>
         <div className="fld"><label htmlFor="salary_max">Monthly salary to (₦)</label><input id="salary_max" name="salary_max" inputMode="numeric" placeholder="300000" defaultValue={job.salary_max ?? ""} /></div>
+        <div className="fld"><label htmlFor="expires_on">Closing date *</label><input id="expires_on" name="expires_on" type="date" required min={today} max={addDays(today, MAX_OPEN_DAYS)} defaultValue={closes} /><small className="co">The last day to apply. The job comes down after this date.</small></div>
         <div className="fld full"><label htmlFor="description">Job description *</label><textarea id="description" name="description" required minLength={30} maxLength={5000} defaultValue={job.description} placeholder="What the role involves and who you're looking for." /></div>
         <div className="fld full"><label htmlFor="requirements">Requirements (one per line)</label><textarea id="requirements" name="requirements" maxLength={2000} style={{ minHeight: 100 }} defaultValue={(job.requirements ?? []).join("\n")} /></div>
       </div>

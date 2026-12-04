@@ -1,4 +1,5 @@
 "use server";
+import { addDays, endOfLagosDay, lagosDay } from "@/lib/jobs";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import type { FormState } from "@/components/JobForm";
@@ -31,7 +32,11 @@ export async function setJobStatus(form: FormData) {
   const status = String(form.get("status"));
   if (!["live", "closed", "hidden"].includes(status)) return;
   const patch: Record<string, string> = { status };
-  if (status === "live") patch.expires_at = new Date(Date.now() + 30 * 86_400_000).toISOString();
+  if (status === "live") {
+    // Keep a closing date that is still ahead; otherwise reopen for 30 more days.
+    const { data: cur } = await supabase.from("jobs").select("expires_at").eq("id", id).maybeSingle();
+    if (!cur || new Date(cur.expires_at) <= new Date()) patch.expires_at = endOfLagosDay(addDays(lagosDay(), 30));
+  }
   await supabase.from("jobs").update(patch).eq("id", id);
   refresh();
 }
