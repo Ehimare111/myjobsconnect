@@ -12,6 +12,7 @@ export type PartnerJob = {
   location: string;
   snippet: string;
   salary: string;
+  type: string;
   date: string | null;
   url: string;
   source: "Jooble" | "Careerjet";
@@ -76,6 +77,7 @@ const joobleSearch = unstable_cache(
       location: clean(j.location),
       snippet: clean(j.snippet).slice(0, 220),
       salary: clean(j.salary),
+      type: clean(j.type),
       date: isoOrNull(j.updated),
       url: safeUrl(j.link),
       source: "Jooble" as const,
@@ -133,6 +135,7 @@ function mapCareerjet(jobs: unknown): PartnerJob[] {
     location: clean(j.locations),
     snippet: clean(j.description).slice(0, 220),
     salary: clean(j.salary),
+    type: "",
     date: isoOrNull(j.date),
     url: safeUrl(j.url),
     source: "Careerjet" as const,

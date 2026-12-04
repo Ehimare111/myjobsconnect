@@ -61,6 +61,14 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     return `/?${u.toString()}`;
   };
   const pageLink = (p: number) => link({ page: p });
+  const showPartners = partnersConfigured() && page === 1;
+  const emptyBox = (
+    <div className="empty">
+      <strong>{all.length ? "No jobs match these filters." : "No jobs posted yet."}</strong><br />
+      {all.length ? "Try a different keyword or clear a filter." : "Be the first employer to post, it's free."}<br /><br />
+      <Link className="btn ghost" href={all.length ? "/" : "/post"}>{all.length ? "Clear filters" : "Post a job"}</Link>
+    </div>
+  );
 
   return (
     <>
@@ -124,7 +132,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
           <section>
             <div className="bar">
-              <h2>{total} {total === 1 ? "job" : "jobs"}{city ? ` in ${city}` : ""}{q ? ` for “${q}”` : ""}</h2>
+              <h2>{total === 0 && showPartners ? "Jobs" : `${total} ${total === 1 ? "job" : "jobs"}`}{city ? ` in ${city}` : ""}{q ? ` for “${q}”` : ""}</h2>
               <div style={{ display: "flex", gap: 8 }}>
                 <Link className="btn ghost small" href={link({ sort: sort === "pay" ? "new" : "pay" })}>
                   {sort === "pay" ? "Sort: highest pay" : "Sort: newest"}
@@ -133,13 +141,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             </div>
             {error && <p className="err">Couldn&apos;t load jobs right now. Please refresh.</p>}
             <div className="list">
-              {jobs.length ? jobs.map((j) => <JobCard key={j.id} job={j} />) : (
-                <div className="empty">
-                  <strong>{all.length ? "No jobs match these filters." : "No jobs posted yet."}</strong><br />
-                  {all.length ? "Try a different keyword or clear a filter." : "Be the first employer to post, it's free."}<br /><br />
-                  <Link className="btn ghost" href={all.length ? "/" : "/post"}>{all.length ? "Clear filters" : "Post a job"}</Link>
-                </div>
-              )}
+              {jobs.length ? jobs.map((j) => <JobCard key={j.id} job={j} />) : !showPartners && emptyBox}
             </div>
             {total > PER_PAGE && (
               <div className="pager">
@@ -149,9 +151,9 @@ export default async function Home({ searchParams }: PageProps<"/">) {
               </div>
             )}
             <p className="note">Salaries are monthly, in naira, as stated by the employer.</p>
-            {partnersConfigured() && page === 1 && (
-              <Suspense fallback={<p className="ploading">Loading more jobs from across the web…</p>}>
-                <PartnerJobs query={partnerQuery(q, city, industries)} />
+            {showPartners && (
+              <Suspense fallback={<p className="ploading">Loading more jobs…</p>}>
+                <PartnerJobs query={partnerQuery(q, city, industries)} heading={jobs.length > 0} empty={jobs.length ? null : emptyBox} />
               </Suspense>
             )}
           </section>

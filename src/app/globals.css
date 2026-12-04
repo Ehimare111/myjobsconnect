@@ -136,8 +136,6 @@ footer a:hover{color:#fff}
 @media(max-width:600px){.chat{bottom:80px}.chat-fab span{display:none}.chat-fab{padding:0 15px}}
 @media print{.chat,.chat-fab{display:none}}
 /* Partner jobs (Jooble, Careerjet) */
-.partners{margin-top:32px}
-.job.ext{grid-template-columns:minmax(0,1fr) auto}
+.partners{margin-top:24px}
 .snip{margin:6px 0 0;font-size:14px;color:var(--soft);line-height:1.45}
 .ploading{padding:16px;color:var(--soft);font-size:14px}
-@media(max-width:600px){.job.ext{grid-template-columns:minmax(0,1fr)}.job.ext .side{grid-column:1}}
