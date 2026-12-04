@@ -9,6 +9,7 @@ import "./globals.css";
 const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], weight: ["400", "500", "600", "800"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://myjobsconnect.co"),
   title: { default: "myjobsconnect: jobs in every industry across Nigeria", template: "%s | myjobsconnect" },
   description: "Find jobs in every industry across Nigeria. Free for employers to post and free for candidates to apply.",
 };
