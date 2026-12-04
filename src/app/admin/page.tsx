@@ -3,6 +3,7 @@ import Form from "next/form";
 import { daysAgo, type Job } from "@/lib/jobs";
 import { requireAdmin } from "@/lib/admin";
 import StatusButtons from "./StatusButtons";
+import SiteStatsForm from "./SiteStatsForm";
 
 const PER = 50;
 
@@ -17,12 +18,22 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
   const safeQ = q.replace(/[%_,().*\\]/g, " ").trim();
   if (safeQ) query = query.or(`title.ilike.%${safeQ}%,company.ilike.%${safeQ}%,contact_email.ilike.%${safeQ}%`);
   if (status) query = query.eq("status", status);
-  const [{ data, count }, live, apps, users] = await Promise.all([
+  const now = new Date().toISOString();
+  const [{ data, count }, live, apps, users, stats, facets] = await Promise.all([
     query.range((page - 1) * PER, page * PER - 1),
     supabase.from("jobs").select("id", { count: "exact", head: true }).eq("status", "live"),
     supabase.from("applications").select("id", { count: "exact", head: true }),
     supabase.rpc("admin_list_users"),
+    supabase.from("site_stats").select("*").eq("id", 1).maybeSingle(),
+    supabase.from("jobs").select("company, created_at").eq("status", "live").gt("expires_at", now),
   ]);
+  const liveJobs = facets.data ?? [];
+  const dayAgo = new Date(now).getTime() - 86_400_000;
+  const actual = {
+    open_jobs: liveJobs.length,
+    employers: new Set(liveJobs.map((j) => j.company)).size,
+    added_today: liveJobs.filter((j) => new Date(j.created_at).getTime() > dayAgo).length,
+  };
   const jobs = (data ?? []) as (Job & { applications: { count: number }[] })[];
   const total = count ?? 0;
   const link = (p: number) => `/admin?${new URLSearchParams({ ...(q && { q }), ...(status && { status }), ...(p > 1 && { page: String(p) }) })}`;
@@ -34,6 +45,7 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
         <div><strong>{apps.count ?? 0}</strong>applications</div>
         <div><strong>{users.data?.length ?? 0}</strong>accounts</div>
       </div>
+      {page === 1 && !q && !status && <SiteStatsForm stats={stats.data} actual={actual} />}
       <Form action="/admin" className="toolbar">
         <input name="q" type="search" defaultValue={q} placeholder="Search title, company or email" aria-label="Search jobs" />
         <select name="status" defaultValue={status} aria-label="Status">

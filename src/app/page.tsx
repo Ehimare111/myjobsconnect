@@ -39,17 +39,17 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     ? query.order("salary_max", { ascending: false, nullsFirst: false })
     : query.order("created_at", { ascending: false });
   const from = (page - 1) * PER_PAGE;
-  const [{ data, count, error }, { data: facets }] = await Promise.all([
+  const [{ data, count, error }, { data: facets }, { data: stats }] = await Promise.all([
     query.range(from, from + PER_PAGE - 1),
-    supabase.from("jobs").select("industry, job_type, company, created_at").eq("status", "live").gt("expires_at", now),
+    supabase.from("jobs").select("industry").eq("status", "live").gt("expires_at", now),
+    // Only published numbers are readable by visitors (row-level security).
+    supabase.from("site_stats").select("open_jobs, employers, added_today").eq("id", 1).eq("published", true).maybeSingle(),
   ]);
   const jobs = (data ?? []) as Job[];
   const total = count ?? 0;
   const all = facets ?? [];
   const byInd: Record<string, number> = {};
   for (const f of all) byInd[f.industry] = (byInd[f.industry] || 0) + 1;
-  const employers = new Set(all.map((f) => f.company)).size;
-  const recent = all.filter((f) => nowMs - new Date(f.created_at).getTime() < 86_400_000).length;
   const nFilters = industries.length + types.length + (level ? 1 : 0);
 
   const link = (set: { page?: number; sort?: string }) => {
@@ -88,11 +88,13 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             </select>
             <button className="btn blue" type="submit">Search jobs</button>
           </Form>
-          <div className="stats">
-            <span><strong>{all.length}</strong> open jobs</span>
-            <span><strong>{employers}</strong> employers</span>
-            <span><strong>{recent}</strong> added in the last day</span>
-          </div>
+          {stats && (
+            <div className="stats">
+              <span><strong>{stats.open_jobs.toLocaleString("en-NG")}</strong> open jobs</span>
+              <span><strong>{stats.employers.toLocaleString("en-NG")}</strong> employers</span>
+              <span><strong>{stats.added_today.toLocaleString("en-NG")}</strong> added in the last day</span>
+            </div>
+          )}
         </div>
       </section>
 
@@ -153,7 +155,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             <p className="note">Salaries are monthly, in naira, as stated by the employer.</p>
             {showPartners && (
               <Suspense fallback={<p className="ploading">Loading more jobs…</p>}>
-                <PartnerJobs query={partnerQuery(q, city, industries)} heading={jobs.length > 0} empty={jobs.length ? null : emptyBox} />
+                <PartnerJobs query={partnerQuery(q, city, industries)} empty={jobs.length ? null : emptyBox} />
               </Suspense>
             )}
           </section>

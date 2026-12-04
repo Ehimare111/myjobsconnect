@@ -139,3 +139,10 @@ footer a:hover{color:#fff}
 .partners{margin-top:24px}
 .snip{margin:6px 0 0;font-size:14px;color:var(--soft);line-height:1.45}
 .ploading{padding:16px;color:var(--soft);font-size:14px}
+/* Admin: homepage numbers */
+.statsbox{border:1.5px solid var(--line);border-radius:12px;padding:16px;margin:0 0 20px;background:var(--card)}
+.statsbox h2{margin:0 0 4px;font-size:18px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+.grid3 label{display:grid;gap:4px}
+.grid3 label span{font-weight:600;font-size:14px}
+@media(max-width:600px){.grid3{grid-template-columns:minmax(0,1fr)}}

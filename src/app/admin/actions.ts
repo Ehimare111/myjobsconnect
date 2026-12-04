@@ -61,3 +61,19 @@ export async function accountAction(form: FormData) {
   }
   refresh();
 }
+
+const count = (v: FormDataEntryValue | null) => Math.min(10_000_000, Math.max(0, Math.floor(Number(v) || 0)));
+
+// Homepage numbers: saved by hand here, shown on the site only while published.
+export async function saveSiteStats(form: FormData) {
+  const { supabase } = await requireAdmin();
+  const publish = form.get("intent") === "publish";
+  await supabase.from("site_stats").update({
+    open_jobs: count(form.get("open_jobs")),
+    employers: count(form.get("employers")),
+    added_today: count(form.get("added_today")),
+    published: publish,
+    updated_at: new Date().toISOString(),
+  }).eq("id", 1);
+  refresh();
+}

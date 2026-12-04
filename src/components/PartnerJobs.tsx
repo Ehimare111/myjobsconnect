@@ -4,7 +4,7 @@ import { Avatar } from "@/components/JobCard";
 import { daysAgo, isNew } from "@/lib/jobs";
 import { partnerJobs, type PartnerQuery } from "@/lib/partners";
 
-export default async function PartnerJobs({ query, heading, empty }: { query: PartnerQuery; heading: boolean; empty?: ReactNode }) {
+export default async function PartnerJobs({ query, empty }: { query: PartnerQuery; empty?: ReactNode }) {
   const h = await headers();
   const ip = (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || "0.0.0.0";
   const userAgent = h.get("user-agent") || "Mozilla/5.0";
@@ -13,7 +13,6 @@ export default async function PartnerJobs({ query, heading, empty }: { query: Pa
 
   return (
     <section className="partners">
-      {heading && <div className="bar"><h2>More jobs you may like</h2></div>}
       <div className="list">
         {jobs.map((j) => (
           <a className="job" key={j.id} href={j.url} target="_blank" rel="nofollow noopener noreferrer">
