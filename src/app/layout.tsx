@@ -38,6 +38,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <div className="wrap">
             <nav>
               <Logo />
+              <Link className="l home" href="/" aria-label="Home">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h5v-6h3v6h5V10" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" /></svg>
+                <span>Home</span>
+              </Link>
               <Link className="l" href="/">Find jobs</Link>
               <Link className="l" href="/#industries">Industries</Link>
               {admin && <Link className="l" href="/admin">Admin</Link>}

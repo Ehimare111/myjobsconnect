@@ -173,3 +173,6 @@ footer a:hover{color:#fff}
 .article p,.article li,.article blockquote{text-align:justify;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto;text-indent:0}
 .article p{margin:0 0 1.1em}
 .article ul,.article ol{padding-left:1.3em}
+/* Home button: always visible, icon only on small screens */
+nav a.l.home{display:inline-flex;align-items:center;gap:6px}
+@media(max-width:600px){nav a.l.home{display:inline-flex;padding:10px 6px}nav a.l.home span{display:none}}
