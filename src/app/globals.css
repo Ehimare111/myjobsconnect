@@ -169,3 +169,7 @@ footer a:hover{color:#fff}
 .article blockquote{margin:16px 0;padding:4px 16px;border-left:4px solid var(--blue2);color:var(--soft)}
 .promo{margin-top:32px;border:1.5px solid var(--line);border-radius:12px;padding:16px;background:var(--tint)}
 @media(max-width:600px){.svc{grid-template-columns:minmax(0,1fr)}.smenu-btn{padding:0 12px}}
+/* Block format for write-ups: justified paragraphs, no indents, a space between paragraphs */
+.article p,.article li,.article blockquote{text-align:justify;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto;text-indent:0}
+.article p{margin:0 0 1.1em}
+.article ul,.article ol{padding-left:1.3em}
