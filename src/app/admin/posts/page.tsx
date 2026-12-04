@@ -1,0 +1,31 @@
+import Link from "next/link";
+import { requireAdmin } from "@/lib/admin";
+import { CATEGORIES, postDate, type Post } from "@/lib/posts";
+
+export default async function AdminPosts() {
+  const { supabase } = await requireAdmin();
+  const { data, error } = await supabase.from("posts").select("*").order("updated_at", { ascending: false });
+  const posts = (data ?? []) as Post[];
+  return (
+    <>
+      <div className="bar"><h1 style={{ margin: 0 }}>Blog &amp; past questions</h1><Link className="btn blue small" href="/admin/posts/new">Write a post</Link></div>
+      {error && <p className="err">The posts table isn&apos;t set up yet. Run the SQL in supabase/migrations/0004_posts.sql.</p>}
+      <div className="scroll">
+        <table className="table stack">
+          <thead><tr><th>Title</th><th>Section</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody>
+            {posts.map((p) => (
+              <tr key={p.id}>
+                <td data-l="Title"><Link href={`/admin/posts/${p.id}`}><strong>{p.title}</strong></Link><div className="co">/blog/{p.slug}</div></td>
+                <td data-l="Section">{CATEGORIES[p.category].label}</td>
+                <td data-l="Status"><span className={`status ${p.published ? "live" : ""}`}>{p.published ? "Live" : "Draft"}</span></td>
+                <td data-l="Date" style={{ whiteSpace: "nowrap" }}>{postDate(p)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {!posts.length && !error && <div className="empty">No posts yet. <Link href="/admin/posts/new">Write your first one</Link>.</div>}
+    </>
+  );
+}

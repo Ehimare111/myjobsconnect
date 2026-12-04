@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Archivo } from "next/font/google";
 import { getUser, isAdmin } from "@/lib/supabase/server";
 import SupportChat from "@/components/SupportChat";
+import SiteMenu from "@/components/SiteMenu";
 import "./globals.css";
 
 const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], weight: ["400", "500", "600", "800"] });
@@ -41,6 +42,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               {admin && <Link className="l" href="/admin">Admin</Link>}
               {user ? <Link className="l" href="/dashboard">My jobs</Link> : <Link className="l" href="/login">Employer sign in</Link>}
               <Link className="btn sun" href="/post">Post a job, free</Link>
+              <SiteMenu />
             </nav>
           </div>
         </header>
@@ -53,6 +55,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             </div>
             <div><h5>Job seekers</h5><Link href="/">Browse jobs</Link><Link href="/#industries">By industry</Link><Link href="/?city=Remote">Remote jobs</Link></div>
             <div><h5>Employers</h5><Link href="/post">Post a job</Link><Link href="/dashboard">My jobs</Link><Link href="/terms">Posting rules</Link></div>
+            <div><h5>Resources</h5><Link href="/cv-writing">CV writing</Link><Link href="/past-questions/graduate-trainee">Graduate trainee past questions</Link><Link href="/past-questions/civil-service">Civil service past questions</Link><Link href="/blog">Blog</Link></div>
             <div><h5>About</h5><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link></div>
           </div>
           <div className="wrap" style={{ marginTop: 22, fontSize: 13 }}>© {new Date().getFullYear()} myjobsconnect. Never pay anyone to apply for or get a job.</div>

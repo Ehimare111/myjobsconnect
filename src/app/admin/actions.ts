@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import type { FormState } from "@/components/JobForm";
 import { requireAdmin } from "@/lib/admin";
 import { parseJobForm } from "@/lib/jobForm";
+import { isCategory, slugify } from "@/lib/posts";
 
 const refresh = () => { revalidatePath("/admin", "layout"); revalidatePath("/"); };
 
@@ -76,4 +77,52 @@ export async function saveSiteStats(form: FormData) {
     updated_at: new Date().toISOString(),
   }).eq("id", 1);
   refresh();
+}
+
+// Blog posts and past questions.
+export async function savePost(_: FormState, form: FormData): Promise<FormState> {
+  const { supabase, user } = await requireAdmin();
+  const id = String(form.get("id") ?? "");
+  const title = String(form.get("title") ?? "").trim();
+  const slug = slugify(String(form.get("slug") ?? "").trim() || title);
+  const category = String(form.get("category") ?? "blog");
+  const excerpt = String(form.get("excerpt") ?? "").trim();
+  const body = String(form.get("body") ?? "").trim();
+  const publish = form.get("intent") === "publish";
+  if (title.length < 3) return { error: "Please add a title." };
+  if (!slug) return { error: "Please add a web address (slug) using letters and numbers." };
+  if (!isCategory(category)) return { error: "Choose where this post goes." };
+  if (excerpt.length > 300) return { error: "Keep the summary under 300 characters." };
+  if (publish && body.length < 50) return { error: "Write a bit more before publishing (at least 50 characters)." };
+
+  const { data: existing } = id ? await supabase.from("posts").select("published_at").eq("id", id).maybeSingle() : { data: null };
+  const now = new Date().toISOString();
+  const fields = {
+    title, slug, category, excerpt, body,
+    published: publish,
+    published_at: publish ? existing?.published_at ?? now : existing?.published_at ?? null,
+    updated_at: now,
+  };
+  const res = id
+    ? await supabase.from("posts").update(fields).eq("id", id).select("id").single()
+    : await supabase.from("posts").insert({ ...fields, author_id: user.id }).select("id").single();
+  if (res.error) {
+    if (res.error.code === "23505") return { error: "Another post already uses that web address. Change the slug." };
+    return { error: "Couldn't save the post. Please try again." };
+  }
+  revalidatePath("/admin/posts");
+  revalidatePath("/blog", "layout");
+  revalidatePath("/past-questions", "layout");
+  revalidatePath("/sitemap.xml");
+  if (!id) redirect(`/admin/posts/${res.data.id}?saved=1`);
+  return { ok: publish ? "Published. It's live on the site." : "Saved as a draft. Only admins can see it." };
+}
+
+export async function deletePost(form: FormData) {
+  const { supabase } = await requireAdmin();
+  await supabase.from("posts").delete().eq("id", String(form.get("id")));
+  revalidatePath("/admin/posts");
+  revalidatePath("/blog", "layout");
+  revalidatePath("/past-questions", "layout");
+  redirect("/admin/posts");
 }

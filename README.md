@@ -54,3 +54,7 @@ The home page shows "More jobs from across the web" under your own listings, mat
 - `CAREERJET_API_KEY`: create a publisher account at https://www.careerjet.com.ng/partners/ and copy the API key. Searches use the `en_NG` locale.
 
 With neither key set, the section is hidden. Partner jobs open on the partner's site in a new tab.
+
+## Resources menu, blog and past questions
+
+The "Resources" button at the top right links to CV writing (`/cv-writing`), graduate trainee and civil service past questions (`/past-questions/...`) and the blog (`/blog`). Posts for all three sections are written in Admin → Blog & past questions and stored in the `posts` table (`supabase/migrations/0004_posts.sql`). Each post gets its own page at `/blog/<slug>` with search-engine metadata and is listed in the sitemap.
