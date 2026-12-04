@@ -35,3 +35,9 @@ npm run dev
 - Run `supabase/migrations/0002_admin.sql` once, then add yourself: `insert into public.admins (user_id) select id from auth.users where email = 'you@example.com';`
 - Admins see an **Admin** link: all jobs (add, edit, close, hide, delete, see applicants and CVs) and accounts (ban, unban, make admin, delete).
 - `RESEND_API_KEY` is set in Vercel (production), so the site emails employers each application (CV attached) and confirm to the applicant.
+
+## Help chat
+
+- A "Help" button on every page opens an AI assistant (`/api/support`) that answers questions about using the site. It runs through Vercel AI Gateway (free tier, signed in automatically on Vercel), using `SUPPORT_MODEL` (default `anthropic/claude-haiku-5.5`) with fallbacks.
+- Optional env: `SUPPORT_EMAIL` for where the assistant sends people it can't help.
+- Limits: 30 messages per visitor per day, last 10 messages of context, short replies.

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Archivo } from "next/font/google";
 import { getUser, isAdmin } from "@/lib/supabase/server";
+import SupportChat from "@/components/SupportChat";
 import "./globals.css";
 
 const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], weight: ["400", "500", "600", "800"] });
@@ -56,6 +57,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           </div>
           <div className="wrap" style={{ marginTop: 22, fontSize: 13 }}>© {new Date().getFullYear()} myjobsconnect. Never pay anyone to apply for or get a job.</div>
         </footer>
+        <SupportChat />
       </body>
     </html>
   );
