@@ -24,20 +24,47 @@ function inline(text: string, key: string): ReactNode[] {
   return out;
 }
 
+const BULLET = /^[-*•●▪◦]\s*/;
+const NUMBER = /^\d+[.)]\s+/;
+
+// Each line is its own block, so text pasted from Word or WhatsApp keeps its paragraphs.
+// A short line with no full stop, followed by more text, is treated as a sub-heading.
+function isHeading(line: string, next: string | undefined) {
+  return line.length <= 80 && !/[.,;:]$/.test(line) && !!next && !BULLET.test(line) && !NUMBER.test(line);
+}
+
 export default function Markdown({ source }: { source: string }) {
-  const blocks = source.replace(/\r\n/g, "\n").split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
-  return (
-    <div className="article">
-      {blocks.map((b, n) => {
-        const k = String(n);
-        const lines = b.split("\n");
-        if (/^###\s/.test(b)) return <h3 key={k}>{inline(b.replace(/^###\s+/, ""), k)}</h3>;
-        if (/^##?\s/.test(b)) return <h2 key={k}>{inline(b.replace(/^##?\s+/, ""), k)}</h2>;
-        if (lines.every((l) => /^[-*]\s+/.test(l))) return <ul key={k}>{lines.map((l, j) => <li key={j}>{inline(l.replace(/^[-*]\s+/, ""), `${k}-${j}`)}</li>)}</ul>;
-        if (lines.every((l) => /^\d+[.)]\s+/.test(l))) return <ol key={k}>{lines.map((l, j) => <li key={j}>{inline(l.replace(/^\d+[.)]\s+/, ""), `${k}-${j}`)}</li>)}</ol>;
-        if (lines.every((l) => /^>\s?/.test(l))) return <blockquote key={k}>{inline(lines.map((l) => l.replace(/^>\s?/, "")).join(" "), k)}</blockquote>;
-        return <p key={k}>{lines.flatMap((l, j) => (j ? [<br key={`br${j}`} />, ...inline(l, `${k}-${j}`)] : inline(l, `${k}-${j}`)))}</p>;
-      })}
-    </div>
-  );
+  const lines = source.replace(/\r\n?/g, "\n").split("\n").map((l) => l.trim());
+  const out: ReactNode[] = [];
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    const k = String(i);
+    if (!line) { i++; continue; }
+    if (BULLET.test(line) && !/^\*\*/.test(line)) {
+      const items: string[] = [];
+      while (i < lines.length && BULLET.test(lines[i]) && !/^\*\*/.test(lines[i])) items.push(lines[i++].replace(BULLET, ""));
+      out.push(<ul key={k}>{items.map((t, j) => <li key={j}>{inline(t, `${k}-${j}`)}</li>)}</ul>);
+      continue;
+    }
+    if (NUMBER.test(line)) {
+      const items: string[] = [];
+      while (i < lines.length && NUMBER.test(lines[i])) items.push(lines[i++].replace(NUMBER, ""));
+      out.push(<ol key={k}>{items.map((t, j) => <li key={j}>{inline(t, `${k}-${j}`)}</li>)}</ol>);
+      continue;
+    }
+    if (/^>\s?/.test(line)) {
+      const parts: string[] = [];
+      while (i < lines.length && /^>\s?/.test(lines[i])) parts.push(lines[i++].replace(/^>\s?/, ""));
+      out.push(<blockquote key={k}>{inline(parts.join(" "), k)}</blockquote>);
+      continue;
+    }
+    const next = lines.slice(i + 1).find(Boolean);
+    if (/^###\s/.test(line)) out.push(<h3 key={k}>{inline(line.replace(/^###\s+/, ""), k)}</h3>);
+    else if (/^##?\s/.test(line)) out.push(<h2 key={k}>{inline(line.replace(/^##?\s+/, ""), k)}</h2>);
+    else if (isHeading(line, next)) out.push(<h2 key={k}>{inline(line.replace(/^\*\*(.*)\*\*$/, "$1"), k)}</h2>);
+    else out.push(<p key={k}>{inline(line, k)}</p>);
+    i++;
+  }
+  return <div className="article">{out}</div>;
 }
