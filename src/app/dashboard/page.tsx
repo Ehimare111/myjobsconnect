@@ -31,12 +31,12 @@ export default async function Dashboard() {
       <div className="bar">
         <h1 style={{ margin: 0 }}>My jobs</h1>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <Link className="btn green" href="/post">Post a new job</Link>
+          <Link className="btn blue" href="/post">Post a new job</Link>
           <form action={signOut}><button className="btn ghost">Sign out</button></form>
         </div>
       </div>
       <p className="co">Signed in as {user.email}</p>
-      {!jobs.length && <div className="empty">You haven&apos;t posted any jobs yet.<br /><br /><Link className="btn green" href="/post">Post your first job, free</Link></div>}
+      {!jobs.length && <div className="empty">You haven&apos;t posted any jobs yet.<br /><br /><Link className="btn blue" href="/post">Post your first job, free</Link></div>}
       {jobs.map((j) => {
         const mine = apps.filter((a) => a.job_id === j.id);
         const expired = new Date(j.expires_at) < new Date();

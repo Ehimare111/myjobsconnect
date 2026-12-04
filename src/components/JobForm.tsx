@@ -33,7 +33,7 @@ export default function JobForm({ action, job = {}, email = "", submitLabel, pen
       {state.error && <p className="err" role="alert">{state.error}</p>}
       {state.ok && <div className="ok" role="status">{state.ok}</div>}
       {note}
-      <button className="btn green" type="submit" disabled={pending} style={{ marginTop: 12 }}>{pending ? pendingLabel : submitLabel}</button>
+      <button className="btn blue" type="submit" disabled={pending} style={{ marginTop: 12 }}>{pending ? pendingLabel : submitLabel}</button>
     </form>
   );
 }

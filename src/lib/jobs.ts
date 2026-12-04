@@ -46,7 +46,7 @@ export function daysAgo(iso: string) {
 
 export const isNew = (iso: string) => Date.now() - new Date(iso).getTime() < 2 * 86_400_000;
 
-const COLORS = ["#0a5c3c", "#d9432b", "#2b59c3", "#8a3ffc", "#b35c00", "#007a87", "#a3195b", "#3b6e00"];
+const COLORS = ["#0f4c9c", "#d9432b", "#2b59c3", "#8a3ffc", "#b35c00", "#007a87", "#a3195b", "#3b6e00"];
 export function avatar(company: string) {
   let h = 0;
   for (const c of company) h = (h * 31 + c.charCodeAt(0)) | 0;

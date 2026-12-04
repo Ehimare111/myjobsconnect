@@ -7,7 +7,7 @@ export default function ApplyForm({ jobId }: { jobId: string }) {
   const [state, action, pending] = useActionState<ApplyState, FormData>(apply, {});
 
   if (state.ok) return <div className="ok">Thanks, {state.name}. Your application has been sent to the employer.</div>;
-  if (!open) return <button className="btn green" type="button" onClick={() => setOpen(true)}>Apply for this job</button>;
+  if (!open) return <button className="btn blue" type="button" onClick={() => setOpen(true)}>Apply for this job</button>;
   return (
     <form action={action} className="applyf">
       <input type="hidden" name="job_id" value={jobId} />
@@ -18,7 +18,7 @@ export default function ApplyForm({ jobId }: { jobId: string }) {
       <div className="fld"><label htmlFor="a-cv">CV (PDF or Word, up to 5 MB)</label><input id="a-cv" name="cv" type="file" accept=".pdf,.doc,.docx" required /></div>
       <div className="fld"><label htmlFor="a-note">Short note (optional)</label><textarea id="a-note" name="note" maxLength={2000} /></div>
       {state.error && <p className="err" role="alert">{state.error}</p>}
-      <button className="btn green" type="submit" disabled={pending}>{pending ? "Sending…" : "Send application"}</button>
+      <button className="btn blue" type="submit" disabled={pending}>{pending ? "Sending…" : "Send application"}</button>
     </form>
   );
 }

@@ -12,7 +12,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
         <strong>Admin</strong>
         <Link href="/admin">Jobs</Link>
         <Link href="/admin/accounts">Accounts</Link>
-        <Link className="btn green small" href="/admin/jobs/new">Add a job</Link>
+        <Link className="btn blue small" href="/admin/jobs/new">Add a job</Link>
       </nav>
       {children}
     </div>

@@ -18,7 +18,7 @@ function Logo() {
         <rect x="2" y="8" width="26" height="19" rx="4" fill="#ffc93c" />
         <path d="M10 8V6a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v2" fill="none" stroke="#ffc93c" strokeWidth="2.5" />
         <rect x="2" y="14" width="26" height="3" fill="#e0a800" />
-        <circle cx="15" cy="15.5" r="2.6" fill="#0a5c3c" />
+        <circle cx="15" cy="15.5" r="2.6" fill="#0f4c9c" />
       </svg>
       <span>myjobs<b>connect</b></span>
     </Link>

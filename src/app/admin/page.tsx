@@ -39,7 +39,7 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
         <select name="status" defaultValue={status} aria-label="Status">
           <option value="">All statuses</option><option value="live">Live</option><option value="closed">Closed</option><option value="hidden">Hidden</option>
         </select>
-        <button className="btn green" type="submit">Search</button>
+        <button className="btn blue" type="submit">Search</button>
       </Form>
       <p className="co">{total} {total === 1 ? "job" : "jobs"}</p>
       <div className="scroll">

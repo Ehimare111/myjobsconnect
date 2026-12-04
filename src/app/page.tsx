@@ -75,7 +75,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
               <option value="">All industries</option>
               {INDUSTRIES.map((c) => <option key={c}>{c}</option>)}
             </select>
-            <button className="btn green" type="submit">Search jobs</button>
+            <button className="btn blue" type="submit">Search jobs</button>
           </Form>
           <div className="stats">
             <span><strong>{all.length}</strong> open jobs</span>
@@ -113,7 +113,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                   <option value="">Any level</option>
                   {LEVELS.map((l) => <option key={l}>{l}</option>)}
                 </select>
-                <noscript><button className="btn green" type="submit" style={{ marginTop: 12 }}>Apply filters</button></noscript>
+                <noscript><button className="btn blue" type="submit" style={{ marginTop: 12 }}>Apply filters</button></noscript>
                 <p><Link className="btn ghost" href="/" style={{ width: "100%", marginTop: 14 }}>Clear all filters</Link></p>
               </aside>
             </details>

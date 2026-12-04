@@ -14,7 +14,7 @@ export default function LoginForm({ next }: { next: string }) {
         <input type="hidden" name="next" value={sent.next} />
         <div className="fld"><label htmlFor="token">Code from the email</label><input id="token" name="token" inputMode="numeric" autoComplete="one-time-code" required autoFocus /></div>
         {checked.error && <p className="err" role="alert">{checked.error}</p>}
-        <button className="btn green" disabled={verifying}>{verifying ? "Checking…" : "Sign in"}</button>
+        <button className="btn blue" disabled={verifying}>{verifying ? "Checking…" : "Sign in"}</button>
       </form>
     );
   }
@@ -23,7 +23,7 @@ export default function LoginForm({ next }: { next: string }) {
       <input type="hidden" name="next" value={next} />
       <div className="fld"><label htmlFor="email">Work email</label><input id="email" name="email" type="email" autoComplete="email" required autoFocus /></div>
       {sent.error && <p className="err" role="alert">{sent.error}</p>}
-      <button className="btn green" disabled={sending}>{sending ? "Sending…" : "Email me a sign-in link"}</button>
+      <button className="btn blue" disabled={sending}>{sending ? "Sending…" : "Email me a sign-in link"}</button>
     </form>
   );
 }
