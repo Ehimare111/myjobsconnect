@@ -176,3 +176,5 @@ footer a:hover{color:#fff}
 /* Home button: always visible, icon only on small screens */
 nav a.l.home{display:inline-flex;align-items:center;gap:6px}
 @media(max-width:600px){nav a.l.home{display:inline-flex;padding:10px 6px}nav a.l.home span{display:none}}
+/* Desktop: the filter panel is always visible (also before scripts load) */
+@media(min-width:901px){details.filters::details-content{content-visibility:visible;display:contents}}
