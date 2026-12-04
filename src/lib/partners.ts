@@ -1,0 +1,150 @@
+import { unstable_cache } from "next/cache";
+
+// Jobs from partner job search engines (Jooble and Careerjet publisher APIs).
+// Each source is switched on by adding its API key in Vercel:
+//   JOOBLE_API_KEY     from https://ng.jooble.org/api/about
+//   CAREERJET_API_KEY  from a Careerjet publisher account (careerjet.com.ng/partners/api)
+
+export type PartnerJob = {
+  id: string;
+  title: string;
+  company: string;
+  location: string;
+  snippet: string;
+  salary: string;
+  date: string | null;
+  url: string;
+  source: "Jooble" | "Careerjet";
+};
+
+export type PartnerQuery = { keywords: string; location: string };
+export type Visitor = { ip: string; userAgent: string };
+
+const TIMEOUT_MS = 4000;
+
+export const partnersConfigured = () => !!(process.env.JOOBLE_API_KEY || process.env.CAREERJET_API_KEY);
+
+function clean(s: unknown) {
+  return String(s ?? "")
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const safeUrl = (u: unknown) => {
+  try {
+    const url = new URL(String(u));
+    return url.protocol === "https:" || url.protocol === "http:" ? url.toString() : "";
+  } catch {
+    return "";
+  }
+};
+
+const isoOrNull = (d: unknown) => {
+  const t = new Date(String(d ?? "")).getTime();
+  return Number.isFinite(t) ? new Date(t).toISOString() : null;
+};
+
+// Jooble's free plan allows 100 requests a day, so results are cached for 6 hours per search.
+const joobleSearch = unstable_cache(
+  async (keywords: string, location: string): Promise<PartnerJob[]> => {
+    const key = process.env.JOOBLE_API_KEY;
+    if (!key) return [];
+    const res = await fetch(`https://jooble.org/api/${encodeURIComponent(key)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ keywords, location, page: 1, ResultOnPage: 10 }),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+      cache: "no-store",
+    });
+    if (!res.ok) throw new Error(`Jooble ${res.status}`);
+    const data = await res.json();
+    return (Array.isArray(data?.jobs) ? data.jobs : []).map((j: Record<string, unknown>) => ({
+      id: `jooble-${j.id}`,
+      title: clean(j.title),
+      company: clean(j.company),
+      location: clean(j.location),
+      snippet: clean(j.snippet).slice(0, 220),
+      salary: clean(j.salary),
+      date: isoOrNull(j.updated),
+      url: safeUrl(j.link),
+      source: "Jooble" as const,
+    }));
+  },
+  ["partner-jooble-v1"],
+  { revalidate: 6 * 60 * 60 },
+);
+
+// Careerjet asks for the real visitor's IP and browser on each call, so it is not cached.
+async function careerjetSearch({ keywords, location }: PartnerQuery, v: Visitor): Promise<PartnerJob[]> {
+  const key = process.env.CAREERJET_API_KEY;
+  if (!key) return [];
+  const p = new URLSearchParams({
+    locale_code: "en_NG",
+    keywords,
+    user_ip: v.ip,
+    user_agent: v.userAgent,
+    sort: "date",
+    page_size: "10",
+    fragment_size: "200",
+  });
+  if (location) p.set("location", location);
+  const res = await fetch(`https://search.api.careerjet.net/v4/query?${p}`, {
+    headers: {
+      Authorization: `Basic ${Buffer.from(`${key}:`).toString("base64")}`,
+      Referer: process.env.NEXT_PUBLIC_SITE_URL || "https://myjobsconnect.co",
+    },
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`Careerjet ${res.status}`);
+  const data = await res.json();
+  if (data?.type !== "JOBS" || !Array.isArray(data.jobs)) return [];
+  return data.jobs.map((j: Record<string, unknown>, i: number) => ({
+    id: `careerjet-${i}-${safeUrl(j.url)}`,
+    title: clean(j.title),
+    company: clean(j.company),
+    location: clean(j.locations),
+    snippet: clean(j.description).slice(0, 220),
+    salary: clean(j.salary),
+    date: isoOrNull(j.date),
+    url: safeUrl(j.url),
+    source: "Careerjet" as const,
+  }));
+}
+
+/** Searches both partners and mixes their results. A failing partner is skipped. */
+export async function partnerJobs(q: PartnerQuery, v: Visitor, limit = 10): Promise<PartnerJob[]> {
+  const keywords = q.keywords.trim().slice(0, 80);
+  const location = q.location.trim().slice(0, 60);
+  const [a, b] = await Promise.allSettled([
+    joobleSearch(keywords.toLowerCase(), location.toLowerCase()),
+    careerjetSearch({ keywords, location }, v),
+  ]);
+  for (const r of [a, b]) if (r.status === "rejected") console.error("Partner jobs:", r.reason?.message ?? r.reason);
+  const lists = [a, b].map((r) => (r.status === "fulfilled" ? r.value.filter((j) => j.url && j.title) : []));
+  // Interleave the two sources and drop duplicates by title + company.
+  const seen = new Set<string>();
+  const out: PartnerJob[] = [];
+  for (let i = 0; out.length < limit && i < Math.max(...lists.map((l) => l.length)); i++) {
+    for (const l of lists) {
+      const j = l[i];
+      if (!j) continue;
+      const k = `${j.title}|${j.company}`.toLowerCase();
+      if (seen.has(k) || out.length >= limit) continue;
+      seen.add(k);
+      out.push(j);
+    }
+  }
+  return out;
+}
+
+/** Maps the site's search filters to a partner search. */
+export function partnerQuery(q: string, city: string, industries: string[]): PartnerQuery {
+  const location = !city || city === "Other in Nigeria" || city === "Remote" ? "Nigeria" : `${city}, Nigeria`;
+  let keywords = q || industries[0]?.replace(/&/g, " ") || "";
+  if (city === "Remote") keywords = `${keywords} remote`.trim();
+  return { keywords, location };
+}

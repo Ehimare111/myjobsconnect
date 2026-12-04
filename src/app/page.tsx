@@ -1,8 +1,11 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import Form from "next/form";
 import AutoForm from "@/components/AutoForm";
 import JobCard from "@/components/JobCard";
 import SetupNotice from "@/components/SetupNotice";
+import PartnerJobs from "@/components/PartnerJobs";
+import { partnerQuery, partnersConfigured } from "@/lib/partners";
 import { CITIES, INDUSTRIES, JOB_TYPES, LEVELS, type Job } from "@/lib/jobs";
 import { createClient, supabaseConfigured } from "@/lib/supabase/server";
 
@@ -146,6 +149,11 @@ export default async function Home({ searchParams }: PageProps<"/">) {
               </div>
             )}
             <p className="note">Salaries are monthly, in naira, as stated by the employer.</p>
+            {partnersConfigured() && page === 1 && (
+              <Suspense fallback={<p className="ploading">Loading more jobs from across the web…</p>}>
+                <PartnerJobs query={partnerQuery(q, city, industries)} />
+              </Suspense>
+            )}
           </section>
         </div>
 

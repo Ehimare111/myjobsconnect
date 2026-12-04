@@ -41,3 +41,16 @@ npm run dev
 - A "Help" button on every page opens an AI assistant (`/api/support`) that answers questions about using the site. It runs through Vercel AI Gateway (free tier, signed in automatically on Vercel), using `SUPPORT_MODEL` (default `google/gemini-2.5-flash-lite`, fallback `openai/gpt-4.1-nano`, both free tier).
 - Support contact (phone, WhatsApp, email) is set in `src/lib/support.ts` and shown on the Terms page.
 - Limits: 30 messages per visitor per day, last 10 messages of context, short replies.
+
+## Google for Jobs
+
+Every open job page carries schema.org `JobPosting` data (`src/lib/jobPosting.ts`), so Google can show it in its jobs box. `/sitemap.xml` lists all live jobs and `/robots.txt` points to it. Closed jobs drop the data and are marked noindex. To speed things up, add the site in Google Search Console and submit `https://myjobsconnect.co/sitemap.xml`.
+
+## Partner jobs (Jooble and Careerjet)
+
+The home page shows "More jobs from across the web" under your own listings, matched to the visitor's search. Each source is switched on by an environment variable in Vercel:
+
+- `JOOBLE_API_KEY`: request a key at https://ng.jooble.org/api/about. The free plan allows 100 calls a day, so results are cached for 6 hours per search.
+- `CAREERJET_API_KEY`: create a publisher account at https://www.careerjet.com.ng/partners/ and copy the API key. Searches use the `en_NG` locale.
+
+With neither key set, the section is hidden. Partner jobs open on the partner's site in a new tab.

@@ -6,6 +6,7 @@ import SetupNotice from "@/components/SetupNotice";
 import { daysAgo, isNew, pay, type Job } from "@/lib/jobs";
 import { createClient, supabaseConfigured } from "@/lib/supabase/server";
 import ApplyForm from "./ApplyForm";
+import { jobPostingJsonLd, SITE_URL } from "@/lib/jobPosting";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
@@ -19,7 +20,13 @@ async function getJob(id: string) {
 export async function generateMetadata({ params }: PageProps<"/jobs/[id]">): Promise<Metadata> {
   if (!supabaseConfigured) return {};
   const job = await getJob((await params).id);
-  return job ? { title: `${job.title} at ${job.company}, ${job.city}`, description: job.description.slice(0, 160) } : {};
+  return job ? {
+    title: `${job.title} at ${job.company}, ${job.city}`,
+    description: job.description.slice(0, 160),
+    alternates: { canonical: `${SITE_URL}/jobs/${job.id}` },
+    // Closed or hidden jobs should drop out of Google.
+    ...(job.status === "live" && new Date(job.expires_at) > new Date() ? {} : { robots: { index: false } }),
+  } : {};
 }
 
 export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
@@ -36,6 +43,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
 
   return (
     <div className="wrap detail">
+      {open && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jobPostingJsonLd(job) }} />}
       <div>
         <Link className="back" href="/">← All jobs</Link>
         <div className="dhead">
