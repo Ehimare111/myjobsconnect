@@ -1,69 +1,164 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import Link from "next/link";
+import Form from "next/form";
+import AutoForm from "@/components/AutoForm";
+import JobCard from "@/components/JobCard";
+import SetupNotice from "@/components/SetupNotice";
+import { CITIES, INDUSTRIES, JOB_TYPES, LEVELS, type Job } from "@/lib/jobs";
+import { createClient, supabaseConfigured } from "@/lib/supabase/server";
 
-export default function Home() {
+const PER_PAGE = 20;
+const list = (v: string | string[] | undefined) => (v === undefined ? [] : Array.isArray(v) ? v : [v]).filter(Boolean);
+const one = (v: string | string[] | undefined) => list(v)[0] ?? "";
+
+export default async function Home({ searchParams }: PageProps<"/">) {
+  if (!supabaseConfigured) return <SetupNotice />;
+  const sp = await searchParams;
+  const q = one(sp.q).slice(0, 80);
+  const city = one(sp.city);
+  const industries = list(sp.industry).filter((i) => INDUSTRIES.includes(i));
+  const types = list(sp.type).filter((t) => JOB_TYPES.includes(t));
+  const level = LEVELS.includes(one(sp.level)) ? one(sp.level) : "";
+  const sort = one(sp.sort) === "pay" ? "pay" : "new";
+  const page = Math.max(1, parseInt(one(sp.page)) || 1);
+
+  const supabase = await createClient();
+  const nowMs = new Date().getTime();
+  const now = new Date(nowMs).toISOString();
+
+  let query = supabase.from("jobs").select("*", { count: "exact" }).eq("status", "live").gt("expires_at", now);
+  const safeQ = q.replace(/[%_,().*\\]/g, " ").trim();
+  if (safeQ) query = query.or(`title.ilike.%${safeQ}%,company.ilike.%${safeQ}%,description.ilike.%${safeQ}%`);
+  if (city) query = query.eq("city", city);
+  if (industries.length) query = query.in("industry", industries);
+  if (types.length) query = query.in("job_type", types);
+  if (level) query = query.eq("level", level);
+  query = sort === "pay"
+    ? query.order("salary_max", { ascending: false, nullsFirst: false })
+    : query.order("created_at", { ascending: false });
+  const from = (page - 1) * PER_PAGE;
+  const [{ data, count, error }, { data: facets }] = await Promise.all([
+    query.range(from, from + PER_PAGE - 1),
+    supabase.from("jobs").select("industry, job_type, company, created_at").eq("status", "live").gt("expires_at", now),
+  ]);
+  const jobs = (data ?? []) as Job[];
+  const total = count ?? 0;
+  const all = facets ?? [];
+  const byInd: Record<string, number> = {};
+  for (const f of all) byInd[f.industry] = (byInd[f.industry] || 0) + 1;
+  const employers = new Set(all.map((f) => f.company)).size;
+  const recent = all.filter((f) => nowMs - new Date(f.created_at).getTime() < 86_400_000).length;
+  const nFilters = industries.length + types.length + (level ? 1 : 0);
+
+  const link = (set: { page?: number; sort?: string }) => {
+    const u = new URLSearchParams();
+    for (const [k, v] of Object.entries(sp)) if (k !== "page" && k !== "sort") for (const x of list(v)) u.append(k, x);
+    const s = set.sort ?? sort;
+    if (s !== "new") u.set("sort", s);
+    if (set.page && set.page > 1) u.set("page", String(set.page));
+    return `/?${u.toString()}`;
+  };
+  const pageLink = (p: number) => link({ page: p });
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <>
+      <section className="top">
+        <div className="wrap hero">
+          <h1>Find work in any industry, anywhere in Nigeria</h1>
+          <p>New openings every day, from banking to farming. Employers post for free.</p>
+          <Form action="/" className="search" role="search">
+            <input name="q" type="search" placeholder="Job title, company or keyword" defaultValue={q} aria-label="Keyword" />
+            <select name="city" defaultValue={city} aria-label="Location">
+              <option value="">All locations</option>
+              {CITIES.map((c) => <option key={c}>{c}</option>)}
+            </select>
+            <select name="industry" defaultValue={industries.length === 1 ? industries[0] : ""} aria-label="Industry">
+              <option value="">All industries</option>
+              {INDUSTRIES.map((c) => <option key={c}>{c}</option>)}
+            </select>
+            <button className="btn green" type="submit">Search jobs</button>
+          </Form>
+          <div className="stats">
+            <span><strong>{all.length}</strong> open jobs</span>
+            <span><strong>{employers}</strong> employers</span>
+            <span><strong>{recent}</strong> added in the last day</span>
+          </div>
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      <div className="wrap">
+        <div className="main">
+          <AutoForm>
+            <details className="filters" open={nFilters > 0 ? true : undefined}>
+              <summary>Filters{nFilters ? ` (${nFilters})` : ""}</summary>
+              <aside>
+                {q && <input type="hidden" name="q" value={q} />}
+                {city && <input type="hidden" name="city" value={city} />}
+                {sort !== "new" && <input type="hidden" name="sort" value={sort} />}
+                <h3>Industry</h3>
+                {INDUSTRIES.map((i) => (
+                  <label className="opt" key={i}>
+                    <input type="checkbox" name="industry" value={i} defaultChecked={industries.includes(i)} />
+                    <span>{i}</span>
+                  </label>
+                ))}
+                <h3>Job type</h3>
+                {JOB_TYPES.map((t) => (
+                  <label className="opt" key={t}>
+                    <input type="checkbox" name="type" value={t} defaultChecked={types.includes(t)} />
+                    <span>{t}</span>
+                  </label>
+                ))}
+                <h3><label htmlFor="lvl">Experience</label></h3>
+                <select id="lvl" name="level" defaultValue={level}>
+                  <option value="">Any level</option>
+                  {LEVELS.map((l) => <option key={l}>{l}</option>)}
+                </select>
+                <noscript><button className="btn green" type="submit" style={{ marginTop: 12 }}>Apply filters</button></noscript>
+                <p><Link className="btn ghost" href="/" style={{ width: "100%", marginTop: 14 }}>Clear all filters</Link></p>
+              </aside>
+            </details>
+          </AutoForm>
+
+          <section>
+            <div className="bar">
+              <h2>{total} {total === 1 ? "job" : "jobs"}{city ? ` in ${city}` : ""}{q ? ` for “${q}”` : ""}</h2>
+              <div style={{ display: "flex", gap: 8 }}>
+                <Link className="btn ghost small" href={link({ sort: sort === "pay" ? "new" : "pay" })}>
+                  {sort === "pay" ? "Sort: highest pay" : "Sort: newest"}
+                </Link>
+              </div>
+            </div>
+            {error && <p className="err">Couldn&apos;t load jobs right now. Please refresh.</p>}
+            <div className="list">
+              {jobs.length ? jobs.map((j) => <JobCard key={j.id} job={j} />) : (
+                <div className="empty">
+                  <strong>{all.length ? "No jobs match these filters." : "No jobs posted yet."}</strong><br />
+                  {all.length ? "Try a different keyword or clear a filter." : "Be the first employer to post, it's free."}<br /><br />
+                  <Link className="btn ghost" href={all.length ? "/" : "/post"}>{all.length ? "Clear filters" : "Post a job"}</Link>
+                </div>
+              )}
+            </div>
+            {total > PER_PAGE && (
+              <div className="pager">
+                {page > 1 && <Link className="btn ghost" href={pageLink(page - 1)}>Previous</Link>}
+                <span style={{ alignSelf: "center" }}>Page {page} of {Math.ceil(total / PER_PAGE)}</span>
+                {from + PER_PAGE < total && <Link className="btn ghost" href={pageLink(page + 1)}>Next</Link>}
+              </div>
+            )}
+            <p className="note">Salaries are monthly, in naira, as stated by the employer.</p>
+          </section>
         </div>
-      </main>
-    </div>
+
+        <div className="sec" id="industries">
+          <h2>Browse by industry</h2>
+          <p className="co" style={{ margin: "0 0 12px" }}>Every sector, one place.</p>
+          <div className="cats">
+            {INDUSTRIES.map((i) => (
+              <Link className="cat" key={i} href={`/?industry=${encodeURIComponent(i)}`}>{i}<span>{byInd[i] || 0}</span></Link>
+            ))}
+          </div>
+        </div>
+      </div>
+    </>
   );
 }

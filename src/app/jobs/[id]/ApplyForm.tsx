@@ -1,0 +1,24 @@
+"use client";
+import { useActionState, useState } from "react";
+import { apply, type ApplyState } from "./actions";
+
+export default function ApplyForm({ jobId }: { jobId: string }) {
+  const [open, setOpen] = useState(false);
+  const [state, action, pending] = useActionState<ApplyState, FormData>(apply, {});
+
+  if (state.ok) return <div className="ok">Thanks, {state.name}. Your application has been sent to the employer.</div>;
+  if (!open) return <button className="btn green" type="button" onClick={() => setOpen(true)}>Apply for this job</button>;
+  return (
+    <form action={action} className="applyf">
+      <input type="hidden" name="job_id" value={jobId} />
+      <input type="text" name="website" tabIndex={-1} autoComplete="off" style={{ display: "none" }} aria-hidden="true" />
+      <div className="fld"><label htmlFor="a-name">Full name</label><input id="a-name" name="name" autoComplete="name" required autoFocus /></div>
+      <div className="fld"><label htmlFor="a-email">Email</label><input id="a-email" name="email" type="email" autoComplete="email" required /></div>
+      <div className="fld"><label htmlFor="a-phone">Phone (optional)</label><input id="a-phone" name="phone" type="tel" autoComplete="tel" maxLength={20} /></div>
+      <div className="fld"><label htmlFor="a-cv">CV (PDF or Word, up to 5 MB)</label><input id="a-cv" name="cv" type="file" accept=".pdf,.doc,.docx" required /></div>
+      <div className="fld"><label htmlFor="a-note">Short note (optional)</label><textarea id="a-note" name="note" maxLength={2000} /></div>
+      {state.error && <p className="err" role="alert">{state.error}</p>}
+      <button className="btn green" type="submit" disabled={pending}>{pending ? "Sending…" : "Send application"}</button>
+    </form>
+  );
+}

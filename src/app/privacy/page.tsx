@@ -1,0 +1,19 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { title: "Privacy" };
+
+export default function Privacy() {
+  return (
+    <div className="wrap page">
+      <h1>Privacy</h1>
+      <p>We collect only what the site needs to work.</p>
+      <ul>
+        <li><strong>Employers:</strong> your email address, to sign you in, and the job details you post.</li>
+        <li><strong>Candidates:</strong> the name, email, phone number, note and CV you send with an application. These are shared only with the employer for that job.</li>
+        <li>We don&apos;t sell personal data, and we don&apos;t show advertising based on it.</li>
+        <li>You can ask us to delete your data at any time.</li>
+      </ul>
+      <p>We handle personal data in line with the Nigeria Data Protection Act 2023.</p>
+    </div>
+  );
+}
