@@ -6,7 +6,8 @@ import JobCard from "@/components/JobCard";
 import SetupNotice from "@/components/SetupNotice";
 import PartnerJobs from "@/components/PartnerJobs";
 import { partnerQuery, partnersConfigured } from "@/lib/partners";
-import { CITIES, INDUSTRIES, JOB_TYPES, LEVELS, type Job } from "@/lib/jobs";
+import { CITIES, JOB_TYPES, LEVELS, type Job } from "@/lib/jobs";
+import { getIndustries } from "@/lib/industries";
 import { createClient, supabaseConfigured } from "@/lib/supabase/server";
 
 const PER_PAGE = 20;
@@ -18,6 +19,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const sp = await searchParams;
   const q = one(sp.q).slice(0, 80);
   const city = one(sp.city);
+  const INDUSTRIES = await getIndustries();
   const industries = list(sp.industry).filter((i) => INDUSTRIES.includes(i));
   const types = list(sp.type).filter((t) => JOB_TYPES.includes(t));
   const level = LEVELS.includes(one(sp.level)) ? one(sp.level) : "";

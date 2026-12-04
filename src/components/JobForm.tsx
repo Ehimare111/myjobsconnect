@@ -1,18 +1,19 @@
 "use client";
 import { useActionState } from "react";
-import { addDays, CITIES, INDUSTRIES, JOB_TYPES, lagosDay, LEVELS, MAX_OPEN_DAYS, type Job } from "@/lib/jobs";
+import { addDays, CITIES, JOB_TYPES, lagosDay, LEVELS, MAX_OPEN_DAYS, type Job } from "@/lib/jobs";
 
 export type FormState = { error?: string; ok?: string };
 type Props = {
   action: (s: FormState, f: FormData) => Promise<FormState>;
   job?: Partial<Job>;
+  industries: string[];
   email?: string;
   submitLabel: string;
   pendingLabel?: string;
   note?: React.ReactNode;
 };
 
-export default function JobForm({ action, job = {}, email = "", submitLabel, pendingLabel = "Saving…", note }: Props) {
+export default function JobForm({ action, industries, job = {}, email = "", submitLabel, pendingLabel = "Saving…", note }: Props) {
   const [state, run, pending] = useActionState<FormState, FormData>(action, {});
   const today = lagosDay();
   const current = job.expires_at ? lagosDay(job.expires_at) : "";
@@ -24,7 +25,7 @@ export default function JobForm({ action, job = {}, email = "", submitLabel, pen
         <div className="fld full"><label htmlFor="title">Job title *</label><input id="title" name="title" required maxLength={90} defaultValue={job.title} placeholder="e.g. Sales Manager" /></div>
         <div className="fld"><label htmlFor="company">Company name *</label><input id="company" name="company" required maxLength={70} defaultValue={job.company} /></div>
         <div className="fld"><label htmlFor="contact_email">Contact email *</label><input id="contact_email" name="contact_email" type="email" required defaultValue={job.contact_email ?? email} /></div>
-        <div className="fld"><label htmlFor="industry">Industry *</label><select id="industry" name="industry" required defaultValue={job.industry ?? ""}><option value="" disabled>Choose…</option>{INDUSTRIES.map((i) => <option key={i}>{i}</option>)}</select></div>
+        <div className="fld"><label htmlFor="industry">Industry *</label><select id="industry" name="industry" required defaultValue={job.industry ?? ""}><option value="" disabled>Choose…</option>{industries.map((i) => <option key={i}>{i}</option>)}</select></div>
         <div className="fld"><label htmlFor="city">Location *</label><select id="city" name="city" required defaultValue={job.city ?? ""}><option value="" disabled>Choose…</option>{CITIES.map((c) => <option key={c}>{c}</option>)}</select></div>
         <div className="fld"><label htmlFor="job_type">Job type</label><select id="job_type" name="job_type" defaultValue={job.job_type ?? "Full-time"}>{JOB_TYPES.map((t) => <option key={t}>{t}</option>)}</select></div>
         <div className="fld"><label htmlFor="level">Experience</label><select id="level" name="level" defaultValue={job.level ?? "Mid level"}>{LEVELS.map((t) => <option key={t}>{t}</option>)}</select></div>

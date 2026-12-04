@@ -1,5 +1,6 @@
 import { streamText } from "ai";
 import { SUPPORT_FALLBACKS, SUPPORT_MODEL, supportInstructions } from "@/lib/support";
+import { getIndustries } from "@/lib/industries";
 
 export const maxDuration = 30;
 
@@ -36,7 +37,7 @@ export async function POST(req: Request) {
   try {
     const result = streamText({
       model: SUPPORT_MODEL,
-      instructions: supportInstructions(),
+      instructions: supportInstructions(await getIndustries()),
       messages,
       maxOutputTokens: 500,
       providerOptions: { gateway: { models: SUPPORT_FALLBACKS } },

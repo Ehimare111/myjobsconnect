@@ -5,6 +5,7 @@ import { closingDate, daysAgo, type Job } from "@/lib/jobs";
 import { requireAdmin } from "@/lib/admin";
 import { saveJob } from "../../actions";
 import StatusButtons from "../../StatusButtons";
+import { getIndustries } from "@/lib/industries";
 
 type Application = { id: string; name: string; email: string; phone: string | null; note: string | null; cv_path: string; created_at: string };
 
@@ -27,7 +28,7 @@ export default async function EditJob({ params, searchParams }: PageProps<"/admi
         <Link className="back" href="/admin">← All jobs</Link>
         <h1>Edit job</h1>
         {created && <div className="ok" style={{ marginBottom: 14 }}>Job published. <Link href={`/jobs/${job.id}`}>View it on the site</Link>.</div>}
-        <JobForm action={saveJob} job={job} submitLabel="Save changes" />
+        <JobForm action={saveJob} industries={await getIndustries()} job={job} submitLabel="Save changes" />
       </div>
       <aside className="box" style={{ position: "static" }}>
         <p style={{ marginTop: 0 }}><span className={`status ${job.status === "live" ? "live" : ""}`}>{job.status[0].toUpperCase() + job.status.slice(1)}</span> · posted {daysAgo(job.created_at).toLowerCase()} · closes {closingDate(job.expires_at)}</p>

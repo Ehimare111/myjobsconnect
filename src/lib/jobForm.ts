@@ -1,13 +1,13 @@
-import { addDays, CITIES, endOfLagosDay, INDUSTRIES, JOB_TYPES, lagosDay, LEVELS, MAX_OPEN_DAYS } from "@/lib/jobs";
+import { addDays, CITIES, endOfLagosDay, JOB_TYPES, lagosDay, LEVELS, MAX_OPEN_DAYS } from "@/lib/jobs";
 
 // Validates the job form and returns the database fields, or an error message.
-export function parseJobForm(form: FormData): { error: string } | { fields: Record<string, unknown> } {
+export function parseJobForm(form: FormData, industries: string[]): { error: string } | { fields: Record<string, unknown> } {
   const v = (k: string) => String(form.get(k) ?? "").trim();
   const missing = [["title", "job title"], ["company", "company name"], ["contact_email", "contact email"], ["industry", "industry"], ["city", "location"], ["description", "job description"]]
     .filter(([k]) => !v(k)).map(([, l]) => l);
   if (missing.length) return { error: `Please add: ${missing.join(", ")}.` };
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("contact_email"))) return { error: "Please enter a valid contact email." };
-  if (!INDUSTRIES.includes(v("industry")) || !CITIES.includes(v("city")) || !JOB_TYPES.includes(v("job_type")) || !LEVELS.includes(v("level")))
+  if (!industries.includes(v("industry")) || !CITIES.includes(v("city")) || !JOB_TYPES.includes(v("job_type")) || !LEVELS.includes(v("level")))
     return { error: "Please choose from the lists for industry, location, job type and experience." };
   if (v("title").length < 3) return { error: "Please write a longer job title." };
   if (v("description").length < 30) return { error: "Please write a longer job description (at least 30 characters)." };

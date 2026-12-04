@@ -1,17 +1,18 @@
 "use server";
 import { addDays, endOfLagosDay, lagosDay } from "@/lib/jobs";
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import type { FormState } from "@/components/JobForm";
 import { requireAdmin } from "@/lib/admin";
 import { parseJobForm } from "@/lib/jobForm";
+import { getIndustries, INDUSTRIES_TAG } from "@/lib/industries";
 import { isCategory, slugify } from "@/lib/posts";
 
 const refresh = () => { revalidatePath("/admin", "layout"); revalidatePath("/"); };
 
 export async function saveJob(_: FormState, form: FormData): Promise<FormState> {
   const { supabase, user } = await requireAdmin();
-  const parsed = parseJobForm(form);
+  const parsed = parseJobForm(form, await getIndustries());
   if ("error" in parsed) return parsed;
   const id = String(form.get("id") ?? "");
   if (id) {
@@ -130,4 +131,27 @@ export async function deletePost(form: FormData) {
   revalidatePath("/blog", "layout");
   revalidatePath("/past-questions", "layout");
   redirect("/admin/posts");
+}
+
+// Industries.
+function refreshIndustries() {
+  updateTag(INDUSTRIES_TAG);
+  revalidatePath("/", "layout");
+}
+
+export async function addIndustry(_: FormState, form: FormData): Promise<FormState> {
+  const { supabase } = await requireAdmin();
+  const name = String(form.get("name") ?? "").replace(/\s+/g, " ").trim();
+  if (name.length < 2 || name.length > 60) return { error: "Industry names should be 2 to 60 characters." };
+  const { data: last } = await supabase.from("industries").select("sort").neq("name", "Other").order("sort", { ascending: false }).limit(1).maybeSingle();
+  const { error } = await supabase.from("industries").insert({ name, sort: (last?.sort ?? 0) + 1 });
+  if (error) return { error: error.code === "23505" ? `"${name}" is already on the list.` : "Couldn't add the industry. Has the industries SQL been run?" };
+  refreshIndustries();
+  return { ok: `Added "${name}".` };
+}
+
+export async function removeIndustry(form: FormData) {
+  const { supabase } = await requireAdmin();
+  await supabase.from("industries").delete().eq("name", String(form.get("name")));
+  refreshIndustries();
 }
