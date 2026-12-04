@@ -1,0 +1,47 @@
+"use client";
+import { useState, useTransition } from "react";
+import JobForm from "@/components/JobForm";
+import { endOfLagosDay, type Job } from "@/lib/jobs";
+import { readAdvert, saveJob } from "../../actions";
+
+export default function NewJobForm({ industries, email }: { industries: string[]; email: string }) {
+  const [advert, setAdvert] = useState("");
+  const [job, setJob] = useState<Partial<Job>>({});
+  const [version, setVersion] = useState(0);
+  const [msg, setMsg] = useState<{ error?: string; ok?: string }>({});
+  const [pending, start] = useTransition();
+
+  const fill = () => start(async () => {
+    setMsg({});
+    const res = await readAdvert(advert);
+    if (!res.draft) return setMsg({ error: res.error });
+    const d = res.draft;
+    setJob({
+      title: d.title, company: d.company, contact_email: d.contact_email || email,
+      industry: d.industry, city: d.city, job_type: d.job_type, level: d.level,
+      salary_min: d.salary_min, salary_max: d.salary_max, description: d.description, requirements: d.requirements,
+      ...(d.closing_date ? { expires_at: endOfLagosDay(d.closing_date) } : {}),
+    });
+    setVersion((v) => v + 1);
+    const missing = [!d.company && "company name", !d.contact_email && "contact email (we put yours in)", !d.closing_date && "closing date (set to 30 days)"].filter(Boolean);
+    setMsg({ ok: `Form filled in. Check it before publishing.${missing.length ? ` Not in the advert: ${missing.join(", ")}.` : ""}` });
+  });
+
+  return (
+    <>
+      <div className="statsbox">
+        <h2>Paste a job advert</h2>
+        <p className="co">Paste an advert from WhatsApp, email, a newspaper or a website, and the form below fills itself in.</p>
+        <textarea value={advert} onChange={(e) => setAdvert(e.target.value)} rows={8} maxLength={12000} aria-label="Job advert"
+          placeholder="e.g. VACANCY: Accountant needed at ABC Ltd, Lagos. Salary ₦250,000 monthly. Requirements: B.Sc Accounting, ICAN... Send CV to jobs@abc.com before 20th December." style={{ width: "100%", minHeight: 160 }} />
+        <div className="acts" style={{ marginTop: 10 }}>
+          <button className="btn blue" type="button" onClick={fill} disabled={pending || advert.trim().length < 40}>{pending ? "Reading the advert…" : "Fill the form"}</button>
+          {advert && !pending && <button className="btn ghost" type="button" onClick={() => setAdvert("")}>Clear</button>}
+        </div>
+        {msg.error && <p className="err" role="alert">{msg.error}</p>}
+        {msg.ok && <div className="ok" role="status" style={{ marginTop: 10 }}>{msg.ok}</div>}
+      </div>
+      <JobForm key={version} action={saveJob} industries={industries} job={job} email={email} submitLabel="Publish job" pendingLabel="Publishing…" />
+    </>
+  );
+}

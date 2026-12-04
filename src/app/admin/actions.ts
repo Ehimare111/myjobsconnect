@@ -6,6 +6,7 @@ import type { FormState } from "@/components/JobForm";
 import { requireAdmin } from "@/lib/admin";
 import { parseJobForm } from "@/lib/jobForm";
 import { getIndustries, INDUSTRIES_TAG } from "@/lib/industries";
+import { extractJob, type JobDraft } from "@/lib/jobExtract";
 import { isCategory, slugify } from "@/lib/posts";
 
 const refresh = () => { revalidatePath("/admin", "layout"); revalidatePath("/"); };
@@ -154,4 +155,17 @@ export async function removeIndustry(form: FormData) {
   const { supabase } = await requireAdmin();
   await supabase.from("industries").delete().eq("name", String(form.get("name")));
   refreshIndustries();
+}
+
+// Fill the job form from a pasted advert.
+export async function readAdvert(text: string): Promise<{ draft?: JobDraft; error?: string }> {
+  await requireAdmin();
+  const advert = text.trim();
+  if (advert.length < 40) return { error: "Paste the whole job advert (at least a few lines)." };
+  try {
+    return { draft: await extractJob(advert, await getIndustries()) };
+  } catch (e) {
+    console.error("readAdvert failed", e);
+    return { error: "Couldn't read the advert right now. Please try again, or fill in the form yourself." };
+  }
 }
