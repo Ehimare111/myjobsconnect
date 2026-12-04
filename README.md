@@ -27,5 +27,5 @@ npm run dev
 
 ## Live setup
 
-- Site: https://myjobsconnect.vercel.app (Vercel project `myjobsconnect`, functions in London `lhr1`)
+- Site: https://myjobsconnect.co (www redirects to it; also https://myjobsconnect.vercel.app). Vercel project `myjobsconnect`, functions in London `lhr1`)
 - Database: Supabase project `myjobsconnect` (`rdmcgjsyjlagpnappcwz`, region eu-west-2). Migration `0001_init.sql` is applied.
