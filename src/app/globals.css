@@ -104,3 +104,16 @@ footer a:hover{color:#fff}
 @media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}details.filters{border:1.5px solid var(--line);border-radius:12px;padding:12px 16px}details.filters>summary{display:flex;min-height:36px;align-items:center;font-weight:600;cursor:pointer}details.filters[open]>summary{margin-bottom:10px}.detail{grid-template-columns:minmax(0,1fr)}.box{position:static}.fcols{grid-template-columns:1fr 1fr}}
 @media(max-width:700px){.search{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.search input{grid-column:1/-1}.search .btn{grid-column:1/-1}}
 @media(max-width:600px){nav a.l{display:none}.job{grid-template-columns:44px minmax(0,1fr)}.av{width:44px;height:44px;font-size:16px}.side{grid-column:2;text-align:left;display:flex;gap:12px;align-items:baseline}.grid2{grid-template-columns:minmax(0,1fr)}.fcols{grid-template-columns:1fr}}
+.adminnav{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding-bottom:14px;margin-bottom:18px;border-bottom:1.5px solid var(--line)}
+.adminnav a{font-weight:600;text-decoration:none;padding:8px 2px}
+.adminnav .btn{margin-left:auto;padding:0 14px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-bottom:18px}
+.figs div{background:var(--tint);border-radius:10px;padding:12px 14px;color:var(--soft)}
+.figs strong{display:block;font-size:28px;color:var(--ink);font-variant-numeric:tabular-nums}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.toolbar input,.toolbar select{min-height:44px;border:1.5px solid var(--line);border-radius:8px;padding:0 12px;background:var(--card)}
+.toolbar input{flex:1 1 240px}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.admin2{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}
+@media(max-width:900px){.admin2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:4px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--soft)}}

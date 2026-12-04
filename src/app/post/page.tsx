@@ -3,7 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import SetupNotice from "@/components/SetupNotice";
 import { getUser, supabaseConfigured } from "@/lib/supabase/server";
-import PostForm from "./PostForm";
+import JobForm from "@/components/JobForm";
+import { postJob } from "./actions";
 
 export const metadata: Metadata = { title: "Post a job for free" };
 
@@ -17,7 +18,8 @@ export default async function Post() {
       <h1>Post a job</h1>
       <div className="free">Free to post</div>
       <p style={{ marginTop: 0 }}>Reach job seekers across Nigeria. Your listing goes live straight away.</p>
-      <PostForm email={user.email ?? ""} />
+      <JobForm action={postJob} email={user.email ?? ""} submitLabel="Publish job" pendingLabel="Publishing…"
+        note={<p className="note">Jobs stay up for 30 days. Candidates apply on myjobsconnect and you get each application by email, with the CV attached. Asking candidates for money is not allowed.</p>} />
     </div>
   );
 }

@@ -1,0 +1,49 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import JobForm from "@/components/JobForm";
+import { daysAgo, type Job } from "@/lib/jobs";
+import { requireAdmin } from "@/lib/admin";
+import { saveJob } from "../../actions";
+import StatusButtons from "../../StatusButtons";
+
+type Application = { id: string; name: string; email: string; phone: string | null; note: string | null; cv_path: string; created_at: string };
+
+export default async function EditJob({ params, searchParams }: PageProps<"/admin/jobs/[id]">) {
+  const { supabase } = await requireAdmin();
+  const { id } = await params;
+  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  const { data } = await supabase.from("jobs").select("*").eq("id", id).maybeSingle();
+  if (!data) notFound();
+  const job = data as Job;
+  const { data: appsData } = await supabase.from("applications").select("*").eq("job_id", id).order("created_at", { ascending: false });
+  const apps = (appsData ?? []) as Application[];
+  const signed = apps.length ? (await supabase.storage.from("cvs").createSignedUrls(apps.map((a) => a.cv_path), 3600)).data ?? [] : [];
+  const cvUrl = new Map(signed.map((s) => [s.path, s.signedUrl]));
+  const created = (await searchParams).created;
+
+  return (
+    <div className="admin2">
+      <div>
+        <Link className="back" href="/admin">← All jobs</Link>
+        <h1>Edit job</h1>
+        {created && <div className="ok" style={{ marginBottom: 14 }}>Job published. <Link href={`/jobs/${job.id}`}>View it on the site</Link>.</div>}
+        <JobForm action={saveJob} job={job} submitLabel="Save changes" />
+      </div>
+      <aside className="box" style={{ position: "static" }}>
+        <p style={{ marginTop: 0 }}><span className={`status ${job.status === "live" ? "live" : ""}`}>{job.status[0].toUpperCase() + job.status.slice(1)}</span> · posted {daysAgo(job.created_at).toLowerCase()} · expires {new Date(job.expires_at).toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" })}</p>
+        <p><Link href={`/jobs/${job.id}`}>View on the site</Link></p>
+        <StatusButtons job={job} back />
+        <h2 style={{ fontSize: 18, marginBottom: 6 }}>Applicants ({apps.length})</h2>
+        {!apps.length && <p className="co">No applications yet.</p>}
+        {apps.map((a) => (
+          <div key={a.id} style={{ borderTop: "1px solid var(--line)", padding: "10px 0" }}>
+            <strong>{a.name}</strong> <span className="co">· {daysAgo(a.created_at)}</span>
+            <div><a href={`mailto:${a.email}`}>{a.email}</a>{a.phone && ` · ${a.phone}`}</div>
+            {a.note && <div className="co" style={{ whiteSpace: "pre-line" }}>{a.note}</div>}
+            {cvUrl.get(a.cv_path) && <a href={cvUrl.get(a.cv_path) ?? undefined} target="_blank" rel="noreferrer">Download CV</a>}
+          </div>
+        ))}
+      </aside>
+    </div>
+  );
+}

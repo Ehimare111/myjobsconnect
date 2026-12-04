@@ -1,5 +1,6 @@
 "use server";
 import { createClient } from "@/lib/supabase/server";
+import { esc, layout, sendEmail } from "@/lib/email";
 
 export type ApplyState = { ok?: boolean; error?: string; name?: string };
 
@@ -33,5 +34,30 @@ export async function apply(_: ApplyState, form: FormData): Promise<ApplyState> 
 
   const { error } = await supabase.from("applications").insert({ job_id: jobId, name, email, phone, note, cv_path: path });
   if (error) return { error: "Something went wrong sending your application. Please try again." };
+
+  // Tell the employer (with the CV attached) and confirm to the applicant. Failures here don't block the application.
+  const { data: job } = await supabase.from("jobs").select("title, company, contact_email").eq("id", jobId).maybeSingle();
+  if (job) {
+    const site = process.env.NEXT_PUBLIC_SITE_URL || "https://myjobsconnect.co";
+    const content = Buffer.from(await cv.arrayBuffer()).toString("base64");
+    const safeName = name.replace(/[^\w .-]/g, "").trim().replace(/\s+/g, "-") || "applicant";
+    await Promise.all([
+      sendEmail({
+        to: job.contact_email,
+        replyTo: email,
+        subject: `New applicant for ${job.title}: ${name}`,
+        html: layout(`<p><strong>${esc(name)}</strong> has applied for <strong>${esc(job.title)}</strong>.</p>
+<p>Email: <a href="mailto:${esc(email)}">${esc(email)}</a>${phone ? `<br>Phone: ${esc(phone)}` : ""}</p>
+${note ? `<p style="white-space:pre-line;border-left:3px solid #ffc93c;padding-left:10px">${esc(note)}</p>` : ""}
+<p>Their CV is attached. Reply to this email to contact them directly, or see all applicants on <a href="${site}/dashboard">My jobs</a>.</p>`),
+        attachments: [{ filename: `CV-${safeName}.${ext}`, content }],
+      }),
+      sendEmail({
+        to: email,
+        subject: `Your application for ${job.title} was sent`,
+        html: layout(`<p>Hi ${esc(name)},</p><p>Your application for <strong>${esc(job.title)}</strong> at ${esc(job.company)} has been sent to the employer, with your CV attached. If they'd like to talk, they'll contact you directly.</p><p>Good luck!</p>`),
+      }),
+    ]);
+  }
   return { ok: true, name };
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Archivo } from "next/font/google";
-import { getUser } from "@/lib/supabase/server";
+import { getUser, isAdmin } from "@/lib/supabase/server";
 import "./globals.css";
 
 const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], weight: ["400", "500", "600", "800"] });
@@ -27,6 +27,7 @@ function Logo() {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const user = await getUser();
+  const admin = user ? await isAdmin() : false;
   return (
     <html lang="en-NG" className={archivo.variable}>
       <body>
@@ -36,6 +37,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               <Logo />
               <Link className="l" href="/">Find jobs</Link>
               <Link className="l" href="/#industries">Industries</Link>
+              {admin && <Link className="l" href="/admin">Admin</Link>}
               {user ? <Link className="l" href="/dashboard">My jobs</Link> : <Link className="l" href="/login">Employer sign in</Link>}
               <Link className="btn sun" href="/post">Post a job, free</Link>
             </nav>

@@ -1,0 +1,74 @@
+import Link from "next/link";
+import Form from "next/form";
+import { daysAgo, type Job } from "@/lib/jobs";
+import { requireAdmin } from "@/lib/admin";
+import StatusButtons from "./StatusButtons";
+
+const PER = 50;
+
+export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
+  const { supabase } = await requireAdmin();
+  const sp = await searchParams;
+  const q = (typeof sp.q === "string" ? sp.q : "").slice(0, 80);
+  const status = typeof sp.status === "string" && ["live", "closed", "hidden"].includes(sp.status) ? sp.status : "";
+  const page = Math.max(1, parseInt(typeof sp.page === "string" ? sp.page : "") || 1);
+
+  let query = supabase.from("jobs").select("*, applications(count)", { count: "exact" }).order("created_at", { ascending: false });
+  const safeQ = q.replace(/[%_,().*\\]/g, " ").trim();
+  if (safeQ) query = query.or(`title.ilike.%${safeQ}%,company.ilike.%${safeQ}%,contact_email.ilike.%${safeQ}%`);
+  if (status) query = query.eq("status", status);
+  const [{ data, count }, live, apps, users] = await Promise.all([
+    query.range((page - 1) * PER, page * PER - 1),
+    supabase.from("jobs").select("id", { count: "exact", head: true }).eq("status", "live"),
+    supabase.from("applications").select("id", { count: "exact", head: true }),
+    supabase.rpc("admin_list_users"),
+  ]);
+  const jobs = (data ?? []) as (Job & { applications: { count: number }[] })[];
+  const total = count ?? 0;
+  const link = (p: number) => `/admin?${new URLSearchParams({ ...(q && { q }), ...(status && { status }), ...(p > 1 && { page: String(p) }) })}`;
+
+  return (
+    <>
+      <div className="figs">
+        <div><strong>{live.count ?? 0}</strong>live jobs</div>
+        <div><strong>{apps.count ?? 0}</strong>applications</div>
+        <div><strong>{users.data?.length ?? 0}</strong>accounts</div>
+      </div>
+      <Form action="/admin" className="toolbar">
+        <input name="q" type="search" defaultValue={q} placeholder="Search title, company or email" aria-label="Search jobs" />
+        <select name="status" defaultValue={status} aria-label="Status">
+          <option value="">All statuses</option><option value="live">Live</option><option value="closed">Closed</option><option value="hidden">Hidden</option>
+        </select>
+        <button className="btn green" type="submit">Search</button>
+      </Form>
+      <p className="co">{total} {total === 1 ? "job" : "jobs"}</p>
+      <div className="scroll">
+        <table className="table stack">
+          <thead><tr><th>Job</th><th>Status</th><th>Applicants</th><th>Posted</th><th>Actions</th></tr></thead>
+          <tbody>
+            {jobs.map((j) => {
+              const expired = j.status === "live" && new Date(j.expires_at) < new Date();
+              return (
+                <tr key={j.id}>
+                  <td data-l="Job"><Link href={`/admin/jobs/${j.id}`}><strong>{j.title}</strong></Link><div className="co">{j.company} · {j.city} · {j.contact_email}</div></td>
+                  <td data-l="Status"><span className={`status ${j.status === "live" && !expired ? "live" : ""}`}>{expired ? "Expired" : j.status[0].toUpperCase() + j.status.slice(1)}</span></td>
+                  <td data-l="Applicants">{j.applications?.[0]?.count ?? 0}</td>
+                  <td data-l="Posted" style={{ whiteSpace: "nowrap" }}>{daysAgo(j.created_at)}</td>
+                  <td data-l="Actions"><div className="acts"><Link className="btn ghost small" href={`/admin/jobs/${j.id}`}>Edit</Link><StatusButtons job={j} /></div></td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      {!jobs.length && <div className="empty">No jobs match.</div>}
+      {total > PER && (
+        <div className="pager">
+          {page > 1 && <Link className="btn ghost" href={link(page - 1)}>Previous</Link>}
+          <span style={{ alignSelf: "center" }}>Page {page} of {Math.ceil(total / PER)}</span>
+          {page * PER < total && <Link className="btn ghost" href={link(page + 1)}>Next</Link>}
+        </div>
+      )}
+    </>
+  );
+}

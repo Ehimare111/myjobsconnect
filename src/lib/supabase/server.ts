@@ -33,3 +33,10 @@ export async function getUser() {
   const { data } = await supabase.auth.getUser();
   return data.user;
 }
+
+export async function isAdmin() {
+  if (!supabaseConfigured) return false;
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("is_admin");
+  return data === true;
+}

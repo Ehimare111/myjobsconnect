@@ -29,3 +29,9 @@ npm run dev
 
 - Site: https://myjobsconnect.co (www redirects to it; also https://myjobsconnect.vercel.app). Vercel project `myjobsconnect`, functions in London `lhr1`)
 - Database: Supabase project `myjobsconnect` (`rdmcgjsyjlagpnappcwz`, region eu-west-2). Migration `0001_init.sql` is applied.
+
+## Admin and email
+
+- Run `supabase/migrations/0002_admin.sql` once, then add yourself: `insert into public.admins (user_id) select id from auth.users where email = 'you@example.com';`
+- Admins see an **Admin** link: all jobs (add, edit, close, hide, delete, see applicants and CVs) and accounts (ban, unban, make admin, delete).
+- Set `RESEND_API_KEY` in Vercel to email employers each application (CV attached) and confirm to the applicant.
