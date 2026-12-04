@@ -31,22 +31,22 @@ alter table public.jobs enable row level security;
 
 -- Anyone can read live, unexpired jobs; employers can always read their own.
 create policy "read live jobs" on public.jobs for select
-  using ((status = 'live' and expires_at > now()) or employer_id = auth.uid());
+  using ((status = 'live' and expires_at > now()) or employer_id = (select auth.uid()));
 
 -- Signed-in users post jobs as themselves, and only as live (admins hide jobs).
 create policy "post own jobs" on public.jobs for insert to authenticated
-  with check (employer_id = auth.uid() and status = 'live');
+  with check (employer_id = (select auth.uid()) and status = 'live');
 
 create policy "update own jobs" on public.jobs for update to authenticated
-  using (employer_id = auth.uid() and status <> 'hidden')
-  with check (employer_id = auth.uid() and status in ('live','closed'));
+  using (employer_id = (select auth.uid()) and status <> 'hidden')
+  with check (employer_id = (select auth.uid()) and status in ('live','closed'));
 
 create policy "delete own jobs" on public.jobs for delete to authenticated
-  using (employer_id = auth.uid());
+  using (employer_id = (select auth.uid()));
 
 -- Spam guard: at most 10 new jobs per employer per day.
 create or replace function public.limit_job_posts() returns trigger
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = '' as $$
 begin
   if (select count(*) from public.jobs
       where employer_id = new.employer_id and created_at > now() - interval '1 day') >= 10 then
@@ -54,6 +54,8 @@ begin
   end if;
   return new;
 end $$;
+
+revoke execute on function public.limit_job_posts() from public, anon, authenticated;
 
 create trigger jobs_rate_limit before insert on public.jobs
   for each row execute function public.limit_job_posts();
@@ -81,7 +83,7 @@ create policy "apply to live jobs" on public.applications for insert to anon, au
 
 -- Only the employer who posted the job sees its applications.
 create policy "employer reads applications" on public.applications for select to authenticated
-  using (exists (select 1 from public.jobs j where j.id = job_id and j.employer_id = auth.uid()));
+  using (exists (select 1 from public.jobs j where j.id = job_id and j.employer_id = (select auth.uid())));
 
 -- CV storage --------------------------------------------------------------
 -- Private bucket; files are stored as <job_id>/<random>.<ext>
@@ -99,4 +101,4 @@ create policy "upload cv to live job" on storage.objects for insert to anon, aut
 create policy "employer reads cvs" on storage.objects for select to authenticated
   using (bucket_id = 'cvs' and exists (
     select 1 from public.jobs j
-    where j.id::text = (storage.foldername(name))[1] and j.employer_id = auth.uid()));
+    where j.id::text = (storage.foldername(name))[1] and j.employer_id = (select auth.uid())));
