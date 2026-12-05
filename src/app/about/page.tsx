@@ -3,11 +3,9 @@ import Link from "next/link";
 import { SITE_URL } from "@/lib/jobPosting";
 import { SUPPORT_EMAIL, SUPPORT_PHONE } from "@/lib/support";
 
-const FOUNDER = "Kelvin Ehimanre Ehijie";
-
 export const metadata: Metadata = {
   title: "About us",
-  description: `myjobsconnect is a free job board for every industry across Nigeria, founded by ${FOUNDER}.`,
+  description: "myjobsconnect is a free job board for every industry across Nigeria, connecting job seekers and employers at no cost.",
   alternates: { canonical: "/about" },
 };
 
@@ -21,7 +19,6 @@ const JSON_LD = JSON.stringify({
     alternateName: "MJC",
     url: SITE_URL,
     logo: `${SITE_URL}/logo.png`,
-    founder: { "@type": "Person", name: FOUNDER, jobTitle: "Founder" },
   },
 });
 
@@ -46,17 +43,6 @@ export default function About() {
       <h2>What we stand for</h2>
       <div className="svc">
         {VALUES.map((v) => <div key={v.name}><h3>{v.name}</h3><p>{v.text}</p></div>)}
-      </div>
-
-      <h2>Our founder</h2>
-      <div className="founder">
-        <div className="fav" aria-hidden="true">KE</div>
-        <div>
-          <h3>{FOUNDER}</h3>
-          <p className="co">Founder, myjobsconnect</p>
-          <p>{FOUNDER} founded myjobsconnect to make job hunting in Nigeria fairer and easier. He saw how many qualified people miss out on good roles because vacancies are scattered across many places, and how often job seekers are targeted by people asking for money. myjobsconnect is his answer: one trusted place where every job is free to apply for, and where employers of every size can reach candidates at no cost.</p>
-          <p>Kelvin leads the platform and personally handles reports of scams and account issues.</p>
-        </div>
       </div>
 
       <h2>Contact us</h2>

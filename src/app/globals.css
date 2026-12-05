@@ -178,9 +178,5 @@ nav a.l.home{display:inline-flex;align-items:center;gap:6px}
 @media(max-width:600px){nav a.l.home{display:inline-flex;padding:10px 6px}nav a.l.home span{display:none}}
 /* Desktop: the filter panel is always visible (also before scripts load) */
 @media(min-width:901px){details.filters::details-content{content-visibility:visible;display:contents}}
-.founder{display:flex;gap:18px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:18px;background:var(--tint)}
-.founder h3{margin:0;font-size:20px}.founder .co{margin:2px 0 10px}.founder p{margin:0 0 10px}
-.fav{flex:none;width:72px;height:72px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;font-size:26px;box-shadow:inset 0 -6px 0 var(--sun)}
-@media(max-width:600px){.founder{flex-direction:column}}
 .pdfbox{margin-top:28px;border:1.5px solid var(--line);border-radius:12px;padding:16px}.pdfbox h2{margin:0 0 6px;font-size:20px}
 .dlbox{margin:28px 0;border:2px solid var(--blue2);border-radius:12px;padding:18px;background:var(--tint)}.dlbox h2{margin:0 0 4px;font-size:22px}.dlbox .note{text-align:left}
