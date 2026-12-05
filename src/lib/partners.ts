@@ -61,7 +61,7 @@ const joobleSearch = unstable_cache(
       res = await fetch(`https://${host}/api/${encodeURIComponent(key.trim())}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ keywords, location, page: 1, ResultOnPage: 10 }),
+        body: JSON.stringify({ keywords, location, page: 1, ResultOnPage: 30 }),
         signal: AbortSignal.timeout(TIMEOUT_MS),
         cache: "no-store",
       });
@@ -83,7 +83,7 @@ const joobleSearch = unstable_cache(
       source: "Jooble" as const,
     }));
   },
-  ["partner-jooble-v1"],
+  ["partner-jooble-v2"],
   { revalidate: 6 * 60 * 60 },
 );
 
@@ -97,7 +97,7 @@ async function careerjetSearch({ keywords, location }: PartnerQuery, v: Visitor)
     user_ip: v.ip,
     user_agent: v.userAgent,
     sort: "date",
-    page_size: "10",
+    page_size: "30",
     fragment_size: "200",
   });
   if (location) p.set("location", location);
@@ -112,7 +112,7 @@ async function careerjetSearch({ keywords, location }: PartnerQuery, v: Visitor)
     const first = `${res.status} ${(await res.text()).slice(0, 120)}`;
     const legacy = new URLSearchParams(p);
     legacy.set("affid", key.trim());
-    legacy.set("pagesize", "10");
+    legacy.set("pagesize", "30");
     legacy.set("url", site);
     res = await fetch(`http://public.api.careerjet.net/search?${legacy}`, { headers: { Referer: site }, signal: AbortSignal.timeout(TIMEOUT_MS), cache: "no-store" });
     if (!res.ok) throw new Error(`Careerjet v4 ${first} | legacy ${res.status}`);
@@ -143,7 +143,7 @@ function mapCareerjet(jobs: unknown): PartnerJob[] {
 }
 
 /** Searches both partners and mixes their results. A failing partner is skipped. */
-export async function partnerJobs(q: PartnerQuery, v: Visitor, limit = 10): Promise<PartnerJob[]> {
+export async function partnerJobs(q: PartnerQuery, v: Visitor, limit = 60): Promise<PartnerJob[]> {
   const keywords = q.keywords.trim().slice(0, 80);
   const location = q.location.trim().slice(0, 60);
   const [a, b] = await Promise.allSettled([

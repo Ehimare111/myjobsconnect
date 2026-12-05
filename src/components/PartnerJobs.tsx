@@ -1,15 +1,9 @@
-import type { ReactNode } from "react";
-import { headers } from "next/headers";
 import { Avatar } from "@/components/JobCard";
 import { daysAgo, isNew } from "@/lib/jobs";
-import { partnerJobs, type PartnerQuery } from "@/lib/partners";
+import type { PartnerJob } from "@/lib/partners";
 
-export default async function PartnerJobs({ query, empty }: { query: PartnerQuery; empty?: ReactNode }) {
-  const h = await headers();
-  const ip = (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || "0.0.0.0";
-  const userAgent = h.get("user-agent") || "Mozilla/5.0";
-  const jobs = await partnerJobs(query, { ip, userAgent });
-  if (!jobs.length) return empty ?? null;
+export default function PartnerJobs({ jobs }: { jobs: PartnerJob[] }) {
+  if (!jobs.length) return null;
 
   return (
     <section className="partners">

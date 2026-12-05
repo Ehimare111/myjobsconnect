@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { Suspense } from "react";
+import { headers } from "next/headers";
 import Form from "next/form";
 import AutoForm from "@/components/AutoForm";
 import JobCard from "@/components/JobCard";
 import SetupNotice from "@/components/SetupNotice";
 import PartnerJobs from "@/components/PartnerJobs";
-import { partnerQuery, partnersConfigured } from "@/lib/partners";
+import { partnerJobs, partnerQuery, partnersConfigured, type PartnerJob } from "@/lib/partners";
 import { CITIES, JOB_TYPES, LEVELS, type Job } from "@/lib/jobs";
 import { getIndustries } from "@/lib/industries";
 import { createClient, supabaseConfigured } from "@/lib/supabase/server";
@@ -16,7 +16,7 @@ const SITE_JSON_LD = JSON.stringify([
   { "@context": "https://schema.org", "@type": "WebSite", name: "myjobsconnect", alternateName: "MJC", url: SITE_URL },
 ]);
 
-const PER_PAGE = 20;
+const PER_PAGE = 15;
 const list = (v: string | string[] | undefined) => (v === undefined ? [] : Array.isArray(v) ? v : [v]).filter(Boolean);
 const one = (v: string | string[] | undefined) => list(v)[0] ?? "";
 
@@ -36,25 +36,42 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const nowMs = new Date().getTime();
   const now = new Date(nowMs).toISOString();
 
-  let query = supabase.from("jobs").select("*", { count: "exact" }).eq("status", "live").gt("expires_at", now);
   const safeQ = q.replace(/[%_,().*\\]/g, " ").trim();
-  if (safeQ) query = query.or(`title.ilike.%${safeQ}%,company.ilike.%${safeQ}%,description.ilike.%${safeQ}%`);
-  if (city) query = query.eq("city", city);
-  if (industries.length) query = query.in("industry", industries);
-  if (types.length) query = query.in("job_type", types);
-  if (level) query = query.eq("level", level);
+  const filtered = (head: boolean) => {
+    let f = supabase.from("jobs").select(head ? "id" : "*", { count: "exact", head }).eq("status", "live").gt("expires_at", now);
+    if (safeQ) f = f.or(`title.ilike.%${safeQ}%,company.ilike.%${safeQ}%,description.ilike.%${safeQ}%`);
+    if (city) f = f.eq("city", city);
+    if (industries.length) f = f.in("industry", industries);
+    if (types.length) f = f.in("job_type", types);
+    if (level) f = f.eq("level", level);
+    return f;
+  };
+  let query = filtered(false);
   query = sort === "pay"
     ? query.order("salary_max", { ascending: false, nullsFirst: false })
     : query.order("created_at", { ascending: false });
   const from = (page - 1) * PER_PAGE;
-  const [{ data, count, error }, { count: facetCount }, { data: stats }] = await Promise.all([
+  const h = await headers();
+  const visitor = {
+    ip: (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || "0.0.0.0",
+    userAgent: h.get("user-agent") || "Mozilla/5.0",
+  };
+  const [{ data, count: rangeCount, error: rangeError }, { count: facetCount }, { data: stats }, partners] = await Promise.all([
     query.range(from, from + PER_PAGE - 1),
     supabase.from("jobs").select("id", { count: "exact", head: true }).eq("status", "live").gt("expires_at", now),
     // Only published numbers are readable by visitors (row-level security).
     supabase.from("site_stats").select("open_jobs, employers, added_today").eq("id", 1).eq("published", true).maybeSingle(),
+    partnersConfigured() ? partnerJobs(partnerQuery(q, city, industries), visitor).catch((): PartnerJob[] => []) : Promise.resolve([] as PartnerJob[]),
   ]);
   const jobs = (data ?? []) as Job[];
-  const total = count ?? 0;
+  // Pages past our own jobs ask for rows that don't exist (PGRST103), so count them on their own.
+  const pastOwn = rangeError?.code === "PGRST103";
+  const error = pastOwn ? null : rangeError;
+  const ownTotal = (pastOwn ? (await filtered(true)).count : rangeCount) ?? 0;
+  // Own jobs come first, then partner jobs, PER_PAGE to a page across both.
+  const partnerStart = Math.max(0, from - ownTotal);
+  const pagePartners = partners.slice(partnerStart, partnerStart + PER_PAGE - jobs.length);
+  const total = ownTotal + partners.length;
   const anyJobs = (facetCount ?? 0) > 0;
   const nFilters = industries.length + types.length + (level ? 1 : 0);
 
@@ -67,7 +84,6 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     return `/?${u.toString()}`;
   };
   const pageLink = (p: number) => link({ page: p });
-  const showPartners = partnersConfigured() && page === 1;
   const emptyBox = (
     <div className="empty">
       <strong>{anyJobs ? "No jobs match these filters." : "No jobs posted yet."}</strong><br />
@@ -150,8 +166,10 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             </div>
             {error && <p className="err">Couldn&apos;t load jobs right now. Please refresh.</p>}
             <div className="list">
-              {jobs.length ? jobs.map((j) => <JobCard key={j.id} job={j} />) : !showPartners && emptyBox}
+              {jobs.map((j) => <JobCard key={j.id} job={j} />)}
             </div>
+            <PartnerJobs jobs={pagePartners} />
+            {!jobs.length && !pagePartners.length && emptyBox}
             {total > PER_PAGE && (
               <div className="pager">
                 {page > 1 && <Link className="btn ghost" href={pageLink(page - 1)}>Previous</Link>}
@@ -160,11 +178,6 @@ export default async function Home({ searchParams }: PageProps<"/">) {
               </div>
             )}
             <p className="note">Salaries are monthly, in naira, as stated by the employer.</p>
-            {showPartners && (
-              <Suspense fallback={<p className="ploading">Loading more jobs…</p>}>
-                <PartnerJobs query={partnerQuery(q, city, industries)} empty={jobs.length ? null : emptyBox} />
-              </Suspense>
-            )}
           </section>
         </div>
 
