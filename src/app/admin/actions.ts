@@ -194,16 +194,6 @@ export async function attachPdf(postId: string, path: string, name: string, size
   return {};
 }
 
-export async function removePdf(postId: string): Promise<{ error?: string }> {
-  const { supabase } = await requireAdmin();
-  const { data: file } = await supabase.from("post_files").select("path").eq("post_id", postId).maybeSingle();
-  if (file) await supabase.storage.from(PDF_BUCKET).remove([file.path]);
-  await supabase.from("post_files").delete().eq("post_id", postId);
-  const { data: post } = await supabase.from("posts").update({ pdf_name: null }).eq("id", postId).select("slug").single();
-  postPaths(post?.slug);
-  return {};
-}
-
 /** Creates or updates a past-questions post (title + optional short description). Publishing waits for a PDF. */
 export async function savePastQuestion(input: { id?: string; title: string; category: string; excerpt: string; publish: boolean }): Promise<{ id?: string; error?: string }> {
   const { supabase, user } = await requireAdmin();

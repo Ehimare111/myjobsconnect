@@ -5,7 +5,6 @@ import { requireAdmin } from "@/lib/admin";
 import type { Post } from "@/lib/posts";
 import { deletePost } from "../../actions";
 import PostForm from "../PostForm";
-import PdfUpload from "../PdfUpload";
 import PastQuestionForm from "../PastQuestionForm";
 
 export default async function EditPost({ params, searchParams }: PageProps<"/admin/posts/[id]">) {
@@ -22,12 +21,7 @@ export default async function EditPost({ params, searchParams }: PageProps<"/adm
       <h1>Edit post</h1>
       {saved && <div className="ok" style={{ marginBottom: 14 }}>{post.published ? "Published." : "Draft saved."}</div>}
       {post.published && <p><Link href={`/blog/${post.slug}`} target="_blank">View it on the site ↗</Link></p>}
-      {post.category === "blog" ? (
-        <>
-          <PostForm post={post} />
-          <PdfUpload postId={post.id} pdfName={post.pdf_name} />
-        </>
-      ) : <PastQuestionForm post={post} />}
+      {post.category === "blog" ? <PostForm post={post} /> : <PastQuestionForm post={post} />}
       <form action={deletePost} style={{ marginTop: 28 }}>
         <input type="hidden" name="id" value={post.id} />
         <ConfirmButton message="Delete this post for good? This can't be undone.">Delete post</ConfirmButton>

@@ -19,7 +19,7 @@ export default async function AdminPosts() {
                 <td data-l="Title"><Link href={`/admin/posts/${p.id}`}><strong>{p.title}</strong></Link><div className="co">/blog/{p.slug}</div></td>
                 <td data-l="Section">{CATEGORIES[p.category].label}</td>
                 <td data-l="Status"><span className={`status ${p.published ? "live" : ""}`}>{p.published ? "Live" : "Draft"}</span></td>
-                <td data-l="PDF">{p.pdf_name ? <Link href={`/admin/posts/${p.id}#pdf`} title={p.pdf_name}>Attached</Link> : <Link href={`/admin/posts/${p.id}#pdf`}>Attach PDF</Link>}</td>
+                <td data-l="PDF">{p.category === "blog" ? "—" : p.pdf_name ? <span title={p.pdf_name}>Attached</span> : <Link href={`/admin/posts/${p.id}`}>Add PDF</Link>}</td>
                 <td data-l="Date" style={{ whiteSpace: "nowrap" }}>{postDate(p)}</td>
               </tr>
             ))}

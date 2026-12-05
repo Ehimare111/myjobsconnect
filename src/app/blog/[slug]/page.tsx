@@ -44,7 +44,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
       <h1>{post.title}</h1>
       <p className="when">{postDate(post)}</p>
       <Markdown source={post.body} />
-      {post.pdf_name && <PdfDownload postId={post.id} fileName={post.pdf_name} />}
+      {post.pdf_name && post.category !== "blog" && <PdfDownload postId={post.id} fileName={post.pdf_name} />}
       <div className="promo">
         <strong>Looking for a job?</strong>
         <p style={{ margin: "6px 0 12px" }}>Browse open jobs in every industry across Nigeria. Applying is always free.</p>

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import JobCard, { Avatar } from "@/components/JobCard";
 import SetupNotice from "@/components/SetupNotice";
-import { closingDate, daysAgo, isNew, pay, whatsappNumber, type Job } from "@/lib/jobs";
+import { closingDate, daysAgo, isNew, pay, type Job } from "@/lib/jobs";
 import { createClient, supabaseConfigured } from "@/lib/supabase/server";
 import ApplyForm from "./ApplyForm";
 import { jobPostingJsonLd, SITE_URL } from "@/lib/jobPosting";
@@ -81,9 +81,6 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
             <dt>Experience</dt><dd>{job.level}</dd>
             <dt>Posted</dt><dd>{daysAgo(job.created_at)}</dd>
             <dt>Closing date</dt><dd><strong>{closingDate(job.expires_at)}</strong></dd>
-            {job.contact_phone && (
-              <><dt>Phone</dt><dd><a href={`tel:${job.contact_phone.replace(/[^\d+]/g, "")}`}>{job.contact_phone}</a> · <a href={`https://wa.me/${whatsappNumber(job.contact_phone)}`} target="_blank" rel="noopener nofollow">WhatsApp</a></dd></>
-            )}
           </dl>
           {open ? <ApplyForm jobId={job.id} /> : <p className="err">This job is no longer taking applications.</p>}
           <p className="note">Never pay an employer or agent to apply or to get a job. <Link href="/terms">Report a problem</Link>.</p>

@@ -10,10 +10,6 @@ export default async function NewPost() {
       <h1>Write a blog post</h1>
       <p className="co">Past questions are uploaded as PDFs instead: <Link href="/admin/posts/past-questions">Upload past questions</Link>.</p>
       <PostForm />
-      <section className="pdfbox" id="pdf">
-        <h2>PDF download (optional)</h2>
-        <p className="co">To add a PDF to a blog post, save the post first. The <strong>Attach PDF</strong> button then appears here.</p>
-      </section>
     </div>
   );
 }

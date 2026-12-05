@@ -1,12 +1,23 @@
 "use client";
 import { useActionState, useState } from "react";
+import { whatsappNumber } from "@/lib/jobs";
 import { apply, type ApplyState } from "./actions";
 
 export default function ApplyForm({ jobId }: { jobId: string }) {
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState<ApplyState, FormData>(apply, {});
 
-  if (state.ok) return <div className="ok">Thanks, {state.name}. Your application has been sent to the employer.</div>;
+  if (state.ok) return (
+    <div className="ok">
+      Thanks, {state.name}. Your application has been sent to the employer.
+      {state.phone && (
+        <p style={{ margin: "10px 0 0" }}>
+          You can also contact the employer on <strong>{state.phone}</strong>:{" "}
+          <a href={`tel:${state.phone.replace(/[^\d+]/g, "")}`}>Call</a> · <a href={`https://wa.me/${whatsappNumber(state.phone)}`} target="_blank" rel="noopener nofollow">WhatsApp</a>
+        </p>
+      )}
+    </div>
+  );
   if (!open) return <button className="btn blue" type="button" onClick={() => setOpen(true)}>Apply for this job</button>;
   return (
     <form action={action} className="applyf">
