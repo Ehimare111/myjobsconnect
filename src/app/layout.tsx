@@ -58,7 +58,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               <div className="logo" style={{ marginBottom: 8 }}><span>myjobs<b>connect</b></span></div>
               <p style={{ margin: 0, maxWidth: "36ch" }}>Jobs in every industry across Nigeria. Free for employers to post and free for candidates to apply.</p>
             </div>
-            <div><h5>Job seekers</h5><Link href="/">Browse jobs</Link><Link href="/#industries">By industry</Link><Link href="/?city=Remote">Remote jobs</Link></div>
+            <div><h5>Job seekers</h5><Link href="/">Browse jobs</Link><Link href="/#industries">By industry</Link><Link href="/?city=Remote">Remote jobs</Link><Link href="/graduate-trainee-jobs">Graduate trainee jobs</Link></div>
             <div><h5>Employers</h5><Link href="/post">Post a job</Link><Link href="/dashboard">My jobs</Link><Link href="/terms">Posting rules</Link></div>
             <div><h5>Resources</h5><Link href="/cv-writing">CV writing</Link><Link href="/past-questions/graduate-trainee">Graduate trainee past questions</Link><Link href="/past-questions/civil-service">Civil service past questions</Link><Link href="/blog">Blog</Link></div>
             <div><h5>About</h5><Link href="/about">About us</Link><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link></div>
