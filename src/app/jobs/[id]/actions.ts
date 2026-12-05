@@ -56,7 +56,7 @@ ${note ? `<p style="white-space:pre-line;border-left:3px solid #ffc93c;padding-l
       sendEmail({
         to: email,
         subject: `Your application for ${job.title} was sent`,
-        html: layout(`<p>Hi ${esc(name)},</p><p>Your application for <strong>${esc(job.title)}</strong> at ${esc(job.company)} has been sent to the employer, with your CV attached. If they'd like to talk, they'll contact you directly.</p>${job.apply_url ? `<p><strong>Important:</strong> this employer also asks you to complete their own application form: <a href="${esc(job.apply_url)}">${esc(job.apply_url)}</a></p>` : ""}${job.contact_phone ? `<p>You can also call or WhatsApp the employer on <strong>${esc(job.contact_phone)}</strong>.</p>` : ""}<p>Good luck!</p>`),
+        html: layout(`<p>Hi ${esc(name)},</p><p>Your application for <strong>${esc(job.title)}</strong> at ${esc(job.company)} has been sent to the employer, with your CV attached. If they'd like to talk, they'll contact you directly.</p>${job.apply_url ? `<p><strong>Important:</strong> this employer also asks you to complete their own application form: <a href="${esc(job.apply_url)}">${esc(job.apply_url)}</a></p>` : ""}${job.contact_phone ? `<p><strong>The employer insists you contact them on ${esc(job.contact_phone)}.</strong></p>` : ""}<p>Good luck!</p>`),
       }),
     ]);
   }

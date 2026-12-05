@@ -24,7 +24,7 @@ export default function ApplyForm({ jobId, hasLink = false }: { jobId: string; h
       )}
       {state.phone && (
         <p style={{ margin: "10px 0 0" }}>
-          You can also contact the employer on <strong>{state.phone}</strong>:{" "}
+          <strong>The employer insists you contact them on {state.phone}.</strong>{" "}
           <a href={`tel:${state.phone.replace(/[^\d+]/g, "")}`}>Call</a> · <a href={`https://wa.me/${whatsappNumber(state.phone)}`} target="_blank" rel="noopener nofollow">WhatsApp</a>
         </p>
       )}
