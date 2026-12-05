@@ -138,6 +138,7 @@ footer a:hover{color:#fff}
 /* Partner jobs (Jooble, Careerjet) */
 .partners{margin-top:24px}
 .snip{margin:6px 0 0;font-size:14px;color:var(--soft);line-height:1.45}
+.snip.long{display:-webkit-box;-webkit-line-clamp:6;line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
 .ploading{padding:16px;color:var(--soft);font-size:14px}
 /* Admin: homepage numbers */
 .statsbox{border:1.5px solid var(--line);border-radius:12px;padding:16px;margin:0 0 20px;background:var(--card)}

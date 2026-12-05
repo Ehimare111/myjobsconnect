@@ -6,6 +6,14 @@ export function Avatar({ company }: { company: string }) {
   return <div className="av" style={{ background: a.color }}>{a.initials}</div>;
 }
 
+/** The opening of the job write-up, about 5 to 6 lines on a card. */
+function summary(text: string, max = 420) {
+  const t = text.replace(/\s+/g, " ").trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max);
+  return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:.\s-]+$/, "")}…`;
+}
+
 export default function JobCard({ job }: { job: Job }) {
   return (
     <Link className="job" href={`/jobs/${job.id}`}>
@@ -13,6 +21,7 @@ export default function JobCard({ job }: { job: Job }) {
       <div>
         <h4>{job.title}</h4>
         <div className="co">{job.company} · {job.city}</div>
+        {job.description && <p className="snip long">{summary(job.description)}</p>}
         <div className="meta">
           {isNew(job.created_at) && <span className="tag new">New</span>}
           <span className="tag ind">{job.industry}</span>
