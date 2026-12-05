@@ -242,7 +242,7 @@ async function activeJobsSearch(keywords: string, location: string): Promise<Par
     if (words.length && !words.some((w) => text.includes(w) || (w === "remote" && (j._where ?? "").includes("remote")))) return false;
     if (city && !`${j._where ?? ""} ${j.location}`.toLowerCase().includes(city)) return false;
     return true;
-  }).map(({ _where, ...j }) => { void _where; return j; });
+  }).map(({ _where, ...j }) => { void _where; return { ...j, company: j.company.replace(/\s*\(archive-\d+\)/i, "") }; });
 }
 
 /** Searches the partners and mixes their results. A failing partner is skipped. */
