@@ -8,6 +8,7 @@ const ITEMS = [
   { href: "/past-questions/graduate-trainee", label: "Graduate trainee past questions", sub: "Aptitude tests and interviews" },
   { href: "/past-questions/civil-service", label: "Civil service past questions", sub: "Federal and state recruitment exams" },
   { href: "/blog", label: "Blog", sub: "Career tips and job news" },
+  { href: "/about", label: "About us", sub: "Who we are and our founder" },
 ];
 
 export default function SiteMenu() {

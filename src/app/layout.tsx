@@ -61,7 +61,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <div><h5>Job seekers</h5><Link href="/">Browse jobs</Link><Link href="/#industries">By industry</Link><Link href="/?city=Remote">Remote jobs</Link></div>
             <div><h5>Employers</h5><Link href="/post">Post a job</Link><Link href="/dashboard">My jobs</Link><Link href="/terms">Posting rules</Link></div>
             <div><h5>Resources</h5><Link href="/cv-writing">CV writing</Link><Link href="/past-questions/graduate-trainee">Graduate trainee past questions</Link><Link href="/past-questions/civil-service">Civil service past questions</Link><Link href="/blog">Blog</Link></div>
-            <div><h5>About</h5><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link></div>
+            <div><h5>About</h5><Link href="/about">About us</Link><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link></div>
           </div>
           <div className="wrap" style={{ marginTop: 22, fontSize: 13 }}>© {new Date().getFullYear()} myjobsconnect. Never pay anyone to apply for or get a job.</div>
         </footer>
