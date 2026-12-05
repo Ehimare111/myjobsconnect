@@ -187,24 +187,26 @@ const jsearchSearch = unstable_cache(
   { revalidate: 3 * 24 * 60 * 60 },
 );
 
-// Active Jobs DB's free plan allows 25 requests and 250 jobs a month. One request a week fetches
-// up to 50 Nigerian jobs from company careers sites (about 215 jobs a month); every search then
-// filters that one list, so searches cost nothing extra.
+// Active Jobs DB's free plan allows 25 requests and 250 jobs a month. One request every 14 days
+// fetches up to 100 Nigerian jobs from company careers sites (about 200 jobs a month); every search
+// then filters that one list, so searches cost nothing extra.
 let activeJobsFailedAt = 0;
 const activeJobsAll = unstable_cache(
   async (): Promise<PartnerJob[]> => {
     const key = process.env.ACTIVEJOBS_API_KEY || process.env.JSEARCH_API_KEY;
     if (!key) return [];
     const host = process.env.ACTIVEJOBS_HOST || "active-jobs-db.p.rapidapi.com";
-    const p = new URLSearchParams({ location_filter: "Nigeria", description_type: "text", limit: "50", offset: "0" });
-    const res = await fetch(`https://${host}/active-ats-7d?${p}`, {
-      headers: { "X-RapidAPI-Key": key.trim(), "X-RapidAPI-Host": host },
-      signal: AbortSignal.timeout(10000),
-      cache: "no-store",
-    });
+    const headers = { "X-RapidAPI-Key": key.trim(), "X-RapidAPI-Host": host };
+    const get = (path: string, q: Record<string, string>) =>
+      fetch(`https://${host}${path}?${new URLSearchParams(q)}`, { headers, signal: AbortSignal.timeout(10000), cache: "no-store" });
+    // The API moved to /active-ats with a time_frame setting (minimum 100 jobs a request); the older
+    // /active-ats-7d address is tried if the new one isn't on this listing.
+    let res = await get("/active-ats", { time_frame: "7d", location: "Nigeria", description_format: "text", limit: "100" });
+    if (res.status === 404) res = await get("/active-ats-7d", { location_filter: "Nigeria", description_type: "text", limit: "100", offset: "0" });
     if (!res.ok) throw new Error(`ActiveJobs ${res.status} ${(await res.text()).slice(0, 120)}`);
     const data = await res.json();
     const list: Record<string, unknown>[] = Array.isArray(data) ? data : Array.isArray(data?.jobs) ? data.jobs : [];
+    console.log(`ActiveJobs: ${list.length} jobs`, list[0] ? Object.keys(list[0]).slice(0, 40).join(",") : JSON.stringify(data).slice(0, 200));
     return list.map((j) => {
       const locs = Array.isArray(j.locations_derived) ? (j.locations_derived as unknown[]).map(clean).filter(Boolean) : [];
       const types = Array.isArray(j.employment_type) ? (j.employment_type as unknown[]).map(clean) : [clean(j.employment_type)];
@@ -224,13 +226,13 @@ const activeJobsAll = unstable_cache(
       } as PartnerJob & { _where: string };
     });
   },
-  ["partner-activejobs-v1"],
-  { revalidate: 7 * 24 * 60 * 60 },
+  ["partner-activejobs-v2"],
+  { revalidate: 14 * 24 * 60 * 60 },
 );
 
 const STOP = new Set(["and", "the", "jobs", "job", "nigeria", "in", "of", "for", "recruitment"]);
 async function activeJobsSearch(keywords: string, location: string): Promise<PartnerJob[]> {
-  if (Date.now() - activeJobsFailedAt < 60 * 60 * 1000) return []; // not subscribed or down: try again in an hour
+  if (Date.now() - activeJobsFailedAt < 6 * 60 * 60 * 1000) return []; // not subscribed, over the limit or down: retry in 6 hours
   let all: (PartnerJob & { _where?: string })[];
   try { all = await activeJobsAll(); } catch (e) { activeJobsFailedAt = Date.now(); throw e; }
   const words = keywords.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !STOP.has(w));
