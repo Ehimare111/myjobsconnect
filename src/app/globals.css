@@ -51,7 +51,7 @@ details.filters>summary{display:none}
 .when{color:var(--soft);font-size:13px}
 .empty{padding:40px 20px;text-align:center;border:1.5px dashed var(--line);border-radius:12px;color:var(--soft)}
 .note{font-size:13px;color:var(--soft);margin-top:14px}
-.pager{display:flex;gap:10px;justify-content:center;margin-top:18px}
+.pager{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
 .detail{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:32px;padding-block:28px 56px}
 .back{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none}
 .dhead{display:flex;gap:16px;align-items:center;margin:8px 0 14px}

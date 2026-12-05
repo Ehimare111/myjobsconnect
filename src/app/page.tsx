@@ -72,6 +72,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const partnerStart = Math.max(0, from - ownTotal);
   const pagePartners = partners.slice(partnerStart, partnerStart + PER_PAGE - jobs.length);
   const total = ownTotal + partners.length;
+  const lastPage = Math.max(1, Math.ceil(total / PER_PAGE));
   const anyJobs = (facetCount ?? 0) > 0;
   const nFilters = industries.length + types.length + (level ? 1 : 0);
 
@@ -172,9 +173,11 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             {!jobs.length && !pagePartners.length && emptyBox}
             {total > PER_PAGE && (
               <div className="pager">
+                {page > 1 && <Link className="btn ghost" href={pageLink(1)}>« First</Link>}
                 {page > 1 && <Link className="btn ghost" href={pageLink(page - 1)}>Previous</Link>}
-                <span style={{ alignSelf: "center" }}>Page {page} of {Math.ceil(total / PER_PAGE)}</span>
-                {from + PER_PAGE < total && <Link className="btn ghost" href={pageLink(page + 1)}>Next</Link>}
+                <span style={{ alignSelf: "center" }}>Page {page} of {lastPage}</span>
+                {page < lastPage && <Link className="btn ghost" href={pageLink(page + 1)}>Next</Link>}
+                {page < lastPage && <Link className="btn ghost" href={pageLink(lastPage)}>Last »</Link>}
               </div>
             )}
             <p className="note">Salaries are monthly, in naira, as stated by the employer.</p>
