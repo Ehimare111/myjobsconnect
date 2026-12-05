@@ -35,7 +35,7 @@ export default async function Landing({ path, h1, intro, jobFilter, partner, pag
   const own = () => supabase.from("jobs").select("*", { count: "exact" }).eq("status", "live").gt("expires_at", now).or(jobFilter);
   const [{ data, count, error }, partners] = await Promise.all([
     own().order("created_at", { ascending: false }).range(from, from + PER_PAGE - 1),
-    partnersConfigured() ? partnerJobs(partner, visitor).catch((): PartnerJob[] => []) : Promise.resolve([] as PartnerJob[]),
+    partnersConfigured() ? partnerJobs(partner, visitor, 60, { google: true }).catch((): PartnerJob[] => []) : Promise.resolve([] as PartnerJob[]),
   ]);
   const pastOwn = error?.code === "PGRST103";
   const ownTotal = (pastOwn ? (await own().limit(1)).count : count) ?? 0;

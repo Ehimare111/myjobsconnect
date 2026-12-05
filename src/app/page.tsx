@@ -62,7 +62,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     supabase.from("jobs").select("id", { count: "exact", head: true }).eq("status", "live").gt("expires_at", now),
     // Only published numbers are readable by visitors (row-level security).
     supabase.from("site_stats").select("open_jobs, employers, added_today").eq("id", 1).eq("published", true).maybeSingle(),
-    partnersConfigured() ? partnerJobs(partnerQuery(q, city, industries), visitor).catch((): PartnerJob[] => []) : Promise.resolve([] as PartnerJob[]),
+    partnersConfigured() ? partnerJobs(partnerQuery(q, city, industries), visitor, 60, { google: !q && !city && !industries.length }).catch((): PartnerJob[] => []) : Promise.resolve([] as PartnerJob[]),
   ]);
   const jobs = (data ?? []) as Job[];
   // Pages past our own jobs ask for rows that don't exist (PGRST103), so count them on their own.

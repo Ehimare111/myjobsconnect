@@ -1,9 +1,10 @@
 import { unstable_cache } from "next/cache";
 
-// Jobs from partner job search engines (Jooble and Careerjet publisher APIs).
+// Jobs from partner job search engines (Jooble and Careerjet publisher APIs, and JSearch).
 // Each source is switched on by adding its API key in Vercel:
 //   JOOBLE_API_KEY     from https://ng.jooble.org/api/about
 //   CAREERJET_API_KEY  from a Careerjet publisher account (careerjet.com.ng/partners/api)
+//   JSEARCH_API_KEY    from RapidAPI (rapidapi.com/letscrape-6bRBa3QguO5/api/jsearch); JSearch reads Google's job results
 
 export type PartnerJob = {
   id: string;
@@ -15,7 +16,7 @@ export type PartnerJob = {
   type: string;
   date: string | null;
   url: string;
-  source: "Jooble" | "Careerjet";
+  source: "Jooble" | "Careerjet" | "JSearch";
 };
 
 export type PartnerQuery = { keywords: string; location: string };
@@ -23,7 +24,7 @@ export type Visitor = { ip: string; userAgent: string };
 
 const TIMEOUT_MS = 4000;
 
-export const partnersConfigured = () => !!(process.env.JOOBLE_API_KEY || process.env.CAREERJET_API_KEY);
+export const partnersConfigured = () => !!(process.env.JOOBLE_API_KEY || process.env.CAREERJET_API_KEY || process.env.JSEARCH_API_KEY);
 
 function clean(s: unknown) {
   return String(s ?? "")
@@ -142,16 +143,58 @@ function mapCareerjet(jobs: unknown): PartnerJob[] {
   }));
 }
 
-/** Searches both partners and mixes their results. A failing partner is skipped. */
-export async function partnerJobs(q: PartnerQuery, v: Visitor, limit = 60): Promise<PartnerJob[]> {
+// JSearch's free plan allows only 200 requests a month, so it is used only for a fixed set of
+// searches (the home page and the landing pages), each cached for 3 days: about 130 requests a month.
+const jsearchSearch = unstable_cache(
+  async (keywords: string, location: string): Promise<PartnerJob[]> => {
+    const key = process.env.JSEARCH_API_KEY;
+    if (!key) return [];
+    const host = process.env.JSEARCH_HOST || "jsearch.p.rapidapi.com";
+    const query = `${keywords ? `${keywords} jobs` : "jobs"} in ${location || "Nigeria"}`;
+    const p = new URLSearchParams({ query, page: "1", num_pages: "1", country: "ng", date_posted: "month" });
+    const res = await fetch(`https://${host}/search?${p}`, {
+      headers: { "X-RapidAPI-Key": key.trim(), "X-RapidAPI-Host": host, "x-api-key": key.trim() },
+      signal: AbortSignal.timeout(8000),
+      cache: "no-store",
+    });
+    if (!res.ok) throw new Error(`JSearch ${res.status} ${(await res.text()).slice(0, 120)}`);
+    const data = await res.json();
+    return (Array.isArray(data?.data) ? data.data : []).map((j: Record<string, unknown>) => {
+      const min = Number(j.job_min_salary) || 0, max = Number(j.job_max_salary) || 0;
+      const cur = clean(j.job_salary_currency) === "NGN" ? "₦" : `${clean(j.job_salary_currency)} `;
+      const per = clean(j.job_salary_period).toLowerCase();
+      const salary = min || max ? `${cur}${[min, max].filter(Boolean).map((n) => n.toLocaleString("en-NG")).join(" to ")}${per ? ` per ${per}` : ""}` : "";
+      const typ = clean(j.job_employment_type).toLowerCase().replace(/_/g, "-");
+      return {
+        id: `jsearch-${clean(j.job_id).slice(0, 80)}`,
+        title: clean(j.job_title),
+        company: clean(j.employer_name),
+        location: [j.job_city, j.job_state].map(clean).filter(Boolean).join(", ") || "Nigeria",
+        snippet: clean(j.job_description).slice(0, 220),
+        salary,
+        type: typ ? typ[0].toUpperCase() + typ.slice(1) : "",
+        date: isoOrNull(j.job_posted_at_datetime_utc),
+        url: safeUrl(j.job_apply_link),
+        source: "JSearch" as const,
+      };
+    });
+  },
+  ["partner-jsearch-v1"],
+  { revalidate: 3 * 24 * 60 * 60 },
+);
+
+/** Searches the partners and mixes their results. A failing partner is skipped. */
+export async function partnerJobs(q: PartnerQuery, v: Visitor, limit = 60, { google = false } = {}): Promise<PartnerJob[]> {
   const keywords = q.keywords.trim().slice(0, 80);
   const location = q.location.trim().slice(0, 60);
-  const [a, b] = await Promise.allSettled([
+  const results = await Promise.allSettled([
+    // Google results go first: they tend to have full details and direct apply links.
+    google ? jsearchSearch(keywords.toLowerCase(), location.toLowerCase()) : Promise.resolve([] as PartnerJob[]),
     joobleSearch(keywords.toLowerCase(), location.toLowerCase()),
     careerjetSearch({ keywords, location }, v),
   ]);
-  for (const r of [a, b]) if (r.status === "rejected") console.error("Partner jobs:", r.reason?.message ?? r.reason);
-  const lists = [a, b].map((r) => (r.status === "fulfilled" ? r.value.filter((j) => j.url && j.title) : []));
+  for (const r of results) if (r.status === "rejected") console.error("Partner jobs:", r.reason?.message ?? r.reason);
+  const lists = results.map((r) => (r.status === "fulfilled" ? r.value.filter((j) => j.url && j.title) : []));
   // Interleave the two sources and drop duplicates by title + company.
   const seen = new Set<string>();
   const out: PartnerJob[] = [];
