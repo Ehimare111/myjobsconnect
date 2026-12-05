@@ -279,6 +279,33 @@ export const LANDINGS: Record<string, LandingConfig> = {
     related: ["jobs-in-port-harcourt", "graduate-trainee-jobs", "jobs-in-lagos", "internship-jobs-in-nigeria"],
   },
 
+  "healthcare-jobs-in-nigeria": {
+    h1: "Healthcare jobs in Nigeria {year}",
+    label: "Healthcare jobs",
+    description: "Latest healthcare jobs in Nigeria: nurses, doctors, pharmacists, medical laboratory scientists, radiographers, physiotherapists, community health workers and hospital admin roles. Updated daily.",
+    intro: "Jobs for nurses, doctors, pharmacists, medical laboratory scientists, radiographers, physiotherapists, community health workers and hospital support staff across Nigeria, in hospitals, clinics, pharmacies, HMOs and NGOs.",
+    jobFilter: "industry.eq.Healthcare,title.ilike.%nurse%,title.ilike.%doctor%,title.ilike.%medical%,title.ilike.%pharmac%,title.ilike.%health%,title.ilike.%clinic%,title.ilike.%hospital%",
+    partner: { keywords: "healthcare", location: "Nigeria" },
+    industry: "Healthcare",
+    tips: {
+      title: "Getting a healthcare job in Nigeria",
+      intro: "Healthcare employers look closely at licences, experience and how you handle patients. To stand out:",
+      items: [
+        { strong: "Keep your licence current.", text: "Most roles ask for a valid practising licence from your professional council (for example the Nursing and Midwifery Council, MDCN, PCN or MLSCN). Put your licence number and renewal date on your CV." },
+        { strong: "List your clinical experience clearly.", text: "Include the units or departments you have worked in, the procedures you can do, and any certifications such as BLS or ACLS.", link: CV },
+        { strong: "Look beyond hospitals.", text: "Pharmacies, diagnostic centres, HMOs, NGOs, telehealth companies and corporate clinics all hire health workers." },
+        NEVER_PAY,
+      ],
+    },
+    faqs: [
+      { q: "What healthcare jobs are most in demand in Nigeria?", a: "Nurses, doctors (especially medical officers), pharmacists, medical laboratory scientists, radiographers, physiotherapists and community health workers are regularly in demand, along with health records and hospital admin staff." },
+      { q: "Do I need a practising licence to apply?", a: "For clinical roles, yes. Employers usually ask for a current licence from the relevant council. Non-clinical roles such as admin, health records or sales may not need one." },
+      { q: "Are there healthcare jobs for new graduates?", a: "Yes. Look for house officer, internship, entry-level nurse, pharmacy intern and graduate trainee roles. NGOs and private hospitals also hire recently qualified staff." },
+      FREE_FAQ,
+    ],
+    related: ["ngo-jobs-in-nigeria", "jobs-in-lagos", "jobs-in-abuja", "graduate-trainee-jobs", "remote-jobs-in-nigeria"],
+  },
+
   "ngo-jobs-in-nigeria": {
     h1: "NGO and humanitarian jobs in Nigeria {year}",
     label: "NGO jobs",
