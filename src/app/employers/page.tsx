@@ -16,7 +16,7 @@ const BENEFITS = [
   { t: "Free to post", d: "No posting fees and no subscription. Post as many vacancies as you need." },
   { t: "CVs straight to your inbox", d: "Every application arrives by email with the candidate's CV attached, so you can shortlist right away." },
   { t: "Live in minutes", d: "Fill in one short form and your job goes live immediately, with a closing date you choose." },
-  { t: "Seen on Google", d: "Your vacancy is set up to appear in Google's job search, as well as across our site and job alerts." },
+  { t: "Seen on Google", d: "Your vacancy is set up to appear in Google's job search, as well as across our site and its city and industry pages." },
   { t: "Every industry, every state", d: "Reach candidates in banking, tech, oil and gas, healthcare, education, sales, NGOs and more, from Lagos to Kano." },
   { t: "Easy to manage", d: "See applicants, close a job early or reopen it from your own dashboard. No password needed." },
 ];
