@@ -9,6 +9,12 @@ import { partnerQuery, partnersConfigured } from "@/lib/partners";
 import { CITIES, JOB_TYPES, LEVELS, type Job } from "@/lib/jobs";
 import { getIndustries } from "@/lib/industries";
 import { createClient, supabaseConfigured } from "@/lib/supabase/server";
+import { SITE_URL } from "@/lib/jobPosting";
+
+const SITE_JSON_LD = JSON.stringify([
+  { "@context": "https://schema.org", "@type": "Organization", name: "myjobsconnect", alternateName: "MJC", url: SITE_URL, logo: `${SITE_URL}/logo.png` },
+  { "@context": "https://schema.org", "@type": "WebSite", name: "myjobsconnect", alternateName: "MJC", url: SITE_URL },
+]);
 
 const PER_PAGE = 20;
 const list = (v: string | string[] | undefined) => (v === undefined ? [] : Array.isArray(v) ? v : [v]).filter(Boolean);
@@ -72,6 +78,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: SITE_JSON_LD }} />
       <section className="top">
         <div className="wrap hero">
           <h1>Find work in any industry, anywhere in Nigeria</h1>
