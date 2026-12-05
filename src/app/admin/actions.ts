@@ -7,7 +7,7 @@ import { requireAdmin } from "@/lib/admin";
 import { parseJobForm } from "@/lib/jobForm";
 import { getIndustries, INDUSTRIES_TAG } from "@/lib/industries";
 import { extractJob, type JobDraft } from "@/lib/jobExtract";
-import { isCategory, slugify } from "@/lib/posts";
+import { isCategory, PDF_BUCKET, slugify } from "@/lib/posts";
 
 const refresh = () => { revalidatePath("/admin", "layout"); revalidatePath("/"); };
 
@@ -127,7 +127,10 @@ export async function savePost(_: FormState, form: FormData): Promise<FormState>
 
 export async function deletePost(form: FormData) {
   const { supabase } = await requireAdmin();
-  await supabase.from("posts").delete().eq("id", String(form.get("id")));
+  const id = String(form.get("id"));
+  const { data: file } = await supabase.from("post_files").select("path").eq("post_id", id).maybeSingle();
+  if (file) await supabase.storage.from(PDF_BUCKET).remove([file.path]);
+  await supabase.from("posts").delete().eq("id", id);
   revalidatePath("/admin/posts");
   revalidatePath("/blog", "layout");
   revalidatePath("/past-questions", "layout");
@@ -168,4 +171,35 @@ export async function readAdvert(text: string): Promise<{ draft?: JobDraft; erro
     console.error("readAdvert failed", e);
     return { error: "Couldn't read the advert right now. Please try again, or fill in the form yourself." };
   }
+}
+
+const postPaths = (slug?: string) => {
+  revalidatePath("/admin/posts", "layout");
+  revalidatePath("/past-questions", "layout");
+  revalidatePath("/blog", "layout");
+  if (slug) revalidatePath(`/blog/${slug}`);
+};
+
+/** Records a PDF the admin's browser has just uploaded to storage, replacing any earlier one. */
+export async function attachPdf(postId: string, path: string, name: string, size: number): Promise<{ error?: string }> {
+  const { supabase } = await requireAdmin();
+  if (!path.startsWith(`${postId}/`) || !/\.pdf$/i.test(path)) return { error: "That upload doesn't belong to this post." };
+  const { data: old } = await supabase.from("post_files").select("path").eq("post_id", postId).maybeSingle();
+  const saved = await supabase.from("post_files").upsert({ post_id: postId, path, size_bytes: size, uploaded_at: new Date().toISOString() });
+  if (saved.error) return { error: "Couldn't save the PDF. Has the PDF setup SQL been run?" };
+  const label = name.replace(/[\r\n]/g, " ").trim().slice(0, 120) || "Download.pdf";
+  const { data: post } = await supabase.from("posts").update({ pdf_name: label }).eq("id", postId).select("slug").single();
+  if (old && old.path !== path) await supabase.storage.from(PDF_BUCKET).remove([old.path]);
+  postPaths(post?.slug);
+  return {};
+}
+
+export async function removePdf(postId: string): Promise<{ error?: string }> {
+  const { supabase } = await requireAdmin();
+  const { data: file } = await supabase.from("post_files").select("path").eq("post_id", postId).maybeSingle();
+  if (file) await supabase.storage.from(PDF_BUCKET).remove([file.path]);
+  await supabase.from("post_files").delete().eq("post_id", postId);
+  const { data: post } = await supabase.from("posts").update({ pdf_name: null }).eq("id", postId).select("slug").single();
+  postPaths(post?.slug);
+  return {};
 }

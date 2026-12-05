@@ -17,6 +17,7 @@ export type Post = {
   published_at: string | null;
   created_at: string;
   updated_at: string;
+  pdf_name?: string | null;
 };
 
 export function slugify(s: string) {
@@ -33,3 +34,6 @@ export function summary(p: Pick<Post, "excerpt" | "body">, max = 160) {
   const text = (p.excerpt || p.body.replace(/[#*>\-\[\]()]/g, " ")).replace(/\s+/g, " ").trim();
   return text.length > max ? `${text.slice(0, max - 1).replace(/\s+\S*$/, "")}…` : text;
 }
+
+/** Storage bucket holding PDFs attached to posts. */
+export const PDF_BUCKET = "post-pdfs";
