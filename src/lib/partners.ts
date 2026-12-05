@@ -152,14 +152,16 @@ const jsearchSearch = unstable_cache(
     const host = process.env.JSEARCH_HOST || "jsearch.p.rapidapi.com";
     const query = `${keywords ? `${keywords} jobs` : "jobs"} in ${location || "Nigeria"}`;
     const p = new URLSearchParams({ query, page: "1", num_pages: "1", country: "ng", date_posted: "month" });
-    const res = await fetch(`https://${host}/search?${p}`, {
-      headers: { "X-RapidAPI-Key": key.trim(), "X-RapidAPI-Host": host, "x-api-key": key.trim() },
-      signal: AbortSignal.timeout(8000),
-      cache: "no-store",
-    });
+    const headers = { "X-RapidAPI-Key": key.trim(), "X-RapidAPI-Host": host, "x-api-key": key.trim() };
+    // JSearch moved its search to /search-v2 in 2026; the old /search is kept as a fallback.
+    let res = await fetch(`https://${host}/search-v2?${p}`, { headers, signal: AbortSignal.timeout(8000), cache: "no-store" });
+    if (res.status === 404) res = await fetch(`https://${host}/search?${p}`, { headers, signal: AbortSignal.timeout(8000), cache: "no-store" });
     if (!res.ok) throw new Error(`JSearch ${res.status} ${(await res.text()).slice(0, 120)}`);
     const data = await res.json();
-    return (Array.isArray(data?.data) ? data.data : []).map((j: Record<string, unknown>) => {
+    // v2 returns { data: { jobs: [...], cursor } }; v1 returned { data: [...] }.
+    const list = Array.isArray(data?.data) ? data.data : Array.isArray(data?.data?.jobs) ? data.data.jobs : [];
+    if (!list.length) console.error("JSearch: no jobs", JSON.stringify(data).slice(0, 200));
+    return list.map((j: Record<string, unknown>) => {
       const min = Number(j.job_min_salary) || 0, max = Number(j.job_max_salary) || 0;
       const cur = clean(j.job_salary_currency) === "NGN" ? "₦" : `${clean(j.job_salary_currency)} `;
       const per = clean(j.job_salary_period).toLowerCase();
@@ -179,7 +181,7 @@ const jsearchSearch = unstable_cache(
       };
     });
   },
-  ["partner-jsearch-v1"],
+  ["partner-jsearch-v2"],
   { revalidate: 3 * 24 * 60 * 60 },
 );
 
