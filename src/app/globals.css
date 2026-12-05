@@ -194,3 +194,37 @@ nav a.l.home{display:inline-flex;align-items:center;gap:6px}
 .steps{padding-left:22px}.steps li{margin-bottom:10px}
 .empend{text-align:center;padding:28px;border-radius:14px;background:var(--tint)}
 .linkrow{display:flex;gap:8px;flex-wrap:wrap}.linkrow input{flex:1 1 280px;min-height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+/* AI CV tailor */
+.tailor-link{display:block;margin-top:12px;font-weight:600;font-size:14px;text-align:center}
+.detail .tailor{grid-column:1/-1;border:1.5px solid var(--line);border-radius:14px;padding:22px;background:var(--tint)}
+.detail .tailor h2{margin:0 0 6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tailor .ai{font-size:12px;font-weight:700;background:var(--sun);color:#1b1500;border-radius:999px;padding:2px 8px}
+.tailor-head p{margin:0;color:var(--soft);max-width:70ch}
+.tailor-form{display:grid;gap:10px;margin-top:16px;max-width:520px}
+.tailor-file{display:grid;gap:6px;font-weight:600;font-size:14px}
+.tailor-file input{min-height:44px;padding:8px 10px;border:1.5px dashed var(--line);border-radius:8px;background:var(--card);font-weight:400}
+.tailor-form .note{margin-top:0}
+.tailor-out{display:grid;grid-template-columns:280px minmax(0,1fr);gap:24px;margin-top:18px}
+.tailor-out h3{font-size:15px;margin:0 0 6px}
+.tailor-side ul{padding-left:18px;margin:0 0 16px;font-size:14px}
+.tailor-side .ticks{list-style:"✓  "}
+.tailor-side .ticks li::marker{color:#1a8a4a;font-weight:700}
+.tailor-side .gaps{list-style:"+  "}
+.tailor-side .gaps li::marker{color:var(--coral);font-weight:700}
+.tailor-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.tailor-side .tailor-actions .btn{flex:1 1 100%}
+.cvprev{background:#fff;color:#111827;border:1px solid var(--line);border-radius:8px;padding:28px 30px;font-size:13.5px;line-height:1.5;box-shadow:0 6px 24px rgba(15,40,80,.08);max-height:640px;overflow:auto}
+.cvprev p{margin:0 0 6px}
+.cvprev .cv-name{font-size:24px;margin:0;letter-spacing:-.01em;color:#111827}
+.cvprev .cv-head{color:#0f4c9c;font-weight:600;font-size:14.5px}
+.cvprev .cv-contact{color:#536078;font-size:12.5px}
+.cvprev h4{color:#0f4c9c;text-transform:uppercase;font-size:12.5px;letter-spacing:.04em;margin:16px 0 6px;padding-bottom:4px;border-bottom:1px solid #dce4ef}
+.cvprev .cv-item{margin-bottom:10px}
+.cvprev .cv-row{display:flex;justify-content:space-between;gap:12px}
+.cvprev .cv-row span,.cvprev .cv-sub{color:#536078;font-size:12.5px}
+.cvprev ul{padding-left:18px;margin:4px 0 0}
+.cvprev li{margin-bottom:3px}
+.cv-letter{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;line-height:1.5}
+.tailored-cv{margin:0;font-size:14px}
+.linkbtn{background:none;border:0;padding:0;color:var(--blue2);text-decoration:underline;cursor:pointer;font:inherit;font-size:13px}
+@media (max-width:820px){.tailor-out{grid-template-columns:1fr}.cvprev{padding:20px 18px;max-height:none}.detail .tailor{padding:16px}}

@@ -1,6 +1,10 @@
 "use server";
 import { createClient } from "@/lib/supabase/server";
+import { createHash } from "node:crypto";
+import { headers } from "next/headers";
 import { esc, layout, sendEmail } from "@/lib/email";
+import { tailorCv, type TailoredCv } from "@/lib/cvTailor";
+import type { Job } from "@/lib/jobs";
 
 // phone is the employer's contact number, revealed only after a successful application.
 export type ApplyState = { ok?: boolean; error?: string; name?: string; phone?: string; applyUrl?: string };
@@ -61,4 +65,60 @@ ${note ? `<p style="white-space:pre-line;border-left:3px solid #ffc93c;padding-l
     ]);
   }
   return { ok: true, name, phone: job?.contact_phone || undefined, applyUrl: job?.apply_url || undefined };
+}
+
+export type TailorResult = { cv?: TailoredCv; error?: string };
+
+const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+/** AI CV tailor: reads the applicant's CV and rewrites it for this job. Nothing is stored except a usage count. */
+export async function tailor(form: FormData): Promise<TailorResult> {
+  const jobId = String(form.get("job_id") ?? "");
+  const cv = form.get("cv");
+  if (!/^[0-9a-f-]{36}$/i.test(jobId)) return { error: "This job could not be found." };
+  if (!(cv instanceof File) || cv.size === 0) return { error: "Please choose your CV." };
+  if (cv.size > MAX) return { error: "Your CV must be 5 MB or smaller." };
+  const isPdf = cv.type === "application/pdf" || /\.pdf$/i.test(cv.name);
+  const isDocx = cv.type === DOCX || /\.docx$/i.test(cv.name);
+  if (!isPdf && !isDocx) return { error: cv.type === "application/msword" || /\.doc$/i.test(cv.name)
+    ? "Old .doc files can't be read. Please save your CV as PDF or .docx and try again."
+    : "Please upload your CV as a PDF or Word (.docx) file." };
+
+  const supabase = await createClient();
+  const { data: job } = await supabase.from("jobs").select("*").eq("id", jobId).maybeSingle();
+  if (!job) return { error: "This job could not be found." };
+
+  let input: { pdf: Uint8Array } | { text: string };
+  const bytes = new Uint8Array(await cv.arrayBuffer());
+  if (isPdf) {
+    if (String.fromCharCode(...bytes.slice(0, 5)) !== "%PDF-") return { error: "That file doesn't look like a PDF. Please try another copy of your CV." };
+    input = { pdf: bytes };
+  } else {
+    try {
+      const mammoth = await import("mammoth");
+      const { value } = await mammoth.extractRawText({ buffer: Buffer.from(bytes) });
+      if (value.trim().length < 150) return { error: "We couldn't find much text in that Word file. Please try a PDF of your CV." };
+      input = { text: value };
+    } catch {
+      return { error: "We couldn't open that Word file. Please save it as PDF and try again." };
+    }
+  }
+
+  // Daily limits (5 per person, 400 for the site) keep AI costs in check.
+  const h = await headers();
+  const ip = (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || "unknown";
+  const who = createHash("sha256").update(`myjobsconnect-tailor:${ip}`).digest("hex").slice(0, 32);
+  const { data: allowed, error: limitError } = await supabase.rpc("use_tailor", { p_who: who, p_job: jobId });
+  if (limitError) console.error("use_tailor:", limitError.message); // table not set up yet: allow, but log
+  else if (allowed === "person") return { error: "You've used the CV tailor 5 times today. Please come back tomorrow." };
+  else if (allowed === "site") return { error: "The CV tailor is very busy today. Please try again tomorrow." };
+
+  try {
+    const result = await tailorCv(input, job as Job);
+    if (!result) return { error: "That file doesn't look like a CV. Please upload your CV as a PDF or Word file." };
+    return { cv: result };
+  } catch (e) {
+    console.error("tailor:", e);
+    return { error: "The CV tailor couldn't finish just now. Please try again in a minute." };
+  }
 }
