@@ -17,7 +17,7 @@ export default function NewJobForm({ industries, email }: { industries: string[]
   const [version, setVersion] = useState(0);
   const [msg, setMsg] = useState<{ error?: string; ok?: string }>({});
   const [pending, start] = useTransition();
-  // Two ways to publish: applications by email only, or by email and then the employer's own application page.
+  // Two ways to publish: applications by email, or straight to the employer's own application page.
   const [mode, setMode] = useState<"email" | "link">("email");
 
   // Puts what the AI read into the form. sourceUrl is the page it came from, used as the application link.
@@ -31,7 +31,7 @@ export default function NewJobForm({ industries, email }: { industries: string[]
     });
     if (applyUrl) setMode("link");
     setVersion((v) => v + 1);
-    const missing = [!d.company && `company name (set to ${DEFAULT_COMPANY})`, !d.contact_email && `contact email (set to ${DEFAULT_EMAIL})`, !d.contact_phone && "phone number", !applyUrl && mode === "link" && "application link", !d.closing_date && "closing date (set to 30 days)"].filter(Boolean);
+    const missing = [!d.company && `company name (set to ${DEFAULT_COMPANY})`, !d.contact_email && !applyUrl && `contact email (set to ${DEFAULT_EMAIL})`, !d.contact_phone && "phone number", !applyUrl && mode === "link" && "application link", !d.closing_date && "closing date (set to 30 days)"].filter(Boolean);
     setMsg({ ok: `Form filled in${sourceUrl ? " from the link" : ""}. Check it before publishing.${missing.length ? ` Not in the advert: ${missing.join(", ")}.` : ""}` });
   };
 
@@ -58,7 +58,7 @@ export default function NewJobForm({ industries, email }: { industries: string[]
           <strong>Email applications</strong><span>Applicants send their CV to the contact email.</span>
         </button>
         <button type="button" role="radio" aria-checked={mode === "link"} className={mode === "link" ? "on" : ""} onClick={() => setMode("link")}>
-          <strong>Email + application link</strong><span>CV goes to the email, then applicants are sent to the employer&apos;s application page.</span>
+          <strong>Application link only</strong><span>Apply opens the employer&apos;s application page. No form or email on this site.</span>
         </button>
       </div>
       <div className="statsbox">

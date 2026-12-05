@@ -1,0 +1,25 @@
+"use client";
+import { useState } from "react";
+import { whatsappNumber } from "@/lib/jobs";
+import { revealPhone } from "./actions";
+
+/** Jobs that are applied for on the employer's own website: Apply opens the link. */
+export default function ApplyLink({ jobId, url }: { jobId: string; url: string }) {
+  const [clicked, setClicked] = useState(false);
+  const [phone, setPhone] = useState<string | null>(null);
+  return (
+    <>
+      <a className="btn blue" href={url} target="_blank" rel="noopener nofollow"
+        onClick={() => { if (!clicked) { setClicked(true); revealPhone(jobId).then(setPhone).catch(() => {}); } }}>
+        Apply for this job ↗
+      </a>
+      <p className="note" style={{ marginTop: 8 }}>You&apos;ll apply on the employer&apos;s website, which opens in a new tab.</p>
+      {phone && (
+        <div className="ok">
+          <strong>The employer insists you contact them on {phone}.</strong>{" "}
+          <a href={`tel:${phone.replace(/[^\d+]/g, "")}`}>Call</a> · <a href={`https://wa.me/${whatsappNumber(phone)}`} target="_blank" rel="noopener nofollow">WhatsApp</a>
+        </div>
+      )}
+    </>
+  );
+}

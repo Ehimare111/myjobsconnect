@@ -123,3 +123,11 @@ export async function tailor(form: FormData): Promise<TailorResult> {
     return { error: "The CV tailor couldn't finish just now. Please try again in a minute." };
   }
 }
+
+/** Link-only jobs: the employer's phone number, shown after the visitor clicks Apply. */
+export async function revealPhone(jobId: string): Promise<string | null> {
+  if (!/^[0-9a-f-]{36}$/i.test(jobId)) return null;
+  const supabase = await createClient();
+  const { data } = await supabase.from("jobs").select("contact_phone, apply_url").eq("id", jobId).maybeSingle();
+  return data?.apply_url ? data.contact_phone || null : null;
+}

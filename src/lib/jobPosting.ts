@@ -32,7 +32,7 @@ export function jobPostingJsonLd(job: Job) {
     employmentType: EMPLOYMENT[job.job_type] ?? "OTHER",
     hiringOrganization: { "@type": "Organization", name: job.company },
     identifier: { "@type": "PropertyValue", name: "myjobsconnect", value: job.id },
-    directApply: true,
+    directApply: !job.apply_url,
     industry: job.industry,
     url: `${SITE_URL}/jobs/${job.id}`,
   };

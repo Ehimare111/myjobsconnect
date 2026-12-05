@@ -26,12 +26,17 @@ export default function JobForm({ action, industries, job = {}, email = "", subm
       <div className="grid2">
         <div className="fld full"><label htmlFor="title">Job title *</label><input id="title" name="title" required maxLength={90} defaultValue={job.title} placeholder="e.g. Sales Manager" /></div>
         <div className="fld"><label htmlFor="company">Company name *</label><input id="company" name="company" required maxLength={70} defaultValue={job.company} /></div>
-        <div className="fld"><label htmlFor="contact_email">Contact email *</label><input id="contact_email" name="contact_email" type="email" required defaultValue={job.contact_email ?? email} /></div>
+        {link === "required" ? (
+          // Link-only jobs take no applications on this site, so the email is kept only to satisfy the database.
+          <input type="hidden" name="contact_email" value={job.contact_email || email || "medalconsulting.ng@gmail.com"} />
+        ) : (
+          <div className="fld"><label htmlFor="contact_email">Contact email *</label><input id="contact_email" name="contact_email" type="email" required defaultValue={job.contact_email ?? email} /></div>
+        )}
         <div className="fld"><label htmlFor="contact_phone">Contact phone</label><input id="contact_phone" name="contact_phone" type="tel" inputMode="tel" maxLength={20} placeholder="e.g. 0803 123 4567" defaultValue={job.contact_phone ?? ""} /><small className="co">Optional. Shown to candidates only after they apply.</small>{job.contact_phone && <input type="hidden" name="had_phone" value="1" />}</div>
         {link && (
           <div className="fld full"><label htmlFor="apply_url">Application link{link === "required" ? " *" : " (optional)"}</label>
             <input id="apply_url" name="apply_url" type="url" inputMode="url" maxLength={500} required={link === "required"} placeholder="https://company.com/careers/apply" defaultValue={job.apply_url ?? ""} />
-            <small className="co">Applicants send their CV to the email above, then they are taken to this page to finish applying.</small>
+            <small className="co">{link === "required" ? "Clicking Apply on the job page opens this link." : "If set, clicking Apply opens this link instead of the application form."}</small>
             {link === "required" && <input type="hidden" name="link_required" value="1" />}
             {job.apply_url && <input type="hidden" name="had_link" value="1" />}
           </div>
