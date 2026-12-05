@@ -193,3 +193,4 @@ nav a.l.home{display:inline-flex;align-items:center;gap:6px}
 .emp{max-width:980px;padding-block:8px 56px}.emp>section{margin-top:36px}.emp h2{font-size:26px;margin:0 0 14px}
 .steps{padding-left:22px}.steps li{margin-bottom:10px}
 .empend{text-align:center;padding:28px;border-radius:14px;background:var(--tint)}
+.linkrow{display:flex;gap:8px;flex-wrap:wrap}.linkrow input{flex:1 1 280px;min-height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}

@@ -7,6 +7,7 @@ import { requireAdmin } from "@/lib/admin";
 import { parseJobForm } from "@/lib/jobForm";
 import { getIndustries, INDUSTRIES_TAG } from "@/lib/industries";
 import { extractJob, type JobDraft } from "@/lib/jobExtract";
+import { LinkError, readPage } from "@/lib/pageText";
 import { isCategory, PDF_BUCKET, slugify } from "@/lib/posts";
 
 const refresh = () => { revalidatePath("/admin", "layout"); revalidatePath("/"); };
@@ -231,4 +232,19 @@ export async function savePastQuestion(input: { id?: string; title: string; cate
 export async function discardUnpublished(id: string) {
   const { supabase } = await requireAdmin();
   await supabase.from("posts").delete().eq("id", id).eq("published", false);
+}
+
+/** Reads a job advert from a web link and returns the job form fields, plus the page address. */
+export async function readAdvertLink(link: string): Promise<{ draft?: JobDraft; url?: string; error?: string }> {
+  await requireAdmin();
+  try {
+    const page = await readPage(link);
+    const draft = await extractJob(page.text, await getIndustries());
+    if (!draft.title || draft.description.length < 30) return { error: "Couldn't find a job advert on that page. Copy and paste the advert text instead." };
+    return { draft, url: page.url };
+  } catch (e) {
+    if (e instanceof LinkError) return { error: e.message };
+    console.error("readAdvertLink:", e);
+    return { error: "Couldn't read that link right now. Try again, or copy and paste the advert text." };
+  }
 }
