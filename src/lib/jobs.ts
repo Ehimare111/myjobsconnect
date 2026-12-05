@@ -63,7 +63,7 @@ export function pay(j: Pick<Job, "salary_min" | "salary_max">) {
   const { salary_min: a, salary_max: b } = j;
   if (a && b && a !== b) return `${naira(a)} to ${naira(b)}`;
   if (a || b) return naira((a || b)!);
-  return "Salary not stated";
+  return "Unspecified";
 }
 
 export function daysAgo(iso: string) {

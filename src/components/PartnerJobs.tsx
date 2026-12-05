@@ -21,7 +21,7 @@ export default function PartnerJobs({ jobs }: { jobs: PartnerJob[] }) {
               </div>
             </div>
             <div className="side">
-              <div className="pay">{j.salary || "Salary not stated"}</div>
+              <div className="pay">{j.salary || "Unspecified"}</div>
               {j.date && <div className="when">{daysAgo(j.date)}</div>}
               <div className="when" aria-label="Opens in a new tab">Apply ↗</div>
             </div>
