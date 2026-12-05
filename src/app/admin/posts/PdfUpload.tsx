@@ -35,7 +35,7 @@ export default function PdfUpload({ postId, pdfName }: { postId: string; pdfName
   });
 
   return (
-    <section className="pdfbox">
+    <section className="pdfbox" id="pdf">
       <h2>PDF download</h2>
       {pdfName
         ? <p>Attached: <strong>{pdfName}</strong></p>

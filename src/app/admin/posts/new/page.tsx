@@ -9,6 +9,10 @@ export default async function NewPost() {
       <Link className="back" href="/admin/posts">← All posts</Link>
       <h1>Write a post</h1>
       <PostForm />
+      <section className="pdfbox" id="pdf">
+        <h2>PDF download</h2>
+        <p className="co">Save the post first (as a draft or published). The <strong>Attach PDF</strong> button then appears here.</p>
+      </section>
     </div>
   );
 }

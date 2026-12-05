@@ -12,13 +12,14 @@ export default async function AdminPosts() {
       {error && <p className="err">The posts table isn&apos;t set up yet. Run the SQL in supabase/migrations/0004_posts.sql.</p>}
       <div className="scroll">
         <table className="table stack">
-          <thead><tr><th>Title</th><th>Section</th><th>Status</th><th>Date</th></tr></thead>
+          <thead><tr><th>Title</th><th>Section</th><th>Status</th><th>PDF</th><th>Date</th></tr></thead>
           <tbody>
             {posts.map((p) => (
               <tr key={p.id}>
                 <td data-l="Title"><Link href={`/admin/posts/${p.id}`}><strong>{p.title}</strong></Link><div className="co">/blog/{p.slug}</div></td>
                 <td data-l="Section">{CATEGORIES[p.category].label}</td>
                 <td data-l="Status"><span className={`status ${p.published ? "live" : ""}`}>{p.published ? "Live" : "Draft"}</span></td>
+                <td data-l="PDF">{p.pdf_name ? <Link href={`/admin/posts/${p.id}#pdf`} title={p.pdf_name}>Attached</Link> : <Link href={`/admin/posts/${p.id}#pdf`}>Attach PDF</Link>}</td>
                 <td data-l="Date" style={{ whiteSpace: "nowrap" }}>{postDate(p)}</td>
               </tr>
             ))}
