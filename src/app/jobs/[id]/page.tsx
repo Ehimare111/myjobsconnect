@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import JobCard, { Avatar } from "@/components/JobCard";
 import SetupNotice from "@/components/SetupNotice";
-import { closingDate, daysAgo, isNew, pay, type Job } from "@/lib/jobs";
+import { closingDate, daysAgo, isNew, pay, shareSummary, type Job } from "@/lib/jobs";
 import { createClient, supabaseConfigured } from "@/lib/supabase/server";
 import ApplyForm from "./ApplyForm";
 import CvTailor from "./CvTailor";
@@ -46,6 +46,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
   const job = await getJob((await params).id);
   if (!job) notFound();
   const open = job.status === "live" && new Date(job.expires_at) > new Date();
+  const share = shareSummary(job);
 
   const supabase = await createClient();
   const { data: similar } = await supabase.from("jobs").select("*")
@@ -90,7 +91,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
           </dl>
           <div id="apply">{open ? <ApplyForm jobId={job.id} hasLink={!!job.apply_url} /> : <p className="err">This job is no longer taking applications.</p>}</div>
           {open && <a className="tailor-link" href="#tailor">✨ Tailor your CV for this job with AI</a>}
-          <ShareJob url={`${SITE_URL}/jobs/${job.id}`} title={`${job.title} at ${job.company}, ${job.city}`} />
+          <ShareJob url={`${SITE_URL}/jobs/${job.id}`} title={`${job.title} at ${job.company}, ${job.city}`} summary={share.long} short={share.short} />
           <p className="note">Never pay an employer or agent directly to get a job. <Link href="/terms">Report a problem</Link>.</p>
         </div>
       </div>

@@ -96,3 +96,31 @@ export const endOfLagosDay = (day: string) => new Date(`${day}T23:59:59+01:00`).
 export function closingDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-GB", { timeZone: "Africa/Lagos", day: "2-digit", month: "2-digit", year: "2-digit" });
 }
+
+/** A short write-up of a job for sharing on WhatsApp, Telegram and other social apps. */
+export function shareSummary(j: Job): { long: string; short: string } {
+  const firstBit = (s: string, max: number) => {
+    const t = s.replace(/\s+/g, " ").trim();
+    if (t.length <= max) return t;
+    const cut = t.slice(0, max);
+    const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
+    return end > max * 0.5 ? cut.slice(0, end + 1) : `${cut.slice(0, cut.lastIndexOf(" "))}…`;
+  };
+  const closes = new Date(j.expires_at).toLocaleDateString("en-GB", { timeZone: "Africa/Lagos", day: "numeric", month: "short", year: "numeric" });
+  const salary = pay(j);
+  const reqs = j.requirements.slice(0, 3).map((r) => `• ${firstBit(r, 90)}`);
+  const long = [
+    `📢 JOB VACANCY: ${j.title} at ${j.company}`,
+    "",
+    `📍 ${j.city} · ${j.job_type} · ${j.level}`,
+    `💰 Salary: ${salary}`,
+    `⏳ Closing date: ${closes}`,
+    "",
+    firstBit(j.description, 260),
+    ...(reqs.length ? ["", "Requirements:", ...reqs] : []),
+    "",
+    "Apply here 👇",
+  ].join("\n");
+  const short = `📢 ${j.title} at ${j.company} (${j.city})${salary !== "Unspecified" ? `, ${salary}` : ""}. Closes ${closes}. Apply 👇`;
+  return { long, short };
+}
