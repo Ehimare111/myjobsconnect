@@ -1,7 +1,8 @@
-import { addDays, cleanPhone, CITIES, endOfLagosDay, JOB_TYPES, lagosDay, LEVELS, MAX_OPEN_DAYS } from "@/lib/jobs";
+import { addDays, cleanPhone, cleanUrl, CITIES, endOfLagosDay, JOB_TYPES, lagosDay, LEVELS, MAX_OPEN_DAYS } from "@/lib/jobs";
 
 // Validates the job form and returns the database fields, or an error message.
-export function parseJobForm(form: FormData, industries: string[]): { error: string } | { fields: Record<string, unknown> } {
+// allowLink: only admins may set an application link, so employer posts can't send applicants elsewhere.
+export function parseJobForm(form: FormData, industries: string[], { allowLink = false } = {}): { error: string } | { fields: Record<string, unknown> } {
   const v = (k: string) => String(form.get(k) ?? "").trim();
   const missing = [["title", "job title"], ["company", "company name"], ["contact_email", "contact email"], ["industry", "industry"], ["city", "location"], ["description", "job description"]]
     .filter(([k]) => !v(k)).map(([, l]) => l);
@@ -9,6 +10,9 @@ export function parseJobForm(form: FormData, industries: string[]): { error: str
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("contact_email"))) return { error: "Please enter a valid contact email." };
   const phone = v("contact_phone");
   if (phone && !cleanPhone(phone)) return { error: "Please enter a valid phone number, e.g. 0803 123 4567." };
+  const link = allowLink ? v("apply_url") : "";
+  if (link && !cleanUrl(link)) return { error: "Please enter a valid application link, e.g. https://company.com/careers/apply." };
+  if (allowLink && v("link_required") && !link) return { error: "Please add the application link." };
   if (!industries.includes(v("industry")) || !CITIES.includes(v("city")) || !JOB_TYPES.includes(v("job_type")) || !LEVELS.includes(v("level")))
     return { error: "Please choose from the lists for industry, location, job type and experience." };
   if (v("title").length < 3) return { error: "Please write a longer job title." };
@@ -27,6 +31,7 @@ export function parseJobForm(form: FormData, industries: string[]): { error: str
       company: v("company").slice(0, 70),
       contact_email: v("contact_email"),
       // Sent only when used, so posting still works before the phone column exists.
+      ...(link || v("had_link") ? { apply_url: link ? cleanUrl(link) : null } : {}),
       ...(phone || v("had_phone") ? { contact_phone: phone ? cleanPhone(phone) : null } : {}),
       industry: v("industry"),
       city: v("city"),

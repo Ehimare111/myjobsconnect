@@ -1,15 +1,27 @@
 "use client";
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { whatsappNumber } from "@/lib/jobs";
 import { apply, type ApplyState } from "./actions";
 
-export default function ApplyForm({ jobId }: { jobId: string }) {
+export default function ApplyForm({ jobId, hasLink = false }: { jobId: string; hasLink?: boolean }) {
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState<ApplyState, FormData>(apply, {});
+  // After a successful application, send the applicant on to the employer's own application page.
+  useEffect(() => {
+    if (!state.ok || !state.applyUrl) return;
+    const t = setTimeout(() => window.location.assign(state.applyUrl!), 4000);
+    return () => clearTimeout(t);
+  }, [state.ok, state.applyUrl]);
 
   if (state.ok) return (
     <div className="ok">
       Thanks, {state.name}. Your application has been sent to the employer.
+      {state.applyUrl && (
+        <p style={{ margin: "10px 0 0" }}>
+          <strong>One more step:</strong> this employer also wants you to apply on their website. Taking you there now…<br />
+          <a className="btn blue small" style={{ marginTop: 8 }} href={state.applyUrl} rel="noopener nofollow">Continue to the application page →</a>
+        </p>
+      )}
       {state.phone && (
         <p style={{ margin: "10px 0 0" }}>
           You can also contact the employer on <strong>{state.phone}</strong>:{" "}
@@ -18,7 +30,12 @@ export default function ApplyForm({ jobId }: { jobId: string }) {
       )}
     </div>
   );
-  if (!open) return <button className="btn blue" type="button" onClick={() => setOpen(true)}>Apply for this job</button>;
+  if (!open) return (
+    <>
+      <button className="btn blue" type="button" onClick={() => setOpen(true)}>Apply for this job</button>
+      {hasLink && <p className="note" style={{ marginTop: 8 }}>After you send your CV, you&apos;ll be taken to the employer&apos;s website to finish applying.</p>}
+    </>
+  );
   return (
     <form action={action} className="applyf">
       <input type="hidden" name="job_id" value={jobId} />

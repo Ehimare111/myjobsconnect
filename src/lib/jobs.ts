@@ -17,6 +17,18 @@ export function cleanPhone(raw: string): string | null {
   return /^\+?[0-9 ()-]{7,20}$/.test(s) && digits.length >= 7 && digits.length <= 15 ? s : null;
 }
 
+/** Returns a clean http(s) link, or null. */
+export function cleanUrl(raw: string): string | null {
+  const s = raw.trim();
+  if (!s || s.length > 500) return null;
+  try {
+    const u = new URL(/^https?:\/\//i.test(s) ? s : `https://${s}`);
+    return (u.protocol === "https:" || u.protocol === "http:") && u.hostname.includes(".") ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Number in international form for wa.me links (Nigerian 0-prefixed numbers become 234…). */
 export function whatsappNumber(phone: string): string {
   const d = phone.replace(/\D/g, "");
@@ -30,6 +42,7 @@ export type Job = {
   company: string;
   contact_email: string;
   contact_phone?: string | null;
+  apply_url?: string | null;
   industry: string;
   city: string;
   job_type: string;

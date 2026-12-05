@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { esc, layout, sendEmail } from "@/lib/email";
 
 // phone is the employer's contact number, revealed only after a successful application.
-export type ApplyState = { ok?: boolean; error?: string; name?: string; phone?: string };
+export type ApplyState = { ok?: boolean; error?: string; name?: string; phone?: string; applyUrl?: string };
 
 const MAX = 5 * 1024 * 1024;
 const TYPES: Record<string, string> = {
@@ -37,7 +37,7 @@ export async function apply(_: ApplyState, form: FormData): Promise<ApplyState> 
   if (error) return { error: "Something went wrong sending your application. Please try again." };
 
   // Tell the employer (with the CV attached) and confirm to the applicant. Failures here don't block the application.
-  const { data: job } = await supabase.from("jobs").select("title, company, contact_email, contact_phone").eq("id", jobId).maybeSingle();
+  const { data: job } = await supabase.from("jobs").select("title, company, contact_email, contact_phone, apply_url").eq("id", jobId).maybeSingle();
   if (job) {
     const site = process.env.NEXT_PUBLIC_SITE_URL || "https://myjobsconnect.co";
     const content = Buffer.from(await cv.arrayBuffer()).toString("base64");
@@ -56,9 +56,9 @@ ${note ? `<p style="white-space:pre-line;border-left:3px solid #ffc93c;padding-l
       sendEmail({
         to: email,
         subject: `Your application for ${job.title} was sent`,
-        html: layout(`<p>Hi ${esc(name)},</p><p>Your application for <strong>${esc(job.title)}</strong> at ${esc(job.company)} has been sent to the employer, with your CV attached. If they'd like to talk, they'll contact you directly.</p>${job.contact_phone ? `<p>You can also call or WhatsApp the employer on <strong>${esc(job.contact_phone)}</strong>.</p>` : ""}<p>Good luck!</p>`),
+        html: layout(`<p>Hi ${esc(name)},</p><p>Your application for <strong>${esc(job.title)}</strong> at ${esc(job.company)} has been sent to the employer, with your CV attached. If they'd like to talk, they'll contact you directly.</p>${job.apply_url ? `<p><strong>Important:</strong> this employer also asks you to complete their own application form: <a href="${esc(job.apply_url)}">${esc(job.apply_url)}</a></p>` : ""}${job.contact_phone ? `<p>You can also call or WhatsApp the employer on <strong>${esc(job.contact_phone)}</strong>.</p>` : ""}<p>Good luck!</p>`),
       }),
     ]);
   }
-  return { ok: true, name, phone: job?.contact_phone || undefined };
+  return { ok: true, name, phone: job?.contact_phone || undefined, applyUrl: job?.apply_url || undefined };
 }

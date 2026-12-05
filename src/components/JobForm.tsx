@@ -11,9 +11,11 @@ type Props = {
   submitLabel: string;
   pendingLabel?: string;
   note?: React.ReactNode;
+  /** Admin only: show an application link field, optional or required. */
+  link?: "optional" | "required";
 };
 
-export default function JobForm({ action, industries, job = {}, email = "", submitLabel, pendingLabel = "Saving…", note }: Props) {
+export default function JobForm({ action, industries, job = {}, email = "", submitLabel, pendingLabel = "Saving…", note, link }: Props) {
   const [state, run, pending] = useActionState<FormState, FormData>(action, {});
   const today = lagosDay();
   const current = job.expires_at ? lagosDay(job.expires_at) : "";
@@ -26,6 +28,14 @@ export default function JobForm({ action, industries, job = {}, email = "", subm
         <div className="fld"><label htmlFor="company">Company name *</label><input id="company" name="company" required maxLength={70} defaultValue={job.company} /></div>
         <div className="fld"><label htmlFor="contact_email">Contact email *</label><input id="contact_email" name="contact_email" type="email" required defaultValue={job.contact_email ?? email} /></div>
         <div className="fld"><label htmlFor="contact_phone">Contact phone</label><input id="contact_phone" name="contact_phone" type="tel" inputMode="tel" maxLength={20} placeholder="e.g. 0803 123 4567" defaultValue={job.contact_phone ?? ""} /><small className="co">Optional. Shown to candidates only after they apply.</small>{job.contact_phone && <input type="hidden" name="had_phone" value="1" />}</div>
+        {link && (
+          <div className="fld full"><label htmlFor="apply_url">Application link{link === "required" ? " *" : " (optional)"}</label>
+            <input id="apply_url" name="apply_url" type="url" inputMode="url" maxLength={500} required={link === "required"} placeholder="https://company.com/careers/apply" defaultValue={job.apply_url ?? ""} />
+            <small className="co">Applicants send their CV to the email above, then they are taken to this page to finish applying.</small>
+            {link === "required" && <input type="hidden" name="link_required" value="1" />}
+            {job.apply_url && <input type="hidden" name="had_link" value="1" />}
+          </div>
+        )}
         <div className="fld"><label htmlFor="industry">Industry *</label><select id="industry" name="industry" required defaultValue={job.industry ?? ""}><option value="" disabled>Choose…</option>{industries.map((i) => <option key={i}>{i}</option>)}</select></div>
         <div className="fld"><label htmlFor="city">Location *</label><select id="city" name="city" required defaultValue={job.city ?? ""}><option value="" disabled>Choose…</option>{CITIES.map((c) => <option key={c}>{c}</option>)}</select></div>
         <div className="fld"><label htmlFor="job_type">Job type</label><select id="job_type" name="job_type" defaultValue={job.job_type ?? "Full-time"}>{JOB_TYPES.map((t) => <option key={t}>{t}</option>)}</select></div>

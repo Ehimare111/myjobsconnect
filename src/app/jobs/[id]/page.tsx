@@ -87,7 +87,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
             <dt>Posted</dt><dd>{daysAgo(job.created_at)}</dd>
             <dt>Closing date</dt><dd><strong>{closingDate(job.expires_at)}</strong></dd>
           </dl>
-          {open ? <ApplyForm jobId={job.id} /> : <p className="err">This job is no longer taking applications.</p>}
+          {open ? <ApplyForm jobId={job.id} hasLink={!!job.apply_url} /> : <p className="err">This job is no longer taking applications.</p>}
           <ShareJob url={`${SITE_URL}/jobs/${job.id}`} title={`${job.title} at ${job.company}, ${job.city}`} />
           <p className="note">Never pay an employer or agent to apply or to get a job. <Link href="/terms">Report a problem</Link>.</p>
         </div>
