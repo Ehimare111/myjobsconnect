@@ -40,5 +40,5 @@ export function layout(body: string) {
   return `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#111827;max-width:560px">
 <div style="background:#0f4c9c;color:#fff;padding:14px 18px;font-weight:bold;font-size:18px">myjobs<span style="color:#ffc93c">connect</span></div>
 <div style="padding:18px">${body}</div>
-<div style="padding:0 18px 18px;color:#536078;font-size:12px">myjobsconnect.co · Never pay anyone to apply for or get a job.</div></div>`;
+<div style="padding:0 18px 18px;color:#536078;font-size:12px">myjobsconnect.co · Never pay an employer or agent directly to get a job.</div></div>`;
 }

@@ -19,15 +19,15 @@ export type LandingConfig = {
 };
 
 const CV = { href: "/cv-writing", label: "Get help with your CV." };
-const NEVER_PAY = { strong: "Never pay to apply.", text: "Genuine employers don't charge application, form or “processing” fees. Report anyone who asks." };
-const FREE_FAQ = { q: "Do I need to pay to apply?", a: "No. Applying on myjobsconnect is always free, and no genuine employer asks applicants to pay. If anyone asks you for money to get a job, report it to us." };
+const NEVER_PAY = { strong: "Never pay an employer directly.", text: "Genuine employers don't charge candidates training, uniform or \u201cprocessing\u201d fees. Report any employer or agent who asks." };
+const FREE_FAQ = { q: "Should I pay an employer to get a job?", a: "No. Genuine employers don't ask candidates for money for interviews, training, uniforms or offer letters. If an employer or agent asks you to pay them, report it to us." };
 
 export const LANDINGS: Record<string, LandingConfig> = {
   "graduate-trainee-jobs": {
     h1: "Graduate trainee jobs in Nigeria {year}",
     label: "Graduate trainee jobs",
-    description: "Latest graduate trainee programmes and entry-level jobs in Nigeria for {year}: banks, oil and gas, FMCG, telecoms, consulting and government. Apply free on myjobsconnect.",
-    intro: "The latest graduate trainee programmes, management trainee schemes and entry-level roles for fresh graduates and NYSC members across Nigeria. Updated every day, and always free to apply.",
+    description: "Latest graduate trainee programmes and entry-level jobs in Nigeria for {year}: banks, oil and gas, FMCG, telecoms, consulting and government.",
+    intro: "The latest graduate trainee programmes, management trainee schemes and entry-level roles for fresh graduates and NYSC members across Nigeria. Updated every day,.",
     jobFilter: "level.eq.Graduate trainee,title.ilike.%graduate%,title.ilike.%trainee%",
     partner: { keywords: "graduate trainee", location: "Nigeria" },
     tips: {
@@ -53,7 +53,7 @@ export const LANDINGS: Record<string, LandingConfig> = {
   "remote-jobs-in-nigeria": {
     h1: "Remote jobs in Nigeria {year}",
     label: "Remote jobs",
-    description: "Remote and work-from-home jobs open to people in Nigeria: tech, customer support, sales, writing, admin and more. Updated daily and free to apply.",
+    description: "Remote and work-from-home jobs open to people in Nigeria: tech, customer support, sales, writing, admin and more. Updated daily.",
     intro: "Work-from-home and remote jobs you can do from anywhere in Nigeria, with Nigerian and international employers. New openings every day, from tech and customer support to writing, sales and admin.",
     jobFilter: "city.eq.Remote,title.ilike.%remote%,title.ilike.%work from home%",
     partner: { keywords: "remote", location: "Nigeria" },
@@ -80,7 +80,7 @@ export const LANDINGS: Record<string, LandingConfig> = {
   "jobs-in-lagos": {
     h1: "Jobs in Lagos {year}",
     label: "Jobs in Lagos",
-    description: "Latest jobs in Lagos, Nigeria: banking, tech, sales, oil and gas, FMCG, admin and more in Ikeja, Victoria Island, Lekki and across Lagos. Apply free.",
+    description: "Latest jobs in Lagos, Nigeria: banking, tech, sales, oil and gas, FMCG, admin and more in Ikeja, Victoria Island, Lekki and across Lagos.",
     intro: "The latest vacancies in Lagos, Nigeria's commercial capital, from Ikeja and Victoria Island to Lekki, Yaba and Apapa. Banking, tech, sales, FMCG, logistics, admin and more, updated every day.",
     jobFilter: "city.eq.Lagos",
     partner: { keywords: "", location: "Lagos, Nigeria" },
@@ -106,7 +106,7 @@ export const LANDINGS: Record<string, LandingConfig> = {
   "jobs-in-abuja": {
     h1: "Jobs in Abuja {year}",
     label: "Jobs in Abuja",
-    description: "Latest jobs in Abuja (FCT): NGO, government, banking, tech, admin, consulting and more. Updated daily and free to apply on myjobsconnect.",
+    description: "Latest jobs in Abuja (FCT): NGO, government, banking, tech, admin, consulting and more. Updated daily.",
     intro: "The latest vacancies in Abuja and the Federal Capital Territory. Government agencies, NGOs, embassies, consulting firms, banks and tech companies all hire here, and new jobs are added every day.",
     jobFilter: "city.eq.Abuja",
     partner: { keywords: "", location: "Abuja, Nigeria" },
@@ -131,7 +131,7 @@ export const LANDINGS: Record<string, LandingConfig> = {
   "jobs-in-port-harcourt": {
     h1: "Jobs in Port Harcourt {year}",
     label: "Jobs in Port Harcourt",
-    description: "Latest jobs in Port Harcourt, Rivers State: oil and gas, engineering, banking, logistics, sales and more. Updated daily and free to apply.",
+    description: "Latest jobs in Port Harcourt, Rivers State: oil and gas, engineering, banking, logistics, sales and more. Updated daily.",
     intro: "The latest vacancies in Port Harcourt and across Rivers State. As the heart of Nigeria's oil and gas industry, Port Harcourt has strong demand for engineers, technicians and support staff, alongside banking, sales and logistics roles.",
     jobFilter: "city.eq.\"Port Harcourt\"",
     partner: { keywords: "", location: "Port Harcourt, Nigeria" },
@@ -156,7 +156,7 @@ export const LANDINGS: Record<string, LandingConfig> = {
   "nysc-jobs": {
     h1: "NYSC and corps member jobs {year}",
     label: "NYSC / corper jobs",
-    description: "Jobs open to NYSC corps members and recent NYSC graduates in Nigeria: graduate trainee programmes, entry-level roles and places of primary assignment. Free to apply.",
+    description: "Jobs open to NYSC corps members and recent NYSC graduates in Nigeria: graduate trainee programmes, entry-level roles and places of primary assignment.",
     intro: "Jobs and programmes open to serving corps members and those who have just finished NYSC, from graduate trainee schemes to entry-level roles that welcome corpers. Updated every day.",
     jobFilter: "title.ilike.%nysc%,title.ilike.%corper%,title.ilike.%corps member%,description.ilike.%corps member%",
     partner: { keywords: "NYSC", location: "Nigeria" },
@@ -181,7 +181,7 @@ export const LANDINGS: Record<string, LandingConfig> = {
   "internship-jobs-in-nigeria": {
     h1: "Internships and SIWES placements in Nigeria {year}",
     label: "Internships & SIWES",
-    description: "Internships, SIWES/IT placements and industrial training opportunities for students and recent graduates in Nigeria. Updated daily and free to apply.",
+    description: "Internships, SIWES/IT placements and industrial training opportunities for students and recent graduates in Nigeria. Updated daily.",
     intro: "Internships, SIWES and industrial training (IT) placements for university and polytechnic students, plus paid internships for recent graduates. A great way to build experience before your first full-time role.",
     jobFilter: "job_type.eq.Internship,title.ilike.%intern%,title.ilike.%siwes%,title.ilike.%industrial training%",
     partner: { keywords: "internship", location: "Nigeria" },
@@ -206,7 +206,7 @@ export const LANDINGS: Record<string, LandingConfig> = {
   "federal-government-jobs": {
     h1: "Federal government and civil service jobs {year}",
     label: "Government jobs",
-    description: "Federal government, state government and civil service recruitment in Nigeria: ministries, agencies and parastatals. Apply free, and practise with civil service past questions.",
+    description: "Federal government, state government and civil service recruitment in Nigeria: ministries, agencies and parastatals. Practise with civil service past questions too.",
     intro: "Recruitment by federal and state ministries, agencies and parastatals across Nigeria, plus civil service openings. Always apply through the official channel shown on each listing.",
     jobFilter: "industry.eq.Government,title.ilike.%recruitment%,title.ilike.%federal%,title.ilike.%civil service%",
     partner: { keywords: "government recruitment", location: "Nigeria" },
@@ -231,7 +231,7 @@ export const LANDINGS: Record<string, LandingConfig> = {
   "bank-jobs-in-nigeria": {
     h1: "Bank jobs in Nigeria {year}",
     label: "Bank jobs",
-    description: "Latest bank and finance jobs in Nigeria: graduate trainee programmes, customer service, sales, relationship management, accounting and fintech roles. Free to apply.",
+    description: "Latest bank and finance jobs in Nigeria: graduate trainee programmes, customer service, sales, relationship management, accounting and fintech roles.",
     intro: "Jobs with Nigerian banks, microfinance banks, fintechs and finance firms: graduate trainee programmes, customer service, sales, relationship management, operations, risk and accounting roles.",
     jobFilter: "industry.eq.\"Banking & Finance\",title.ilike.%bank%",
     partner: { keywords: "bank", location: "Nigeria" },

@@ -47,7 +47,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
       {post.pdf_name && post.category !== "blog" && <PdfDownload postId={post.id} fileName={post.pdf_name} />}
       <div className="promo">
         <strong>Looking for a job?</strong>
-        <p style={{ margin: "6px 0 12px" }}>Browse open jobs in every industry across Nigeria. Applying is always free.</p>
+        <p style={{ margin: "6px 0 12px" }}>Browse open jobs in every industry across Nigeria, updated every day.</p>
         <Link className="btn blue" href="/">Find jobs</Link>
       </div>
     </article>

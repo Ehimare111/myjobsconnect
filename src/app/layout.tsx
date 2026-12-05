@@ -11,7 +11,7 @@ const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], weight
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://myjobsconnect.co"),
   title: { default: "myjobsconnect: jobs in every industry across Nigeria", template: "%s | myjobsconnect" },
-  description: "Find jobs in every industry across Nigeria. Free for employers to post and free for candidates to apply.",
+  description: "Find jobs in every industry across Nigeria, from banking to oil and gas, tech, NGOs and government. Employers post jobs for free.",
 };
 
 function Logo() {
@@ -56,14 +56,14 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <div className="wrap fcols">
             <div>
               <div className="logo" style={{ marginBottom: 8 }}><span>myjobs<b>connect</b></span></div>
-              <p style={{ margin: 0, maxWidth: "36ch" }}>Jobs in every industry across Nigeria. Free for employers to post and free for candidates to apply.</p>
+              <p style={{ margin: 0, maxWidth: "36ch" }}>Jobs in every industry across Nigeria. Employers post jobs for free.</p>
             </div>
             <div><h5>Job seekers</h5><Link href="/">Browse jobs</Link><Link href="/#industries">By industry</Link><Link href="/remote-jobs-in-nigeria">Remote jobs</Link><Link href="/graduate-trainee-jobs">Graduate trainee jobs</Link><Link href="/jobs-in-lagos">Jobs in Lagos</Link><Link href="/jobs-in-abuja">Jobs in Abuja</Link></div>
             <div><h5>Employers</h5><Link href="/post">Post a job</Link><Link href="/dashboard">My jobs</Link><Link href="/terms">Posting rules</Link></div>
             <div><h5>Resources</h5><Link href="/cv-writing">CV writing</Link><Link href="/past-questions/graduate-trainee">Graduate trainee past questions</Link><Link href="/past-questions/civil-service">Civil service past questions</Link><Link href="/blog">Blog</Link></div>
             <div><h5>About</h5><Link href="/about">About us</Link><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link></div>
           </div>
-          <div className="wrap" style={{ marginTop: 22, fontSize: 13 }}>© {new Date().getFullYear()} myjobsconnect. Never pay anyone to apply for or get a job.</div>
+          <div className="wrap" style={{ marginTop: 22, fontSize: 13 }}>© {new Date().getFullYear()} myjobsconnect. Never pay an employer or agent directly to get a job.</div>
         </footer>
         <SupportChat />
       </body>

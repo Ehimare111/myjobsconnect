@@ -36,7 +36,7 @@ export default function CvWriting() {
         <li>We send you a draft, make your changes, and give you the final CV in Word and PDF.</li>
       </ol>
       <p>Call or WhatsApp <a href={`tel:${SUPPORT_PHONE.replace(/\s/g, "")}`}>{SUPPORT_PHONE}</a>, or email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</p>
-      <p className="note">Applying for jobs on myjobsconnect is always free. CV writing is an optional paid service. No employer on this site may ask you to pay to apply.</p>
+      <p className="note">CV writing is an optional paid service. Employers on this site may not ask you for money.</p>
     </div>
   );
 }

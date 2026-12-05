@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 
 type Msg = { role: "user" | "assistant"; content: string };
 const START: Msg = { role: "assistant", content: "Hi! I'm the myjobsconnect help assistant. Ask me about applying for jobs, posting a job, signing in or staying safe from job scams." };
-const SUGGESTIONS = ["How do I apply for a job?", "How do I post a job?", "Is it really free?", "How do I spot a fake job?"];
+const SUGGESTIONS = ["How do I apply for a job?", "How do I post a job?", "Is posting a job free?", "How do I spot a fake job?"];
 
 export default function SupportChat() {
   const [open, setOpen] = useState(false);
