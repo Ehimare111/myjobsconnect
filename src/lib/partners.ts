@@ -5,6 +5,8 @@ import { unstable_cache } from "next/cache";
 //   JOOBLE_API_KEY     from https://ng.jooble.org/api/about
 //   CAREERJET_API_KEY  from a Careerjet publisher account (careerjet.com.ng/partners/api)
 //   JSEARCH_API_KEY    from RapidAPI (rapidapi.com/letscrape-6bRBa3QguO5/api/jsearch); JSearch reads Google's job results
+//   The same RapidAPI key also switches on Active Jobs DB (company careers sites) once subscribed to it,
+//   or set ACTIVEJOBS_API_KEY separately.
 
 export type PartnerJob = {
   id: string;
@@ -16,7 +18,7 @@ export type PartnerJob = {
   type: string;
   date: string | null;
   url: string;
-  source: "Jooble" | "Careerjet" | "JSearch";
+  source: "Jooble" | "Careerjet" | "JSearch" | "ActiveJobs";
 };
 
 export type PartnerQuery = { keywords: string; location: string };
@@ -185,6 +187,62 @@ const jsearchSearch = unstable_cache(
   { revalidate: 3 * 24 * 60 * 60 },
 );
 
+// Active Jobs DB's free plan allows 25 requests and 250 jobs a month. One request a week fetches
+// up to 50 Nigerian jobs from company careers sites (about 215 jobs a month); every search then
+// filters that one list, so searches cost nothing extra.
+let activeJobsFailedAt = 0;
+const activeJobsAll = unstable_cache(
+  async (): Promise<PartnerJob[]> => {
+    const key = process.env.ACTIVEJOBS_API_KEY || process.env.JSEARCH_API_KEY;
+    if (!key) return [];
+    const host = process.env.ACTIVEJOBS_HOST || "active-jobs-db.p.rapidapi.com";
+    const p = new URLSearchParams({ location_filter: "Nigeria", description_type: "text", limit: "50", offset: "0" });
+    const res = await fetch(`https://${host}/active-ats-7d?${p}`, {
+      headers: { "X-RapidAPI-Key": key.trim(), "X-RapidAPI-Host": host },
+      signal: AbortSignal.timeout(10000),
+      cache: "no-store",
+    });
+    if (!res.ok) throw new Error(`ActiveJobs ${res.status} ${(await res.text()).slice(0, 120)}`);
+    const data = await res.json();
+    const list: Record<string, unknown>[] = Array.isArray(data) ? data : Array.isArray(data?.jobs) ? data.jobs : [];
+    return list.map((j) => {
+      const locs = Array.isArray(j.locations_derived) ? (j.locations_derived as unknown[]).map(clean).filter(Boolean) : [];
+      const types = Array.isArray(j.employment_type) ? (j.employment_type as unknown[]).map(clean) : [clean(j.employment_type)];
+      const typ = (types.find(Boolean) ?? "").toLowerCase().replace(/_/g, "-");
+      return {
+        id: `activejobs-${clean(j.id).slice(0, 60)}`,
+        title: clean(j.title),
+        company: clean(j.organization),
+        location: (locs[0] ?? "Nigeria").replace(/, Nigeria$/, ""),
+        snippet: clean(j.description_text).slice(0, 220),
+        salary: "",
+        type: typ ? typ[0].toUpperCase() + typ.slice(1) : "",
+        date: isoOrNull(j.date_posted),
+        url: safeUrl(j.url),
+        source: "ActiveJobs" as const,
+        _where: locs.join(" ").toLowerCase(),
+      } as PartnerJob & { _where: string };
+    });
+  },
+  ["partner-activejobs-v1"],
+  { revalidate: 7 * 24 * 60 * 60 },
+);
+
+const STOP = new Set(["and", "the", "jobs", "job", "nigeria", "in", "of", "for", "recruitment"]);
+async function activeJobsSearch(keywords: string, location: string): Promise<PartnerJob[]> {
+  if (Date.now() - activeJobsFailedAt < 60 * 60 * 1000) return []; // not subscribed or down: try again in an hour
+  let all: (PartnerJob & { _where?: string })[];
+  try { all = await activeJobsAll(); } catch (e) { activeJobsFailedAt = Date.now(); throw e; }
+  const words = keywords.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !STOP.has(w));
+  const city = location.toLowerCase().replace(/,?\s*nigeria$/, "").trim();
+  return all.filter((j) => {
+    const text = `${j.title} ${j.company}`.toLowerCase();
+    if (words.length && !words.some((w) => text.includes(w) || (w === "remote" && (j._where ?? "").includes("remote")))) return false;
+    if (city && !`${j._where ?? ""} ${j.location}`.toLowerCase().includes(city)) return false;
+    return true;
+  }).map(({ _where, ...j }) => { void _where; return j; });
+}
+
 /** Searches the partners and mixes their results. A failing partner is skipped. */
 export async function partnerJobs(q: PartnerQuery, v: Visitor, limit = 60, { google = false } = {}): Promise<PartnerJob[]> {
   const keywords = q.keywords.trim().slice(0, 80);
@@ -194,6 +252,7 @@ export async function partnerJobs(q: PartnerQuery, v: Visitor, limit = 60, { goo
     google ? jsearchSearch(keywords.toLowerCase(), location.toLowerCase()) : Promise.resolve([] as PartnerJob[]),
     joobleSearch(keywords.toLowerCase(), location.toLowerCase()),
     careerjetSearch({ keywords, location }, v),
+    activeJobsSearch(keywords, location),
   ]);
   for (const r of results) if (r.status === "rejected") console.error("Partner jobs:", r.reason?.message ?? r.reason);
   const lists = results.map((r) => (r.status === "fulfilled" ? r.value.filter((j) => j.url && j.title) : []));
