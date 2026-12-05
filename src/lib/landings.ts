@@ -1,0 +1,316 @@
+import type { PartnerQuery } from "@/lib/partners";
+
+export type LandingConfig = {
+  /** Heading and page title. {year} becomes the current year. */
+  h1: string;
+  /** Short label for links and the home page's popular searches. */
+  label: string;
+  description: string;
+  intro: string;
+  /** PostgREST "or" filter choosing our own matching live jobs. */
+  jobFilter: string;
+  partner: PartnerQuery;
+  tips: { title: string; intro: string; items: { strong: string; text: string; link?: { href: string; label: string } }[] };
+  faqs: { q: string; a: string }[];
+  related: string[];
+  /** Industry or city tiles on the home page that should open this page. */
+  industry?: string;
+  city?: string;
+};
+
+const CV = { href: "/cv-writing", label: "Get help with your CV." };
+const NEVER_PAY = { strong: "Never pay to apply.", text: "Genuine employers don't charge application, form or “processing” fees. Report anyone who asks." };
+const FREE_FAQ = { q: "Do I need to pay to apply?", a: "No. Applying on myjobsconnect is always free, and no genuine employer asks applicants to pay. If anyone asks you for money to get a job, report it to us." };
+
+export const LANDINGS: Record<string, LandingConfig> = {
+  "graduate-trainee-jobs": {
+    h1: "Graduate trainee jobs in Nigeria {year}",
+    label: "Graduate trainee jobs",
+    description: "Latest graduate trainee programmes and entry-level jobs in Nigeria for {year}: banks, oil and gas, FMCG, telecoms, consulting and government. Apply free on myjobsconnect.",
+    intro: "The latest graduate trainee programmes, management trainee schemes and entry-level roles for fresh graduates and NYSC members across Nigeria. Updated every day, and always free to apply.",
+    jobFilter: "level.eq.Graduate trainee,title.ilike.%graduate%,title.ilike.%trainee%",
+    partner: { keywords: "graduate trainee", location: "Nigeria" },
+    tips: {
+      title: "Getting a graduate trainee role in {year}",
+      intro: "Graduate trainee places are some of the most competitive jobs in Nigeria, with thousands of applicants for a few dozen spots. A few things make a real difference:",
+      items: [
+        { strong: "Apply early.", text: "Many programmes close as soon as they have enough applicants, sometimes within days." },
+        { strong: "Keep your CV to two pages", text: "and put your degree, class of degree, NYSC status and any internships at the top.", link: CV },
+        { strong: "Practise aptitude tests.", text: "Most employers screen with timed numerical, verbal and logical reasoning tests.", link: { href: "/past-questions/graduate-trainee", label: "Try our graduate trainee past questions." } },
+        NEVER_PAY,
+      ],
+    },
+    faqs: [
+      { q: "What is a graduate trainee programme?", a: "A graduate trainee programme is a structured entry-level job for recent graduates. You are trained across different parts of the business, often for 6 to 24 months, before moving into a permanent role. Banks, oil and gas companies, FMCGs, telecoms and consulting firms in Nigeria run them every year." },
+      { q: "Who can apply for graduate trainee jobs in Nigeria?", a: "Most programmes want a first degree (often a minimum of second class lower), completed NYSC or an exemption letter, and an age limit of around 26 to 28. Each employer sets its own rules, so read the requirements on every job carefully." },
+      { q: "When do graduate trainee applications open in {year}?", a: "Many large employers open applications between January and April, with a second wave from August to October. Others recruit all year round. Check this page often, because the best programmes close quickly." },
+      { q: "How do I prepare for the graduate trainee aptitude test?", a: "Most tests cover numerical reasoning, verbal reasoning and logical reasoning, timed. Practise with past questions, work on speed, and read up on the company before the interview." },
+      FREE_FAQ,
+    ],
+    related: ["nysc-jobs", "internship-jobs-in-nigeria", "bank-jobs-in-nigeria", "jobs-in-lagos", "jobs-in-abuja", "remote-jobs-in-nigeria"],
+  },
+
+  "remote-jobs-in-nigeria": {
+    h1: "Remote jobs in Nigeria {year}",
+    label: "Remote jobs",
+    description: "Remote and work-from-home jobs open to people in Nigeria: tech, customer support, sales, writing, admin and more. Updated daily and free to apply.",
+    intro: "Work-from-home and remote jobs you can do from anywhere in Nigeria, with Nigerian and international employers. New openings every day, from tech and customer support to writing, sales and admin.",
+    jobFilter: "city.eq.Remote,title.ilike.%remote%,title.ilike.%work from home%",
+    partner: { keywords: "remote", location: "Nigeria" },
+    city: "Remote",
+    tips: {
+      title: "Landing a remote job from Nigeria",
+      intro: "Remote roles attract applicants from everywhere, so you need to stand out and show you can work on your own:",
+      items: [
+        { strong: "Show reliable setup.", text: "Mention your power backup and internet arrangements. Employers worry about both." },
+        { strong: "Highlight independent work.", text: "Projects you ran on your own, deadlines you met and tools you use (Google Workspace, Slack, Zoom, Trello)." },
+        { strong: "Tailor your CV for each role", text: "and keep it to one or two pages.", link: CV },
+        { strong: "Watch for remote job scams.", text: "Be wary of anyone who pays before you start, asks you to buy equipment, or wants your bank login. Real employers never do." },
+      ],
+    },
+    faqs: [
+      { q: "Can I get a remote job in Nigeria with no experience?", a: "Yes. Customer support, virtual assistant, data entry, sales development and content writing roles often take beginners. A clear CV and a short portfolio or sample of your work help a lot." },
+      { q: "How are remote workers in Nigeria paid?", a: "Nigerian employers usually pay into your local bank account. International employers often pay through services such as Payoneer, Deel or bank transfer, in naira or a foreign currency. Agree the details in writing before you start." },
+      { q: "What skills are in demand for remote jobs?", a: "Software development, data analysis, digital marketing, design, customer support, project management and writing are the most common. Good written English and reliable internet matter for all of them." },
+      FREE_FAQ,
+    ],
+    related: ["jobs-in-lagos", "jobs-in-abuja", "graduate-trainee-jobs", "internship-jobs-in-nigeria", "ngo-jobs-in-nigeria"],
+  },
+
+  "jobs-in-lagos": {
+    h1: "Jobs in Lagos {year}",
+    label: "Jobs in Lagos",
+    description: "Latest jobs in Lagos, Nigeria: banking, tech, sales, oil and gas, FMCG, admin and more in Ikeja, Victoria Island, Lekki and across Lagos. Apply free.",
+    intro: "The latest vacancies in Lagos, Nigeria's commercial capital, from Ikeja and Victoria Island to Lekki, Yaba and Apapa. Banking, tech, sales, FMCG, logistics, admin and more, updated every day.",
+    jobFilter: "city.eq.Lagos",
+    partner: { keywords: "", location: "Lagos, Nigeria" },
+    city: "Lagos",
+    tips: {
+      title: "Job hunting in Lagos",
+      intro: "Lagos has more openings than anywhere else in Nigeria, and more competition too. A few tips:",
+      items: [
+        { strong: "Think about the commute.", text: "Check where the office is before you apply. A role on the Island can mean hours of traffic from the Mainland, so factor it into your decision." },
+        { strong: "Apply to fewer, better-matched jobs.", text: "A CV written for the role beats fifty copies of the same one.", link: CV },
+        { strong: "Check the employer.", text: "Look up the company and its address before attending an interview, and meet in an office, not a hotel or private home." },
+        NEVER_PAY,
+      ],
+    },
+    faqs: [
+      { q: "Which industries hire the most in Lagos?", a: "Banking and finance, technology and startups, FMCG and manufacturing, logistics, sales, media and hospitality all hire heavily in Lagos." },
+      { q: "Where are most jobs in Lagos located?", a: "Many offices are in Victoria Island, Ikoyi, Lekki and Ikeja, with factories and logistics around Apapa, Agbara, Ikorodu and Ojota. Each listing shows its exact location where the employer has given it." },
+      FREE_FAQ,
+    ],
+    related: ["jobs-in-abuja", "jobs-in-port-harcourt", "bank-jobs-in-nigeria", "graduate-trainee-jobs", "remote-jobs-in-nigeria"],
+  },
+
+  "jobs-in-abuja": {
+    h1: "Jobs in Abuja {year}",
+    label: "Jobs in Abuja",
+    description: "Latest jobs in Abuja (FCT): NGO, government, banking, tech, admin, consulting and more. Updated daily and free to apply on myjobsconnect.",
+    intro: "The latest vacancies in Abuja and the Federal Capital Territory. Government agencies, NGOs, embassies, consulting firms, banks and tech companies all hire here, and new jobs are added every day.",
+    jobFilter: "city.eq.Abuja",
+    partner: { keywords: "", location: "Abuja, Nigeria" },
+    city: "Abuja",
+    tips: {
+      title: "Job hunting in Abuja",
+      intro: "Abuja's job market leans towards government, development work and professional services. To stand out:",
+      items: [
+        { strong: "Show relevant experience clearly.", text: "NGO and consulting roles often ask for specific years of experience and skills such as monitoring and evaluation, report writing or proposal writing. Put them near the top of your CV.", link: CV },
+        { strong: "Apply through official channels.", text: "For government jobs, use the agency's own website (ending in .gov.ng) or a listing like ours that links to the employer.", link: { href: "/federal-government-jobs", label: "See government jobs." } },
+        NEVER_PAY,
+      ],
+    },
+    faqs: [
+      { q: "Which employers hire the most in Abuja?", a: "Federal ministries and agencies, NGOs and international organisations, embassies, consulting firms, banks, telecoms and construction companies." },
+      { q: "Are there entry-level jobs in Abuja?", a: "Yes. Admin, customer service, sales, programme assistant and graduate trainee roles regularly open in Abuja." },
+      FREE_FAQ,
+    ],
+    related: ["ngo-jobs-in-nigeria", "federal-government-jobs", "jobs-in-lagos", "graduate-trainee-jobs", "remote-jobs-in-nigeria"],
+  },
+
+  "jobs-in-port-harcourt": {
+    h1: "Jobs in Port Harcourt {year}",
+    label: "Jobs in Port Harcourt",
+    description: "Latest jobs in Port Harcourt, Rivers State: oil and gas, engineering, banking, logistics, sales and more. Updated daily and free to apply.",
+    intro: "The latest vacancies in Port Harcourt and across Rivers State. As the heart of Nigeria's oil and gas industry, Port Harcourt has strong demand for engineers, technicians and support staff, alongside banking, sales and logistics roles.",
+    jobFilter: "city.eq.\"Port Harcourt\"",
+    partner: { keywords: "", location: "Port Harcourt, Nigeria" },
+    city: "Port Harcourt",
+    tips: {
+      title: "Job hunting in Port Harcourt",
+      intro: "Many Port Harcourt roles are with oil and gas operators and their contractors. To improve your chances:",
+      items: [
+        { strong: "List your certifications.", text: "Safety and technical certificates (such as HSE levels, NEBOSH, or trade certifications) are often required. Put them near the top of your CV.", link: CV },
+        { strong: "Look beyond the big operators.", text: "Service companies, contractors and suppliers hire far more people than the operators themselves." },
+        NEVER_PAY,
+      ],
+    },
+    faqs: [
+      { q: "What jobs are most common in Port Harcourt?", a: "Oil and gas, engineering, maintenance, logistics, banking, sales and hospitality roles are the most common." },
+      { q: "Do I need oil and gas experience to work in Port Harcourt?", a: "No. Banks, retailers, schools, hospitals and logistics firms all hire in Port Harcourt too." },
+      FREE_FAQ,
+    ],
+    related: ["oil-and-gas-jobs-in-nigeria", "jobs-in-lagos", "jobs-in-abuja", "graduate-trainee-jobs"],
+  },
+
+  "nysc-jobs": {
+    h1: "NYSC and corps member jobs {year}",
+    label: "NYSC / corper jobs",
+    description: "Jobs open to NYSC corps members and recent NYSC graduates in Nigeria: graduate trainee programmes, entry-level roles and places of primary assignment. Free to apply.",
+    intro: "Jobs and programmes open to serving corps members and those who have just finished NYSC, from graduate trainee schemes to entry-level roles that welcome corpers. Updated every day.",
+    jobFilter: "title.ilike.%nysc%,title.ilike.%corper%,title.ilike.%corps member%,description.ilike.%corps member%",
+    partner: { keywords: "NYSC", location: "Nigeria" },
+    tips: {
+      title: "Making the most of your service year",
+      intro: "Your service year is a good time to build experience and line up your first job:",
+      items: [
+        { strong: "Ask for a useful place of primary assignment.", text: "Where you can, choose an organisation that builds skills for the career you want." },
+        { strong: "Start applying before you pass out.", text: "Many graduate trainee programmes accept applications from serving corps members who will finish before the start date.", link: { href: "/graduate-trainee-jobs", label: "See graduate trainee jobs." } },
+        { strong: "Get your CV ready early.", text: "Include your NYSC dates and state of deployment.", link: CV },
+        NEVER_PAY,
+      ],
+    },
+    faqs: [
+      { q: "Can a serving corps member apply for a job?", a: "Yes. Many employers accept applications from corps members, especially those finishing within a few months. Check each listing's requirements." },
+      { q: "Do employers ask for an NYSC certificate?", a: "Most full-time roles for graduates ask for your discharge certificate or an exemption letter. Some will accept proof that you are currently serving." },
+      FREE_FAQ,
+    ],
+    related: ["graduate-trainee-jobs", "internship-jobs-in-nigeria", "jobs-in-lagos", "jobs-in-abuja", "remote-jobs-in-nigeria"],
+  },
+
+  "internship-jobs-in-nigeria": {
+    h1: "Internships and SIWES placements in Nigeria {year}",
+    label: "Internships & SIWES",
+    description: "Internships, SIWES/IT placements and industrial training opportunities for students and recent graduates in Nigeria. Updated daily and free to apply.",
+    intro: "Internships, SIWES and industrial training (IT) placements for university and polytechnic students, plus paid internships for recent graduates. A great way to build experience before your first full-time role.",
+    jobFilter: "job_type.eq.Internship,title.ilike.%intern%,title.ilike.%siwes%,title.ilike.%industrial training%",
+    partner: { keywords: "internship", location: "Nigeria" },
+    tips: {
+      title: "Getting an internship or SIWES placement",
+      intro: "Placements fill fast, especially in Lagos and Abuja. A few things help:",
+      items: [
+        { strong: "Start early.", text: "Begin looking two to three months before your placement is due to start." },
+        { strong: "Use a simple one-page CV", text: "with your course, level, relevant modules and any projects or volunteer work.", link: CV },
+        { strong: "Bring your school letter.", text: "Most SIWES placements need an introduction letter from your institution." },
+        NEVER_PAY,
+      ],
+    },
+    faqs: [
+      { q: "What is SIWES?", a: "SIWES (the Students Industrial Work Experience Scheme) is the industrial training placement many Nigerian university and polytechnic students do as part of their course, usually for three to twelve months." },
+      { q: "Are internships in Nigeria paid?", a: "Some are and some aren't. Many SIWES placements pay a small stipend or none, while graduate internships are usually paid. Each listing shows the pay where the employer has given it." },
+      FREE_FAQ,
+    ],
+    related: ["graduate-trainee-jobs", "nysc-jobs", "remote-jobs-in-nigeria", "jobs-in-lagos", "jobs-in-abuja"],
+  },
+
+  "federal-government-jobs": {
+    h1: "Federal government and civil service jobs {year}",
+    label: "Government jobs",
+    description: "Federal government, state government and civil service recruitment in Nigeria: ministries, agencies and parastatals. Apply free, and practise with civil service past questions.",
+    intro: "Recruitment by federal and state ministries, agencies and parastatals across Nigeria, plus civil service openings. Always apply through the official channel shown on each listing.",
+    jobFilter: "industry.eq.Government,title.ilike.%recruitment%,title.ilike.%federal%,title.ilike.%civil service%",
+    partner: { keywords: "government recruitment", location: "Nigeria" },
+    industry: "Government",
+    tips: {
+      title: "Applying for government jobs safely",
+      intro: "Government recruitment attracts a lot of fake adverts. Protect yourself:",
+      items: [
+        { strong: "Use official portals only.", text: "Genuine federal recruitment portals end in .gov.ng. Be careful with look-alike sites and WhatsApp links." },
+        { strong: "Never pay for a form or a “slot”.", text: "Federal recruitment is free. Anyone selling forms, slots or guaranteed places is running a scam." },
+        { strong: "Prepare for the computer-based test.", text: "Most agencies screen with a CBT on general knowledge, current affairs, English and aptitude.", link: { href: "/past-questions/civil-service", label: "Practise with civil service past questions." } },
+      ],
+    },
+    faqs: [
+      { q: "How do I apply for federal government jobs in Nigeria?", a: "Each ministry or agency announces its recruitment and opens an official online portal, usually on a website ending in .gov.ng. Follow the link on the listing, fill in the form and keep your login details safe." },
+      { q: "What is in the civil service recruitment test?", a: "Most tests cover general knowledge, current affairs, English language and numerical or verbal aptitude. Practise with past questions and time yourself." },
+      { q: "Do I need to pay for government job forms?", a: "No. Federal government recruitment is free. Anyone asking for payment for a form, slot or appointment letter is a scammer." },
+    ],
+    related: ["jobs-in-abuja", "ngo-jobs-in-nigeria", "graduate-trainee-jobs", "nysc-jobs"],
+  },
+
+  "bank-jobs-in-nigeria": {
+    h1: "Bank jobs in Nigeria {year}",
+    label: "Bank jobs",
+    description: "Latest bank and finance jobs in Nigeria: graduate trainee programmes, customer service, sales, relationship management, accounting and fintech roles. Free to apply.",
+    intro: "Jobs with Nigerian banks, microfinance banks, fintechs and finance firms: graduate trainee programmes, customer service, sales, relationship management, operations, risk and accounting roles.",
+    jobFilter: "industry.eq.\"Banking & Finance\",title.ilike.%bank%",
+    partner: { keywords: "bank", location: "Nigeria" },
+    industry: "Banking & Finance",
+    tips: {
+      title: "Getting into banking in Nigeria",
+      intro: "Banking roles are popular and competitive. These help:",
+      items: [
+        { strong: "Prepare for aptitude tests.", text: "Most banks screen graduate applicants with timed numerical and verbal reasoning tests.", link: { href: "/past-questions/graduate-trainee", label: "Practise with past questions." } },
+        { strong: "Show your numbers.", text: "Sales and relationship roles care about targets you've met. Put figures on your CV.", link: CV },
+        { strong: "Consider fintechs and microfinance banks.", text: "They hire often and can be a great first step into finance." },
+        NEVER_PAY,
+      ],
+    },
+    faqs: [
+      { q: "What qualifications do I need to work in a Nigerian bank?", a: "Most entry roles want a first degree or HND, completed NYSC, and strong communication skills. Accounting, finance and economics degrees help but aren't always required." },
+      { q: "Do banks in Nigeria hire contract staff?", a: "Yes. Many customer service, sales and teller roles are filled through outsourcing firms on contract, sometimes leading to permanent roles." },
+      FREE_FAQ,
+    ],
+    related: ["graduate-trainee-jobs", "jobs-in-lagos", "jobs-in-abuja", "remote-jobs-in-nigeria"],
+  },
+
+  "oil-and-gas-jobs-in-nigeria": {
+    h1: "Oil and gas jobs in Nigeria {year}",
+    label: "Oil & gas jobs",
+    description: "Latest oil and gas jobs in Nigeria: engineering, HSE, operations, maintenance, drilling, logistics and graduate roles in Port Harcourt, Lagos, Warri and offshore.",
+    intro: "Jobs with oil and gas operators, service companies and contractors across Nigeria, including Port Harcourt, Lagos, Warri and offshore. Engineering, HSE, operations, maintenance, logistics and graduate roles.",
+    jobFilter: "industry.eq.\"Oil & Gas\",title.ilike.%oil%,title.ilike.%petroleum%",
+    partner: { keywords: "oil and gas", location: "Nigeria" },
+    industry: "Oil & Gas",
+    tips: {
+      title: "Getting into oil and gas",
+      intro: "The industry values safety, certification and hands-on experience:",
+      items: [
+        { strong: "Get the right certificates.", text: "HSE certificates (and offshore safety training for offshore roles) are often required. List them clearly.", link: CV },
+        { strong: "Target service companies and contractors.", text: "They hire far more people than the big operators, and are a common way in." },
+        { strong: "Be wary of “offshore job” scams.", text: "Real employers don't ask for money for medicals, visas or training before offering you a job." },
+      ],
+    },
+    faqs: [
+      { q: "Where are most oil and gas jobs in Nigeria?", a: "Port Harcourt, Warri, Lagos, Eket, Bonny and offshore locations have the most roles." },
+      { q: "Can graduates without experience get oil and gas jobs?", a: "Yes, through graduate trainee schemes, internships and entry-level roles with service companies. Engineering, geoscience and chemistry graduates are most in demand." },
+      FREE_FAQ,
+    ],
+    related: ["jobs-in-port-harcourt", "graduate-trainee-jobs", "jobs-in-lagos", "internship-jobs-in-nigeria"],
+  },
+
+  "ngo-jobs-in-nigeria": {
+    h1: "NGO and humanitarian jobs in Nigeria {year}",
+    label: "NGO jobs",
+    description: "Latest NGO, development and humanitarian jobs in Nigeria: programme, M&E, health, education, finance and admin roles in Abuja, Maiduguri, Lagos and across the country.",
+    intro: "Jobs with NGOs, international organisations and development programmes across Nigeria, including Abuja, Maiduguri, Yola, Lagos and Kano. Programme, monitoring and evaluation, health, education, finance and admin roles.",
+    jobFilter: "industry.eq.\"NGO & Development\",title.ilike.%ngo%,title.ilike.%humanitarian%",
+    partner: { keywords: "NGO", location: "Nigeria" },
+    industry: "NGO & Development",
+    tips: {
+      title: "Getting an NGO job",
+      intro: "Development employers read applications closely and often score them against the job description:",
+      items: [
+        { strong: "Match the job description.", text: "Address each requirement in your CV and cover letter, using the same words where honest.", link: CV },
+        { strong: "Show results.", text: "Number of people reached, programmes delivered, reports written, budgets managed." },
+        { strong: "Volunteer to get started.", text: "Volunteering and internships are a common route into the sector." },
+        NEVER_PAY,
+      ],
+    },
+    faqs: [
+      { q: "Where are most NGO jobs in Nigeria?", a: "Abuja has many head offices, while much field work is in the North East (Borno, Adamawa, Yobe) and other states with active programmes." },
+      { q: "What skills do NGOs look for?", a: "Programme management, monitoring and evaluation, report writing, data analysis, finance and grants management, plus experience working with communities." },
+      FREE_FAQ,
+    ],
+    related: ["jobs-in-abuja", "federal-government-jobs", "remote-jobs-in-nigeria", "internship-jobs-in-nigeria"],
+  },
+};
+
+export const landingYear = () => Number(new Date().toLocaleDateString("en-CA", { timeZone: "Africa/Lagos", year: "numeric" }));
+export const withYear = (s: string) => s.replaceAll("{year}", String(landingYear()));
+
+/** Landing page for a home-page industry or city tile, if one exists. */
+export function landingFor(kind: "industry" | "city", value: string): string | null {
+  const hit = Object.entries(LANDINGS).find(([, l]) => l[kind] === value);
+  return hit ? `/${hit[0]}` : null;
+}

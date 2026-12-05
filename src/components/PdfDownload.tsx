@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useActionState, useEffect } from "react";
 import { requestDownload, type DownloadState } from "@/app/blog/[slug]/actions";
 
@@ -23,7 +24,7 @@ export default function PdfDownload({ postId, fileName }: { postId: string; file
           </div>
           {state.error && <p className="err" role="alert">{state.error}</p>}
           <button className="btn blue" type="submit" disabled={pending} style={{ marginTop: 10 }}>{pending ? "Preparing…" : "Download PDF"}</button>
-          <p className="note">We may contact you about jobs, CV writing and new past questions. See our <a href="/privacy">privacy policy</a>.</p>
+          <p className="note">We may contact you about jobs, CV writing and new past questions. See our <Link href="/privacy">privacy policy</Link>.</p>
         </form>
       )}
     </section>

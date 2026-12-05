@@ -185,3 +185,4 @@ nav a.l.home{display:inline-flex;align-items:center;gap:6px}
 .crumbs{font-size:14px;color:var(--soft)}.crumbs a{color:var(--soft)}
 .faq details{border:1.5px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:8px}.faq summary{font-weight:600;cursor:pointer}.faq details p{margin:10px 0 0;color:var(--soft)}
 .tips li{margin-bottom:8px}
+.popular{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;font-size:14px}.popular span{color:#d3e2f6;font-weight:600}.popular a{color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:5px 12px}.popular a:hover{background:rgba(255,255,255,.12)}

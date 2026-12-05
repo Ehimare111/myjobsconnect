@@ -14,7 +14,11 @@ export default async function Downloads() {
     <>
       <div className="bar">
         <h1 style={{ margin: 0 }}>PDF downloads</h1>
-        {rows.length > 0 && <a className="btn ghost small" href="/admin/downloads/csv">Download as spreadsheet (CSV)</a>}
+        {rows.length > 0 && (
+          // A file download, not a page, so a plain link is right here.
+          // eslint-disable-next-line @next/next/no-html-link-for-pages
+          <a className="btn ghost small" href="/admin/downloads/csv">Download as spreadsheet (CSV)</a>
+        )}
       </div>
       <p className="co">{count ?? 0} people have left their details to download a PDF. Newest first{(count ?? 0) > 500 ? ", showing the latest 500; the CSV has everyone" : ""}.</p>
       {error && <p className="err">Couldn&apos;t load downloads. Has the PDF setup SQL been run?</p>}

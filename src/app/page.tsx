@@ -8,6 +8,7 @@ import PartnerJobs from "@/components/PartnerJobs";
 import { partnerJobs, partnerQuery, partnersConfigured, type PartnerJob } from "@/lib/partners";
 import { CITIES, JOB_TYPES, LEVELS, type Job } from "@/lib/jobs";
 import { getIndustries } from "@/lib/industries";
+import { LANDINGS, landingFor } from "@/lib/landings";
 import { createClient, supabaseConfigured } from "@/lib/supabase/server";
 import { SITE_URL } from "@/lib/jobPosting";
 
@@ -112,6 +113,10 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             </select>
             <button className="btn blue" type="submit">Search jobs</button>
           </Form>
+          <nav className="popular" aria-label="Popular searches">
+            <span>Popular:</span>
+            {Object.entries(LANDINGS).map(([slug, l]) => <Link key={slug} href={`/${slug}`}>{l.label}</Link>)}
+          </nav>
           {stats && (
             <div className="stats">
               <span><strong>{stats.open_jobs.toLocaleString("en-NG")}</strong> open jobs</span>
@@ -189,7 +194,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <p className="co" style={{ margin: "0 0 12px" }}>Every sector, one place.</p>
           <div className="cats">
             {INDUSTRIES.map((i) => (
-              <Link className="cat" key={i} href={`/?industry=${encodeURIComponent(i)}`}>{i}</Link>
+              <Link className="cat" key={i} href={landingFor("industry", i) ?? `/?industry=${encodeURIComponent(i)}`}>{i}</Link>
             ))}
           </div>
         </div>
