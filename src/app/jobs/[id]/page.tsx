@@ -6,6 +6,7 @@ import SetupNotice from "@/components/SetupNotice";
 import { closingDate, daysAgo, isNew, pay, type Job } from "@/lib/jobs";
 import { createClient, supabaseConfigured } from "@/lib/supabase/server";
 import ApplyForm from "./ApplyForm";
+import ShareJob from "@/components/ShareJob";
 import { jobPostingJsonLd, SITE_URL } from "@/lib/jobPosting";
 
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -24,6 +25,16 @@ export async function generateMetadata({ params }: PageProps<"/jobs/[id]">): Pro
     title: `${job.title} at ${job.company}, ${job.city}`,
     description: job.description.slice(0, 160),
     alternates: { canonical: `${SITE_URL}/jobs/${job.id}` },
+    // Previews when the job is shared on WhatsApp, Facebook, LinkedIn and X.
+    openGraph: {
+      type: "website",
+      siteName: "myjobsconnect",
+      url: `${SITE_URL}/jobs/${job.id}`,
+      title: `${job.title} at ${job.company}, ${job.city}`,
+      description: job.description.slice(0, 200),
+      images: [{ url: `${SITE_URL}/logo.png`, width: 512, height: 512, alt: "myjobsconnect" }],
+    },
+    twitter: { card: "summary", title: `${job.title} at ${job.company}`, description: job.description.slice(0, 200), images: [`${SITE_URL}/logo.png`] },
     // Closed or hidden jobs should drop out of Google.
     ...(job.status === "live" && new Date(job.expires_at) > new Date() ? {} : { robots: { index: false } }),
   } : {};
@@ -77,6 +88,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
             <dt>Closing date</dt><dd><strong>{closingDate(job.expires_at)}</strong></dd>
           </dl>
           {open ? <ApplyForm jobId={job.id} /> : <p className="err">This job is no longer taking applications.</p>}
+          <ShareJob url={`${SITE_URL}/jobs/${job.id}`} title={`${job.title} at ${job.company}, ${job.city}`} />
           <p className="note">Never pay an employer or agent to apply or to get a job. <Link href="/terms">Report a problem</Link>.</p>
         </div>
       </div>
