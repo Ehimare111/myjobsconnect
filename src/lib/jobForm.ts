@@ -1,4 +1,4 @@
-import { addDays, CITIES, endOfLagosDay, JOB_TYPES, lagosDay, LEVELS, MAX_OPEN_DAYS } from "@/lib/jobs";
+import { addDays, cleanPhone, CITIES, endOfLagosDay, JOB_TYPES, lagosDay, LEVELS, MAX_OPEN_DAYS } from "@/lib/jobs";
 
 // Validates the job form and returns the database fields, or an error message.
 export function parseJobForm(form: FormData, industries: string[]): { error: string } | { fields: Record<string, unknown> } {
@@ -7,6 +7,8 @@ export function parseJobForm(form: FormData, industries: string[]): { error: str
     .filter(([k]) => !v(k)).map(([, l]) => l);
   if (missing.length) return { error: `Please add: ${missing.join(", ")}.` };
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v("contact_email"))) return { error: "Please enter a valid contact email." };
+  const phone = v("contact_phone");
+  if (phone && !cleanPhone(phone)) return { error: "Please enter a valid phone number, e.g. 0803 123 4567." };
   if (!industries.includes(v("industry")) || !CITIES.includes(v("city")) || !JOB_TYPES.includes(v("job_type")) || !LEVELS.includes(v("level")))
     return { error: "Please choose from the lists for industry, location, job type and experience." };
   if (v("title").length < 3) return { error: "Please write a longer job title." };
@@ -24,6 +26,8 @@ export function parseJobForm(form: FormData, industries: string[]): { error: str
       title: v("title").slice(0, 90),
       company: v("company").slice(0, 70),
       contact_email: v("contact_email"),
+      // Sent only when used, so posting still works before the phone column exists.
+      ...(phone || v("had_phone") ? { contact_phone: phone ? cleanPhone(phone) : null } : {}),
       industry: v("industry"),
       city: v("city"),
       job_type: v("job_type"),

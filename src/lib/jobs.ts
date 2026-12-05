@@ -10,12 +10,26 @@ export const CITIES = [
 export const JOB_TYPES = ["Full-time", "Contract", "Part-time", "Internship"];
 export const LEVELS = ["Entry level", "Graduate trainee", "Mid level", "Senior"];
 
+/** Tidies a phone number, or returns null if it doesn't look like one. */
+export function cleanPhone(raw: string): string | null {
+  const s = raw.trim().replace(/\s+/g, " ");
+  const digits = s.replace(/\D/g, "");
+  return /^\+?[0-9 ()-]{7,20}$/.test(s) && digits.length >= 7 && digits.length <= 15 ? s : null;
+}
+
+/** Number in international form for wa.me links (Nigerian 0-prefixed numbers become 234…). */
+export function whatsappNumber(phone: string): string {
+  const d = phone.replace(/\D/g, "");
+  return d.startsWith("0") && d.length === 11 ? `234${d.slice(1)}` : d;
+}
+
 export type Job = {
   id: string;
   employer_id: string;
   title: string;
   company: string;
   contact_email: string;
+  contact_phone?: string | null;
   industry: string;
   city: string;
   job_type: string;

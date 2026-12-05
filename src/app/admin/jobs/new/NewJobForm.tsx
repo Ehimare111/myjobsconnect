@@ -21,13 +21,13 @@ export default function NewJobForm({ industries, email }: { industries: string[]
     if (!res.draft) return setMsg({ error: res.error });
     const d = res.draft;
     setJob({
-      title: d.title, company: d.company || DEFAULT_COMPANY, contact_email: d.contact_email || DEFAULT_EMAIL,
+      title: d.title, company: d.company || DEFAULT_COMPANY, contact_email: d.contact_email || DEFAULT_EMAIL, contact_phone: d.contact_phone || null,
       industry: d.industry, city: d.city, job_type: d.job_type, level: d.level,
       salary_min: d.salary_min, salary_max: d.salary_max, description: d.description, requirements: d.requirements,
       ...(d.closing_date ? { expires_at: endOfLagosDay(d.closing_date) } : {}),
     });
     setVersion((v) => v + 1);
-    const missing = [!d.company && `company name (set to ${DEFAULT_COMPANY})`, !d.contact_email && `contact email (set to ${DEFAULT_EMAIL})`, !d.closing_date && "closing date (set to 30 days)"].filter(Boolean);
+    const missing = [!d.company && `company name (set to ${DEFAULT_COMPANY})`, !d.contact_email && `contact email (set to ${DEFAULT_EMAIL})`, !d.contact_phone && "phone number", !d.closing_date && "closing date (set to 30 days)"].filter(Boolean);
     setMsg({ ok: `Form filled in. Check it before publishing.${missing.length ? ` Not in the advert: ${missing.join(", ")}.` : ""}` });
   });
 

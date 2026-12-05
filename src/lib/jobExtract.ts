@@ -1,10 +1,10 @@
 import { generateText, Output } from "ai";
 import { z } from "zod";
-import { addDays, CITIES, JOB_TYPES, lagosDay, LEVELS, MAX_OPEN_DAYS } from "@/lib/jobs";
+import { addDays, cleanPhone, CITIES, JOB_TYPES, lagosDay, LEVELS, MAX_OPEN_DAYS } from "@/lib/jobs";
 import { SUPPORT_FALLBACKS, SUPPORT_MODEL } from "@/lib/support";
 
 export type JobDraft = {
-  title: string; company: string; contact_email: string; industry: string; city: string;
+  title: string; company: string; contact_email: string; contact_phone: string; industry: string; city: string;
   job_type: string; level: string; salary_min: number | null; salary_max: number | null;
   closing_date: string | null; description: string; requirements: string[];
 };
@@ -16,6 +16,7 @@ export async function extractJob(advert: string, industries: string[]): Promise<
     title: z.string().describe("The job title only, e.g. 'Sales Manager'. No company name."),
     company: z.string().describe("The hiring company. Empty string if not stated."),
     contact_email: z.string().describe("Email address to send applications to, if the advert gives one. Otherwise empty string."),
+    contact_phone: z.string().describe("Phone or WhatsApp number for the job, exactly as written in the advert. Otherwise empty string."),
     industry: z.enum(industries as [string, ...string[]]).describe("The closest industry from the list. Use 'Other' if none fits."),
     city: z.enum(CITIES as [string, ...string[]]).describe("Job location from the list. 'Remote' for remote jobs, 'Other in Nigeria' for any other Nigerian place."),
     job_type: z.enum(JOB_TYPES as [string, ...string[]]).describe("Full-time unless the advert says otherwise."),
@@ -44,6 +45,7 @@ export async function extractJob(advert: string, industries: string[]): Promise<
     title: output.title.trim().slice(0, 90),
     company: output.company.trim().slice(0, 70),
     contact_email: email,
+    contact_phone: cleanPhone(output.contact_phone) ?? "",
     industry: output.industry,
     city: output.city,
     job_type: output.job_type,
