@@ -26,6 +26,7 @@ export async function apply(_: ApplyState, form: FormData): Promise<ApplyState> 
   if (String(form.get("website") ?? "")) return { ok: true, name }; // honeypot for bots
 
   if (name.length < 2) return { error: "Please enter your full name." };
+  if (note && note.length > 5000) return { error: "Your cover letter is too long. Please keep it under 5,000 characters (about 800 words)." };
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: "Please enter a valid email address." };
   if (!(cv instanceof File) || cv.size === 0) return { error: "Please attach your CV." };
   if (cv.size > MAX) return { error: "Your CV must be 5 MB or smaller." };
@@ -53,7 +54,7 @@ export async function apply(_: ApplyState, form: FormData): Promise<ApplyState> 
         subject: `New applicant for ${job.title}: ${name}`,
         html: layout(`<p><strong>${esc(name)}</strong> has applied for <strong>${esc(job.title)}</strong>.</p>
 <p>Email: <a href="mailto:${esc(email)}">${esc(email)}</a>${phone ? `<br>Phone: ${esc(phone)}` : ""}</p>
-${note ? `<p style="white-space:pre-line;border-left:3px solid #ffc93c;padding-left:10px">${esc(note)}</p>` : ""}
+${note ? `<p><strong>Cover letter:</strong></p><p style="white-space:pre-line;border-left:3px solid #ffc93c;padding-left:10px">${esc(note)}</p>` : ""}
 <p>Their CV is attached. Reply to this email to contact them directly, or see all applicants on <a href="${site}/dashboard">My jobs</a>.</p>`),
         attachments: [{ filename: `CV-${safeName}.${ext}`, content }],
       }),

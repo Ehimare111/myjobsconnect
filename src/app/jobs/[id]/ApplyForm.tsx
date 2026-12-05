@@ -64,7 +64,10 @@ export default function ApplyForm({ jobId, hasLink = false }: { jobId: string; h
       ) : (
         <div className="fld"><label htmlFor="a-cv">CV (PDF or Word, up to 5 MB)</label><input id="a-cv" name="cv" type="file" accept=".pdf,.doc,.docx" required /></div>
       )}
-      <div className="fld"><label htmlFor="a-note">{tailored?.note ? "Cover letter (you can edit it)" : "Short note (optional)"}</label><textarea id="a-note" name="note" maxLength={2000} defaultValue={tailored?.note ?? ""} rows={tailored?.note ? 8 : undefined} /></div>
+      <div className="fld">
+        <label htmlFor="a-note">{tailored?.note ? "Cover letter (optional, you can edit it)" : "Cover letter (optional)"}</label>
+        <textarea id="a-note" name="note" maxLength={5000} defaultValue={tailored?.note ?? ""} rows={8} placeholder="Dear Hiring Manager, …" />
+      </div>
       {state.error && <p className="err" role="alert">{state.error}</p>}
       <button className="btn blue" type="submit" disabled={pending}>{pending ? "Sending…" : "Send application"}</button>
     </form>

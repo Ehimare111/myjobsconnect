@@ -79,7 +79,7 @@ details.filters>summary{display:none}
 .ok{background:var(--tint);border-left:4px solid var(--blue2);padding:14px 16px;border-radius:8px;margin-top:16px}
 .applyf{display:grid;gap:10px;margin-top:4px}
 .applyf .fld input,.applyf .fld textarea{min-height:44px;padding:8px 10px}
-.applyf .fld textarea{min-height:80px}
+.applyf .fld textarea{min-height:160px;resize:vertical;line-height:1.5}
 .table{width:100%;border-collapse:collapse;font-size:15px}
 .table th,.table td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 .table th{color:var(--soft);font-weight:600}
