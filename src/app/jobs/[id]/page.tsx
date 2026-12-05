@@ -65,12 +65,6 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
             <ul>{job.requirements.map((r, i) => <li key={i}>{r}</li>)}</ul>
           </>
         )}
-        {similar && similar.length > 0 && (
-          <>
-            <h2>Similar jobs in {job.industry}</h2>
-            <div className="list">{(similar as Job[]).map((j) => <JobCard key={j.id} job={j} />)}</div>
-          </>
-        )}
       </div>
       <div>
         <div className="box">
@@ -86,6 +80,12 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
           <p className="note">Never pay an employer or agent to apply or to get a job. <Link href="/terms">Report a problem</Link>.</p>
         </div>
       </div>
+      {similar && similar.length > 0 && (
+        <section className="similar">
+          <h2>Similar jobs in {job.industry}</h2>
+          <div className="list">{(similar as Job[]).map((j) => <JobCard key={j.id} job={j} />)}</div>
+        </section>
+      )}
     </div>
   );
 }

@@ -179,3 +179,4 @@ nav a.l.home{display:inline-flex;align-items:center;gap:6px}
 /* Desktop: the filter panel is always visible (also before scripts load) */
 @media(min-width:901px){details.filters::details-content{content-visibility:visible;display:contents}}
 .dlbox{margin:28px 0;border:2px solid var(--blue2);border-radius:12px;padding:18px;background:var(--tint)}.dlbox h2{margin:0 0 4px;font-size:22px}.dlbox .note{text-align:left}
+.detail .similar{grid-column:1/-1}.detail .similar h2{margin-top:0}
