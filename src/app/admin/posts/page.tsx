@@ -8,7 +8,7 @@ export default async function AdminPosts() {
   const posts = (data ?? []) as Post[];
   return (
     <>
-      <div className="bar"><h1 style={{ margin: 0 }}>Blog &amp; past questions</h1><Link className="btn blue small" href="/admin/posts/new">Write a post</Link></div>
+      <div className="bar"><h1 style={{ margin: 0 }}>Blog &amp; past questions</h1><div className="acts"><Link className="btn blue small" href="/admin/posts/past-questions">Upload past questions (PDF)</Link><Link className="btn ghost small" href="/admin/posts/new">Write a blog post</Link></div></div>
       {error && <p className="err">The posts table isn&apos;t set up yet. Run the SQL in supabase/migrations/0004_posts.sql.</p>}
       <div className="scroll">
         <table className="table stack">

@@ -9,7 +9,7 @@ export default function PostList({ posts, empty }: { posts: Post[]; empty: strin
         <Link key={p.id} className="post" href={`/blog/${p.slug}`}>
           <h3>{p.title}</h3>
           <p>{summary(p, 200)}</p>
-          <span className="when">{postDate(p)}</span>
+          <span className="when">{p.pdf_name && <span className="tag">PDF</span>} {postDate(p)}</span>
         </Link>
       ))}
     </div>

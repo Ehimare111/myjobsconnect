@@ -1,10 +1,10 @@
 "use client";
 import { useActionState, useState } from "react";
 import type { FormState } from "@/components/JobForm";
-import { CATEGORIES, slugify, type Post } from "@/lib/posts";
+import { slugify, type Post } from "@/lib/posts";
 import { savePost } from "../actions";
 
-export default function PostForm({ post, defaultCategory = "blog" }: { post?: Post; defaultCategory?: string }) {
+export default function PostForm({ post }: { post?: Post }) {
   const [state, run, pending] = useActionState<FormState, FormData>(savePost, {});
   const [title, setTitle] = useState(post?.title ?? "");
   const [slug, setSlug] = useState(post?.slug ?? "");
@@ -18,11 +18,7 @@ export default function PostForm({ post, defaultCategory = "blog" }: { post?: Po
         <div className="fld full"><label htmlFor="title">Title *</label>
           <input id="title" name="title" required maxLength={140} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. 20 GTBank graduate trainee aptitude test questions" />
         </div>
-        <div className="fld"><label htmlFor="category">Show it under *</label>
-          <select id="category" name="category" defaultValue={post?.category ?? defaultCategory}>
-            {Object.entries(CATEGORIES).map(([k, c]) => <option key={k} value={k}>{c.label}</option>)}
-          </select>
-        </div>
+        <input type="hidden" name="category" value="blog" />
         <div className="fld"><label htmlFor="slug">Web address</label>
           <input id="slug" name="slug" maxLength={90} value={shownSlug} onChange={(e) => { setSlugTouched(true); setSlug(e.target.value); }} />
           <small className="co">myjobsconnect.co/blog/{slugify(shownSlug) || "…"}</small>

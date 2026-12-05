@@ -203,3 +203,42 @@ export async function removePdf(postId: string): Promise<{ error?: string }> {
   postPaths(post?.slug);
   return {};
 }
+
+/** Creates or updates a past-questions post (title + optional short description). Publishing waits for a PDF. */
+export async function savePastQuestion(input: { id?: string; title: string; category: string; excerpt: string; publish: boolean }): Promise<{ id?: string; error?: string }> {
+  const { supabase, user } = await requireAdmin();
+  const title = input.title.trim();
+  const excerpt = input.excerpt.trim();
+  if (title.length < 3) return { error: "Please add a title." };
+  if (input.category !== "graduate-trainee" && input.category !== "civil-service") return { error: "Choose graduate trainee or civil service." };
+  if (excerpt.length > 300) return { error: "Keep the description under 300 characters." };
+  const now = new Date().toISOString();
+  const fields = {
+    title, category: input.category, excerpt,
+    body: excerpt || `Download the ${title} PDF below. Enter your details and the download starts straight away.`,
+    updated_at: now,
+    ...(input.publish ? { published: true } : {}),
+  };
+  if (input.id) {
+    const { data: existing } = await supabase.from("posts").select("published_at, slug").eq("id", input.id).maybeSingle();
+    if (!existing) return { error: "That post no longer exists." };
+    const { error } = await supabase.from("posts").update({ ...fields, ...(input.publish ? { published_at: existing.published_at ?? now } : {}) }).eq("id", input.id);
+    if (error) return { error: "Couldn't save. Please try again." };
+    postPaths(existing.slug);
+    revalidatePath("/sitemap.xml");
+    return { id: input.id };
+  }
+  const base = slugify(title) || "past-questions";
+  for (const slug of [base, `${base}-${Math.random().toString(36).slice(2, 6)}`]) {
+    const res = await supabase.from("posts").insert({ ...fields, slug: slug.slice(0, 90), published: false, author_id: user.id }).select("id").single();
+    if (!res.error) return { id: res.data.id };
+    if (res.error.code !== "23505") return { error: "Couldn't save. Please try again." };
+  }
+  return { error: "A post with that title already exists. Change the title slightly." };
+}
+
+/** Removes a past-questions post that never got its PDF (e.g. the upload failed). */
+export async function discardUnpublished(id: string) {
+  const { supabase } = await requireAdmin();
+  await supabase.from("posts").delete().eq("id", id).eq("published", false);
+}
