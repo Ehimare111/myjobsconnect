@@ -110,17 +110,17 @@ export function shareSummary(j: Job): { long: string; short: string } {
   const salary = pay(j);
   const reqs = j.requirements.slice(0, 3).map((r) => `• ${firstBit(r, 90)}`);
   const long = [
-    `📢 JOB VACANCY: ${j.title} at ${j.company}`,
+    `JOB VACANCY: ${j.title} at ${j.company}`,
     "",
-    `📍 ${j.city} · ${j.job_type} · ${j.level}`,
-    `💰 Salary: ${salary}`,
-    `⏳ Closing date: ${closes}`,
+    `Location: ${j.city} · ${j.job_type} · ${j.level}`,
+    `Salary: ${salary}`,
+    `Closing date: ${closes}`,
     "",
     firstBit(j.description, 260),
     ...(reqs.length ? ["", "Requirements:", ...reqs] : []),
     "",
-    "Apply here 👇",
+    "Apply here:",
   ].join("\n");
-  const short = `📢 ${j.title} at ${j.company} (${j.city})${salary !== "Unspecified" ? `, ${salary}` : ""}. Closes ${closes}. Apply 👇`;
+  const short = `${j.title} at ${j.company} (${j.city})${salary !== "Unspecified" ? `, ${salary}` : ""}. Closes ${closes}. Apply here:`;
   return { long, short };
 }
