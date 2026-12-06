@@ -9,6 +9,7 @@ import { getIndustries, INDUSTRIES_TAG } from "@/lib/industries";
 import { extractJob, type JobDraft } from "@/lib/jobExtract";
 import { LinkError, readPage } from "@/lib/pageText";
 import { isCategory, PDF_BUCKET, slugify } from "@/lib/posts";
+import { pingIndexNow } from "@/lib/indexNow";
 
 const refresh = () => { revalidatePath("/admin", "layout"); revalidatePath("/"); };
 
@@ -21,11 +22,13 @@ export async function saveJob(_: FormState, form: FormData): Promise<FormState> 
     const { error } = await supabase.from("jobs").update(parsed.fields).eq("id", id);
     if (error) return { error: "Couldn't save the changes. Please try again." };
     refresh();
+    pingIndexNow([`/jobs/${id}`]);
     return { ok: "Changes saved." };
   }
   const { data, error } = await supabase.from("jobs").insert({ ...parsed.fields, employer_id: user.id }).select("id").single();
   if (error) return { error: "Couldn't publish the job. Please try again." };
   refresh();
+  pingIndexNow([`/jobs/${data.id}`, "/"]);
   redirect(`/admin/jobs/${data.id}?created=1`);
 }
 
@@ -42,6 +45,7 @@ export async function setJobStatus(form: FormData) {
   }
   await supabase.from("jobs").update(patch).eq("id", id);
   refresh();
+  pingIndexNow([`/jobs/${id}`]);
 }
 
 export async function deleteJob(form: FormData) {
@@ -122,6 +126,7 @@ export async function savePost(_: FormState, form: FormData): Promise<FormState>
   revalidatePath("/blog", "layout");
   revalidatePath("/past-questions", "layout");
   revalidatePath("/sitemap.xml");
+  if (publish) pingIndexNow([`/blog/${slug}`]);
   if (!id) redirect(`/admin/posts/${res.data.id}?saved=1`);
   return { ok: publish ? "Published. It's live on the site." : "Saved as a draft. Only admins can see it." };
 }
