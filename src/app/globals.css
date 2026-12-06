@@ -288,3 +288,12 @@ footer .btn.wa{margin-top:12px;min-height:40px}
 .heroX:has(.heroX-bg[style])::before{background:linear-gradient(90deg,rgba(7,33,74,.82) 0%,rgba(7,33,74,.55) 32%,rgba(7,33,74,.12) 58%,rgba(7,33,74,0) 100%)}
 .heroX:has(.heroX-bg[style]) .heroX-h,.heroX:has(.heroX-bg[style]) .heroX-sub,.heroX:has(.heroX-bg[style]) .eyebrow,.heroX:has(.heroX-bg[style]) .stats{text-shadow:0 2px 14px rgba(0,0,0,.45)}
 @media(max-width:600px){.heroX:has(.heroX-bg[style])::before{background:linear-gradient(180deg,rgba(7,33,74,.35) 0%,rgba(7,33,74,.55) 45%,rgba(7,33,74,.85) 100%)}}
+/* Photo placement: mirror the photo so the woman sits on the right, away from the text and search */
+.heroX-bg[style]{transform:scaleX(-1);background-position:center 35%}
+@media(max-width:600px){
+  .heroX:has(.heroX-bg[style]) .heroX-bg{position:relative;inset:auto;display:block;height:320px;z-index:0;transform:scaleX(-1);background-position:35% 30%}
+  .heroX:has(.heroX-bg[style])::before{inset:0 0 auto 0;height:320px;z-index:1;background:linear-gradient(180deg,rgba(7,33,74,0) 55%,#0f4c9c 100%)}
+  .heroX:has(.heroX-bg[style]){background:#0f4c9c}
+  .heroX:has(.heroX-bg[style]) .heroX-in{margin-top:-70px;z-index:2;padding-top:0}
+  .heroX:has(.heroX-bg[style]) .heroX-credit{top:296px;bottom:auto;z-index:3}
+}
