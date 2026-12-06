@@ -115,9 +115,11 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <span className="chip">Remote · Customer Support</span>
         </div>}
         <div className="wrap hero heroX-in">
-          <p className="eyebrow">Jobs in every industry across Nigeria</p>
+          <div className="heroX-intro" style={HERO_IMAGE ? ({ "--hero": `url(${HERO_IMAGE})` } as React.CSSProperties) : undefined}>
+            <p className="eyebrow">Jobs in every industry across Nigeria</p>
           <h1 className="heroX-h"><span>Find Work.</span> <span>Build Your</span> <span className="hl">Future.</span></h1>
           <p className="heroX-sub">New openings every day, from banking to farming. Your next job is one search away, and employers post for free.</p>
+          </div>
           <Form action="/" className="search glass" role="search">
             <input name="q" type="search" placeholder="Job title, company or keyword" defaultValue={q} aria-label="Keyword" />
             <select name="city" defaultValue={city} aria-label="Location">
