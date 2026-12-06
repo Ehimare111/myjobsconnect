@@ -293,10 +293,10 @@ footer .btn.wa{margin-top:12px;min-height:40px}
 
 /* Let the photo run past the bottom of the hero so anything along its bottom edge is cropped off */
 .heroX-bg[style]{inset:0 0 -14% 0}
-/* Phones: plain blue hero, with the photo as a rounded picture between the intro and the search box */
-.heroX-mphoto{display:none}
+/* Phones: the photo gets its own band at the top, clear of the headline and search box */
 @media(max-width:600px){
-  .heroX:has(.heroX-bg[style]) .heroX-bg,.heroX:has(.heroX-bg[style])::before{display:none}
+  .heroX:has(.heroX-bg[style]) .heroX-bg{position:relative;inset:auto;display:block;height:320px;z-index:0;transform:scaleX(-1);background-position:35% 25%}
+  .heroX:has(.heroX-bg[style])::before{inset:0 0 auto 0;height:320px;z-index:1;background:linear-gradient(180deg,rgba(7,33,74,0) 60%,#0f4c9c 100%)}
   .heroX:has(.heroX-bg[style]){background:#0f4c9c}
-  .heroX-mphoto{display:block;height:230px;margin:0 0 18px;border-radius:16px;background-size:cover;background-position:35% 25%;transform:scaleX(-1);box-shadow:0 14px 34px rgba(0,0,0,.28);border:2px solid rgba(255,201,60,.55)}
+  .heroX:has(.heroX-bg[style]) .heroX-in{margin-top:-40px;z-index:2;padding-top:0}
 }
