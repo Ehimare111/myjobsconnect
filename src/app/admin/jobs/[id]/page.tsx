@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import JobForm from "@/components/JobForm";
-import { closingDate, daysAgo, type Job } from "@/lib/jobs";
+import { closingDate, daysAgo, shareSummary, type Job } from "@/lib/jobs";
+import { SITE_URL } from "@/lib/jobPosting";
+import AdminShare from "../../AdminShare";
 import { requireAdmin } from "@/lib/admin";
 import { saveJob } from "../../actions";
 import StatusButtons from "../../StatusButtons";
@@ -21,18 +23,28 @@ export default async function EditJob({ params, searchParams }: PageProps<"/admi
   const signed = apps.length ? (await supabase.storage.from("cvs").createSignedUrls(apps.map((a) => a.cv_path), 3600)).data ?? [] : [];
   const cvUrl = new Map(signed.map((s) => [s.path, s.signedUrl]));
   const created = (await searchParams).created;
+  const share = shareSummary(job);
+  const shareProps = { url: `${SITE_URL}/jobs/${job.id}`, title: `${job.title} at ${job.company}, ${job.city}`, summary: share.long, short: share.short };
 
   return (
     <div className="admin2">
       <div>
         <Link className="back" href="/admin">← All jobs</Link>
         <h1>Edit job</h1>
-        {created && <div className="ok" style={{ marginBottom: 14 }}>Job published. <Link href={`/jobs/${job.id}`}>View it on the site</Link>.</div>}
+        {created && (
+          <div className="ok" style={{ marginBottom: 14, display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
+            <span>Job published. <Link href={`/jobs/${job.id}`}>View it on the site</Link></span>
+            <AdminShare {...shareProps} />
+          </div>
+        )}
         <JobForm action={saveJob} industries={await getIndustries()} job={job} submitLabel="Save changes" link="optional" />
       </div>
       <aside className="box" style={{ position: "static" }}>
         <p style={{ marginTop: 0 }}><span className={`status ${job.status === "live" ? "live" : ""}`}>{job.status[0].toUpperCase() + job.status.slice(1)}</span> · posted {daysAgo(job.created_at).toLowerCase()} · closes {closingDate(job.expires_at)}</p>
-        <p><Link href={`/jobs/${job.id}`}>View on the site</Link></p>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", margin: "0 0 14px" }}>
+          <Link href={`/jobs/${job.id}`}>View on the site</Link>
+          <AdminShare {...shareProps} />
+        </div>
         <StatusButtons job={job} back />
         <h2 style={{ fontSize: 18, marginBottom: 6 }}>Applicants ({apps.length})</h2>
         {!apps.length && <p className="co">No applications yet.</p>}
