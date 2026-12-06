@@ -4,6 +4,8 @@ import { daysAgo, type Job } from "@/lib/jobs";
 import { requireAdmin } from "@/lib/admin";
 import StatusButtons from "./StatusButtons";
 import SiteStatsForm from "./SiteStatsForm";
+import GoogleIndexButton from "./GoogleIndexButton";
+import { googleIndexingReady } from "@/lib/googleIndexing";
 
 const PER = 50;
 
@@ -46,6 +48,7 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
         <div><strong>{users.data?.length ?? 0}</strong>accounts</div>
       </div>
       {page === 1 && !q && !status && <SiteStatsForm stats={stats.data} actual={actual} />}
+      {page === 1 && !q && !status && <GoogleIndexButton ready={googleIndexingReady()} />}
       <Form action="/admin" className="toolbar">
         <input name="q" type="search" defaultValue={q} placeholder="Search title, company or email" aria-label="Search jobs" />
         <select name="status" defaultValue={status} aria-label="Status">

@@ -10,6 +10,7 @@ import { extractJob, type JobDraft } from "@/lib/jobExtract";
 import { LinkError, readPage } from "@/lib/pageText";
 import { isCategory, PDF_BUCKET, slugify } from "@/lib/posts";
 import { pingIndexNow } from "@/lib/indexNow";
+import { announceJobToGoogle, sendToGoogle } from "@/lib/googleIndexing";
 
 const refresh = () => { revalidatePath("/admin", "layout"); revalidatePath("/"); };
 
@@ -23,12 +24,14 @@ export async function saveJob(_: FormState, form: FormData): Promise<FormState> 
     if (error) return { error: "Couldn't save the changes. Please try again." };
     refresh();
     pingIndexNow([`/jobs/${id}`]);
+    announceJobToGoogle(id);
     return { ok: "Changes saved." };
   }
   const { data, error } = await supabase.from("jobs").insert({ ...parsed.fields, employer_id: user.id }).select("id").single();
   if (error) return { error: "Couldn't publish the job. Please try again." };
   refresh();
   pingIndexNow([`/jobs/${data.id}`, "/"]);
+  announceJobToGoogle(data.id);
   redirect(`/admin/jobs/${data.id}?created=1`);
 }
 
@@ -46,6 +49,7 @@ export async function setJobStatus(form: FormData) {
   await supabase.from("jobs").update(patch).eq("id", id);
   refresh();
   pingIndexNow([`/jobs/${id}`]);
+  announceJobToGoogle(id, status === "hidden" ? "URL_DELETED" : "URL_UPDATED");
 }
 
 export async function deleteJob(form: FormData) {
@@ -55,6 +59,8 @@ export async function deleteJob(form: FormData) {
   if (apps?.length) await supabase.storage.from("cvs").remove(apps.map((a) => a.cv_path));
   await supabase.from("jobs").delete().eq("id", id);
   refresh();
+  pingIndexNow([`/jobs/${id}`]);
+  announceJobToGoogle(id, "URL_DELETED");
   if (form.get("back")) redirect("/admin");
 }
 
@@ -252,4 +258,17 @@ export async function readAdvertLink(link: string): Promise<{ draft?: JobDraft; 
     console.error("readAdvertLink:", e);
     return { error: "Couldn't read that link right now. Try again, or copy and paste the advert text." };
   }
+}
+
+export type IndexState = { msg?: string; error?: string };
+
+/** Sends every open job to Google's Indexing API in one go (Google allows 200 a day). */
+export async function sendAllJobsToGoogle(): Promise<IndexState> {
+  const { supabase } = await requireAdmin();
+  const { data } = await supabase.from("jobs").select("id").eq("status", "live").gt("expires_at", new Date().toISOString()).order("created_at", { ascending: false }).limit(150);
+  const ids = (data ?? []).map((j) => j.id as string);
+  if (!ids.length) return { msg: "No open jobs to send." };
+  const r = await sendToGoogle(ids);
+  if (r.ok === ids.length) return { msg: `Sent all ${r.ok} open jobs to Google.` };
+  return { error: `Google accepted ${r.ok} of ${ids.length}. ${r.error ?? ""}`.trim() };
 }

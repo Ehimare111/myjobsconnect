@@ -6,6 +6,7 @@ import { parseJobForm } from "@/lib/jobForm";
 import { getIndustries } from "@/lib/industries";
 import { createClient } from "@/lib/supabase/server";
 import { pingIndexNow } from "@/lib/indexNow";
+import { announceJobToGoogle } from "@/lib/googleIndexing";
 
 export async function postJob(_: FormState, form: FormData): Promise<FormState> {
   const supabase = await createClient();
@@ -17,5 +18,6 @@ export async function postJob(_: FormState, form: FormData): Promise<FormState> 
   if (error) return { error: error.message.includes("limit") ? "You've reached today's posting limit. Please try again tomorrow." : "We couldn't publish the job. Please try again." };
   revalidatePath("/");
   pingIndexNow([`/jobs/${data.id}`, "/"]);
+  announceJobToGoogle(data.id);
   redirect(`/jobs/${data.id}`);
 }
