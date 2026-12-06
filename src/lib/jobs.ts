@@ -45,7 +45,7 @@ export const CITY_INFO: Record<string, { state: string; postcode: string }> = {
   Yenagoa: { state: "Bayelsa", postcode: "561001" },
   Yola: { state: "Adamawa", postcode: "640001" },
 };
-export const CITIES = [...Object.keys(CITY_INFO), "Other in Nigeria", "Remote"];
+export const CITIES = [...Object.keys(CITY_INFO).sort((a, b) => a.localeCompare(b)), "Other in Nigeria", "Remote"];
 /** Dropdown label: the city with its state, e.g. "Asaba (Delta)". */
 export const cityLabel = (c: string) => (CITY_INFO[c] && CITY_INFO[c].state !== c ? `${c} (${CITY_INFO[c].state})` : c);
 export const NG_STATES = [
