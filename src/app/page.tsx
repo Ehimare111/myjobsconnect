@@ -22,6 +22,10 @@ const PER_PAGE = 15;
 const list = (v: string | string[] | undefined) => (v === undefined ? [] : Array.isArray(v) ? v : [v]).filter(Boolean);
 const one = (v: string | string[] | undefined) => list(v)[0] ?? "";
 
+/** The home page photo (Unsplash License: free for commercial use). Empty shows blue and yellow artwork instead. */
+const HERO_IMAGE = "https://images.unsplash.com/photo-1642929456654-f4540e3e2a85?fm=jpg&q=72&w=2400&auto=format&fit=crop";
+const HERO_CREDIT = { name: "Francis Odeyemi", url: "https://unsplash.com/photos/a-woman-sitting-at-a-table-with-a-laptop--LK4GItKS7M" };
+
 export default async function Home({ searchParams }: PageProps<"/">) {
   if (!supabaseConfigured) return <SetupNotice />;
   const sp = await searchParams;
@@ -98,11 +102,24 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: SITE_JSON_LD }} />
-      <section className="top">
-        <div className="wrap hero">
-          <h1>Find work in any industry, anywhere in Nigeria</h1>
-          <p>New openings every day, from banking to farming. Employers post for free.</p>
-          <Form action="/" className="search" role="search">
+      <section className="top heroX">
+        <div className="heroX-bg" aria-hidden="true" style={HERO_IMAGE ? { backgroundImage: `url(${HERO_IMAGE})` } : undefined} />
+        {!HERO_IMAGE && (
+          <div className="heroX-art" aria-hidden="true">
+            <span className="ring r1" /><span className="ring r2" /><span className="sunball" />
+          </div>
+        )}
+        {!HERO_IMAGE && <div className="heroX-chips" aria-hidden="true">
+          <span className="chip"><b>New</b> Graduate Trainee · Lagos</span>
+          <span className="chip">Pharmacist · Abuja</span>
+          <span className="chip">Remote · Customer Support</span>
+        </div>}
+        {HERO_IMAGE && <a className="heroX-credit" href={HERO_CREDIT.url} target="_blank" rel="noopener nofollow">Photo: {HERO_CREDIT.name} / Unsplash</a>}
+        <div className="wrap hero heroX-in">
+          <p className="eyebrow">Jobs in every industry across Nigeria</p>
+          <h1 className="heroX-h"><span>Find Work.</span> <span>Build Your</span> <span className="hl">Future.</span></h1>
+          <p className="heroX-sub">New openings every day, from banking to farming. Your next job is one search away, and employers post for free.</p>
+          <Form action="/" className="search glass" role="search">
             <input name="q" type="search" placeholder="Job title, company or keyword" defaultValue={q} aria-label="Keyword" />
             <select name="city" defaultValue={city} aria-label="Location">
               <option value="">All locations</option>
@@ -112,7 +129,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
               <option value="">All industries</option>
               {INDUSTRIES.map((c) => <option key={c}>{c}</option>)}
             </select>
-            <button className="btn blue" type="submit">Search jobs</button>
+            <button className="btn sun" type="submit"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2.4" /><path d="m20 20-4-4" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>Search jobs</button>
           </Form>
           <nav className="popular" aria-label="Popular searches">
             <span>Popular:</span>
