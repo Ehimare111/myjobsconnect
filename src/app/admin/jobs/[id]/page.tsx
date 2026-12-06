@@ -47,9 +47,9 @@ export default async function EditJob({ params, searchParams }: PageProps<"/admi
           <AdminShare {...shareProps} />
         </div>
         <StatusButtons job={job} back />
-        <p style={{ margin: "0 0 10px" }}><strong>{clickCount ?? 0}</strong> Apply clicks. See who in <Link href="/admin/talent">Applicants list</Link>.</p>
+        <p style={{ margin: "0 0 10px" }}><strong>{clickCount ?? 0}</strong> External links. See who in <Link href="/admin/talent">Applicants list</Link>.</p>
         <h2 style={{ fontSize: 18, marginBottom: 6 }}>Applications sent on site ({apps.length})</h2>
-        {!apps.length && <p className="co">{job.apply_url ? "This job is link-only: people apply on the employer's website, so applications aren't sent here. Apply clicks above show the interest." : "No applications yet."}</p>}
+        {!apps.length && <p className="co">{job.apply_url ? "This job is link-only: people apply on the employer's website, so applications aren't sent here. External links above show the interest." : "No applications yet."}</p>}
         {apps.map((a) => (
           <div key={a.id} style={{ borderTop: "1px solid var(--line)", padding: "10px 0" }}>
             <strong>{a.name}</strong> <span className="co">· {daysAgo(a.created_at)}</span>
