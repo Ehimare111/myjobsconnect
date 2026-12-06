@@ -57,7 +57,7 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
         <div><strong>{live.count ?? 0}</strong>live jobs</div>
         <div><strong>{apps.count ?? 0}</strong>applications sent on site</div>
         <div><strong>{clicksTotal.count ?? 0}</strong>Data submissions</div>
-        <div><strong>{apiRows?.length ?? 0}</strong>of them on API jobs</div>
+        <div><strong>{apiRows?.length ?? 0}</strong>API data submissions</div>
         <div><strong>{users.data?.length ?? 0}</strong>accounts</div>
       </div>
       {page === 1 && !q && !status && <SiteStatsForm stats={stats.data} actual={actual} />}
@@ -93,7 +93,7 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
       {!jobs.length && <div className="empty">No jobs match.</div>}
       {page === 1 && !q && !status && (
         <section style={{ marginTop: 28 }}>
-          <h2 style={{ fontSize: 20, marginBottom: 4 }}>Data submissions on API jobs ({apiRows?.length ?? 0})</h2>
+          <h2 style={{ fontSize: 20, marginBottom: 4 }}>API data submissions ({apiRows?.length ?? 0})</h2>
           <p className="co" style={{ marginTop: 0 }}>Clicks on jobs from Jooble, Careerjet, JSearch and Active Jobs DB. People apply on the job site itself. See who in <Link href="/admin/talent">Applicants list</Link>.</p>
           {apiTop.length ? (
             <table className="table stack">
