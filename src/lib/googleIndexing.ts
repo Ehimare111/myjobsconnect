@@ -5,15 +5,21 @@ const SITE = "https://myjobsconnect.co";
 type Key = { client_email: string; private_key: string };
 
 function readKey(): Key | null {
-  const raw = process.env.GOOGLE_INDEXING_KEY;
+  let raw = process.env.GOOGLE_INDEXING_KEY?.trim();
   if (!raw) return null;
-  try {
-    const k = JSON.parse(raw);
-    return k.client_email && k.private_key ? { client_email: k.client_email, private_key: String(k.private_key).replace(/\\n/g, "\n") } : null;
-  } catch {
-    console.error("GOOGLE_INDEXING_KEY is not valid JSON");
+  // Accept the JSON file as pasted, wrapped in quotes, or base64-encoded.
+  if (/^['"]/.test(raw) && raw.endsWith(raw[0])) raw = raw.slice(1, -1);
+  if (!raw.includes("{")) { try { raw = Buffer.from(raw, "base64").toString("utf8"); } catch {} }
+  // Pull out the two fields we need directly, so line breaks added while pasting don't matter.
+  const email = raw.match(/"?client_email"?\s*:\s*"([^"\s]+@[^"\s]+)"/)?.[1];
+  const pem = raw.match(/-----BEGIN PRIVATE KEY-----[\s\S]+?-----END PRIVATE KEY-----/)?.[0];
+  if (!email || !pem) {
+    console.error(`GOOGLE_INDEXING_KEY is missing ${!email ? "client_email" : ""}${!email && !pem ? " and " : ""}${!pem ? "the private key" : ""}`);
     return null;
   }
+  const body = pem.replace(/\\n/g, "\n").replace(/-----(BEGIN|END) PRIVATE KEY-----/g, "").replace(/[^A-Za-z0-9+/=]/g, "");
+  const lines = body.match(/.{1,64}/g) ?? [];
+  return { client_email: email, private_key: `-----BEGIN PRIVATE KEY-----\n${lines.join("\n")}\n-----END PRIVATE KEY-----\n` };
 }
 
 export const googleIndexingReady = () => readKey() !== null;
