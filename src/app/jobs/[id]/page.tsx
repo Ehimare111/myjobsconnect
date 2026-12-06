@@ -9,6 +9,7 @@ import ApplyForm from "./ApplyForm";
 import ApplyLink from "./ApplyLink";
 import CvTailor from "./CvTailor";
 import ShareJob from "@/components/ShareJob";
+import WhatsAppFollow from "@/components/WhatsAppFollow";
 import { jobPostingJsonLd, SITE_URL } from "@/lib/jobPosting";
 
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -95,6 +96,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
             : <ApplyForm jobId={job.id} />}</div>
           {open && <a className="tailor-link" href="#tailor">✨ Tailor your CV for this job with AI</a>}
           <ShareJob url={`${SITE_URL}/jobs/${job.id}`} title={`${job.title} at ${job.company}, ${job.city}`} summary={share.long} short={share.short} />
+          <WhatsAppFollow />
           <p className="note">Never pay an employer or agent directly to get a job. <Link href="/terms">Report a problem</Link>.</p>
         </div>
       </div>

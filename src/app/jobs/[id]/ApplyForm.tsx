@@ -4,6 +4,7 @@ import { whatsappNumber } from "@/lib/jobs";
 import { apply, type ApplyState } from "./actions";
 import { TAILORED_EVENT, type TailoredDetail } from "./CvTailor";
 import { savedTalent } from "@/components/ApplyGate";
+import WhatsAppFollow from "@/components/WhatsAppFollow";
 
 export default function ApplyForm({ jobId, hasLink = false }: { jobId: string; hasLink?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -42,6 +43,7 @@ export default function ApplyForm({ jobId, hasLink = false }: { jobId: string; h
           <a href={`tel:${state.phone.replace(/[^\d+]/g, "")}`}>Call</a> · <a href={`https://wa.me/${whatsappNumber(state.phone)}`} target="_blank" rel="noopener nofollow">WhatsApp</a>
         </p>
       )}
+      <WhatsAppFollow card text="Want more jobs like this? Follow myjobsconnect on WhatsApp and get new jobs the moment they're posted." />
     </div>
   );
   const me = open ? savedTalent() : null;

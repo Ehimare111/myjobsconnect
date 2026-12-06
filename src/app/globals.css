@@ -240,3 +240,11 @@ nav a.l.home{display:inline-flex;align-items:center;gap:6px}
 .gate .fld input{min-height:44px;padding:8px 10px;width:100%}
 .gate .note{text-align:left;margin:0}
 .gate-x{position:absolute;top:8px;right:10px;border:0;background:none;font-size:26px;line-height:1;cursor:pointer;color:#555;padding:4px 8px}
+.btn.wa{background:#25d366;color:#06331a;gap:8px}.btn.wa:hover{background:#3be07a}
+.wa-card{margin-top:14px;padding:14px;border-radius:10px;background:#e9fbf0;border:1.5px solid #b6efcb;color:#0d3b22}
+.wa-card p{margin:0 0 10px;font-weight:500}
+.box .wa{margin-top:10px}
+footer .btn.wa{margin-top:12px;min-height:40px}
+.wa-toast{position:fixed;left:16px;bottom:16px;z-index:900;max-width:360px;width:calc(100% - 32px)}
+.wa-toast .wa-card{margin:0;box-shadow:0 10px 30px rgba(0,0,0,.18);padding-right:34px}
+.wa-toast .gate-x{top:4px;right:4px;z-index:1}

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { cleanPhone } from "@/lib/jobs";
 import { joinTalent } from "@/app/talentActions";
+import WhatsAppFollow, { WHATSAPP_CHANNEL } from "@/components/WhatsAppFollow";
 
 export const TALENT_KEY = "mjc-talent";
 export type Talent = { name: string; email: string; phone: string; profession: string };
@@ -21,6 +22,8 @@ export default function ApplyGate() {
   const [target, setTarget] = useState<HTMLElement | null>(null);
   const [error, setError] = useState("");
   const passing = useRef(false);
+  // After someone continues to a job on another site, offer the WhatsApp channel when they come back.
+  const [toast, setToast] = useState(false);
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -43,7 +46,12 @@ export default function ApplyGate() {
     return () => document.removeEventListener("keydown", onKey);
   }, [target]);
 
-  if (!target) return null;
+  if (!target) return toast ? (
+    <div className="wa-toast" role="status">
+      <button type="button" className="gate-x" aria-label="Close" onClick={() => setToast(false)}>×</button>
+      <WhatsAppFollow card text="Good luck with your application! Follow myjobsconnect on WhatsApp to get new jobs the moment they're posted." />
+    </div>
+  ) : null;
   const me = savedTalent();
 
   function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -60,6 +68,7 @@ export default function ApplyGate() {
     const job = el.dataset.gate || document.title;
     joinTalent({ ...t, job }).catch(() => {});
     setTarget(null);
+    if (WHATSAPP_CHANNEL && el.matches("a[target=_blank]")) setToast(true);
     // Carry on with the original click while the browser still counts it as the visitor's own,
     // so a link that opens in a new tab isn't blocked as a popup.
     passing.current = true;

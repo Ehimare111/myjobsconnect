@@ -6,6 +6,7 @@ import SupportChat from "@/components/SupportChat";
 import SiteMenu from "@/components/SiteMenu";
 import SiteAnalytics from "@/components/SiteAnalytics";
 import ApplyGate from "@/components/ApplyGate";
+import WhatsAppFollow from "@/components/WhatsAppFollow";
 import "./globals.css";
 
 const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], weight: ["400", "500", "600", "800"] });
@@ -64,6 +65,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <div>
               <div className="logo" style={{ marginBottom: 8 }}><span>myjobs<b>connect</b></span></div>
               <p style={{ margin: 0, maxWidth: "36ch" }}>Jobs in every industry across Nigeria. Employers post jobs for free.</p>
+              <WhatsAppFollow />
             </div>
             <div><h5>Job seekers</h5><Link href="/">Browse jobs</Link><Link href="/#industries">By industry</Link><Link href="/remote-jobs-in-nigeria">Remote jobs</Link><Link href="/graduate-trainee-jobs">Graduate trainee jobs</Link><Link href="/jobs-in-lagos">Jobs in Lagos</Link><Link href="/jobs-in-abuja">Jobs in Abuja</Link></div>
             <div><h5>Employers</h5><Link href="/employers">For employers</Link><Link href="/post">Post a job</Link><Link href="/dashboard">My jobs</Link><Link href="/terms">Posting rules</Link></div>
