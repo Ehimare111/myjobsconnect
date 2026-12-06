@@ -10,7 +10,7 @@ export default function ApplyLink({ jobId, url }: { jobId: string; url: string }
   const [phone, setPhone] = useState<string | null>(null);
   return (
     <>
-      <a className="btn blue" href={url} target="_blank" rel="noopener nofollow" data-gate=""
+      <a className="btn blue" href={url} target="_blank" rel="noopener nofollow" data-gate="" data-job={jobId}
         onClick={() => { if (!clicked) { setClicked(true); revealPhone(jobId).then(setPhone).catch(() => {}); } }}>
         Apply for this job ↗
       </a>

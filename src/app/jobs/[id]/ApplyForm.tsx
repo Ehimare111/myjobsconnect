@@ -49,7 +49,7 @@ export default function ApplyForm({ jobId, hasLink = false }: { jobId: string; h
   const me = open ? savedTalent() : null;
   if (!open) return (
     <>
-      <button className="btn blue" type="button" data-gate="" onClick={() => setOpen(true)}>Apply for this job</button>
+      <button className="btn blue" type="button" data-gate="" data-job={jobId} onClick={() => setOpen(true)}>Apply for this job</button>
       {hasLink && <p className="note" style={{ marginTop: 8 }}>After you send your CV, you&apos;ll be taken to the employer&apos;s website to finish applying.</p>}
     </>
   );

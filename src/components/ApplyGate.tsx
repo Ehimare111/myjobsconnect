@@ -66,7 +66,7 @@ export default function ApplyGate() {
     try { localStorage.setItem(TALENT_KEY, JSON.stringify(t)); } catch {}
     const el = target!;
     const job = el.dataset.gate || document.title;
-    joinTalent({ ...t, job }).catch(() => {});
+    joinTalent({ ...t, job, jobId: el.dataset.job }).catch(() => {});
     setTarget(null);
     if (WHATSAPP_CHANNEL && el.matches("a[target=_blank]")) setToast(true);
     // Carry on with the original click while the browser still counts it as the visitor's own,
