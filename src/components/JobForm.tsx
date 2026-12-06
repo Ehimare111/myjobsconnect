@@ -1,6 +1,6 @@
 "use client";
-import { useActionState } from "react";
-import { addDays, CITIES, JOB_TYPES, lagosDay, LEVELS, MAX_OPEN_DAYS, type Job } from "@/lib/jobs";
+import { useActionState, useState } from "react";
+import { addDays, CITIES, JOB_TYPES, NG_STATES, lagosDay, LEVELS, MAX_OPEN_DAYS, type Job } from "@/lib/jobs";
 
 export type FormState = { error?: string; ok?: string };
 type Props = {
@@ -17,6 +17,7 @@ type Props = {
 
 export default function JobForm({ action, industries, job = {}, email = "", submitLabel, pendingLabel = "Saving…", note, link }: Props) {
   const [state, run, pending] = useActionState<FormState, FormData>(action, {});
+  const [city, setCity] = useState(job.city ?? "");
   const today = lagosDay();
   const current = job.expires_at ? lagosDay(job.expires_at) : "";
   const closes = current && current >= today ? current : addDays(today, 30);
@@ -42,7 +43,18 @@ export default function JobForm({ action, industries, job = {}, email = "", subm
           </div>
         )}
         <div className="fld"><label htmlFor="industry">Industry *</label><select id="industry" name="industry" required defaultValue={job.industry ?? ""}><option value="" disabled>Choose…</option>{industries.map((i) => <option key={i}>{i}</option>)}</select></div>
-        <div className="fld"><label htmlFor="city">Location *</label><select id="city" name="city" required defaultValue={job.city ?? ""}><option value="" disabled>Choose…</option>{CITIES.map((c) => <option key={c}>{c}</option>)}</select></div>
+        <div className="fld"><label htmlFor="city">Location *</label><select id="city" name="city" required value={city} onChange={(e) => setCity(e.target.value)}><option value="" disabled>Choose…</option>{CITIES.map((c) => <option key={c}>{c}</option>)}</select></div>
+        <div className="fld full"><label htmlFor="street_address">Office address (optional)</label>
+          <input id="street_address" name="street_address" maxLength={150} placeholder="e.g. 12 Allen Avenue, Ikeja" defaultValue={job.street_address ?? ""} />
+          <small className="co">Where the job is based. Helps the job show up in Google job searches.</small>
+          {(job.street_address || job.town || job.state) && <input type="hidden" name="had_address" value="1" />}
+        </div>
+        {city === "Other in Nigeria" && (
+          <>
+            <div className="fld"><label htmlFor="town">Town or city</label><input id="town" name="town" maxLength={60} placeholder="e.g. Asaba" defaultValue={job.town ?? ""} /></div>
+            <div className="fld"><label htmlFor="state">State</label><select id="state" name="state" defaultValue={job.state ?? ""}><option value="">Choose…</option>{NG_STATES.map((st) => <option key={st}>{st}</option>)}</select></div>
+          </>
+        )}
         <div className="fld"><label htmlFor="job_type">Job type</label><select id="job_type" name="job_type" defaultValue={job.job_type ?? "Full-time"}>{JOB_TYPES.map((t) => <option key={t}>{t}</option>)}</select></div>
         <div className="fld"><label htmlFor="level">Experience</label><select id="level" name="level" defaultValue={job.level ?? "Mid level"}>{LEVELS.map((t) => <option key={t}>{t}</option>)}</select></div>
         <div className="fld"><label htmlFor="salary_min">Monthly salary from (₦)</label><input id="salary_min" name="salary_min" inputMode="numeric" placeholder="200000" defaultValue={job.salary_min ?? ""} /></div>

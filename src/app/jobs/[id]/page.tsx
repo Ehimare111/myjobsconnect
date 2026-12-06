@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import JobCard, { Avatar } from "@/components/JobCard";
 import SetupNotice from "@/components/SetupNotice";
-import { closingDate, daysAgo, isNew, pay, shareSummary, type Job } from "@/lib/jobs";
+import { closingDate, daysAgo, isNew, pay, place, shareSummary, type Job } from "@/lib/jobs";
 import { createClient, supabaseConfigured } from "@/lib/supabase/server";
 import ApplyForm from "./ApplyForm";
 import ApplyLink from "./ApplyLink";
@@ -84,7 +84,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
         <div className="box">
           <dl>
             <dt>Salary</dt><dd>{pay(job)}</dd>
-            <dt>Location</dt><dd>{job.city}</dd>
+            <dt>Location</dt><dd>{place(job)}</dd>
             <dt>Job type</dt><dd>{job.job_type}</dd>
             <dt>Experience</dt><dd>{job.level}</dd>
             <dt>Posted</dt><dd>{daysAgo(job.created_at)}</dd>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { avatar, closingDate, daysAgo, isNew, pay, type Job } from "@/lib/jobs";
+import { avatar, closingDate, daysAgo, isNew, pay, place, type Job } from "@/lib/jobs";
 
 export function Avatar({ company }: { company: string }) {
   const a = avatar(company);
@@ -20,7 +20,7 @@ export default function JobCard({ job }: { job: Job }) {
       <Avatar company={job.company} />
       <div>
         <h4>{job.title}</h4>
-        <div className="co">{job.company} · {job.city}</div>
+        <div className="co">{job.company} · {place(job)}</div>
         {job.description && <p className="snip long">{summary(job.description)}</p>}
         <div className="meta">
           {isNew(job.created_at) && <span className="tag new">New</span>}

@@ -1,4 +1,4 @@
-import { addDays, cleanPhone, cleanUrl, CITIES, endOfLagosDay, JOB_TYPES, lagosDay, LEVELS, MAX_OPEN_DAYS } from "@/lib/jobs";
+import { addDays, cleanPhone, cleanUrl, CITIES, NG_STATES, endOfLagosDay, JOB_TYPES, lagosDay, LEVELS, MAX_OPEN_DAYS } from "@/lib/jobs";
 
 // Validates the job form and returns the database fields, or an error message.
 // allowLink: only admins may set an application link, so employer posts can't send applicants elsewhere.
@@ -15,6 +15,7 @@ export function parseJobForm(form: FormData, industries: string[], { allowLink =
   if (allowLink && v("link_required") && !link) return { error: "Please add the application link." };
   if (!industries.includes(v("industry")) || !CITIES.includes(v("city")) || !JOB_TYPES.includes(v("job_type")) || !LEVELS.includes(v("level")))
     return { error: "Please choose from the lists for industry, location, job type and experience." };
+  if (v("state") && !NG_STATES.includes(v("state"))) return { error: "Please choose a state from the list." };
   if (v("title").length < 3) return { error: "Please write a longer job title." };
   if (v("description").length < 30) return { error: "Please write a longer job description (at least 30 characters)." };
   const min = parseInt(v("salary_min").replace(/[^\d]/g, "")) || null;
@@ -33,6 +34,12 @@ export function parseJobForm(form: FormData, industries: string[], { allowLink =
       // Sent only when used, so posting still works before the phone column exists.
       ...(link || v("had_link") ? { apply_url: link ? cleanUrl(link) : null } : {}),
       ...(phone || v("had_phone") ? { contact_phone: phone ? cleanPhone(phone) : null } : {}),
+      // Address details, sent only when used (they need migration 0011). Town and state are for "Other in Nigeria".
+      ...(v("street_address") || v("town") || v("state") || v("had_address") ? {
+        street_address: v("street_address").slice(0, 150) || null,
+        town: v("city") === "Other in Nigeria" ? v("town").slice(0, 60) || null : null,
+        state: v("city") === "Other in Nigeria" ? v("state") || null : null,
+      } : {}),
       industry: v("industry"),
       city: v("city"),
       job_type: v("job_type"),

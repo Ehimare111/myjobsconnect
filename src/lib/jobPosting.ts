@@ -49,12 +49,15 @@ export function jobPostingJsonLd(job: Job) {
     data.applicantLocationRequirements = { "@type": "Country", name: "Nigeria" };
   } else {
     const known = job.city !== "Other in Nigeria";
+    const locality = known ? job.city : job.town;
+    const region = known ? STATES[job.city] : job.state;
     data.jobLocation = {
       "@type": "Place",
       address: {
         "@type": "PostalAddress",
-        ...(known ? { addressLocality: job.city } : {}),
-        ...(STATES[job.city] ? { addressRegion: STATES[job.city] } : {}),
+        ...(job.street_address ? { streetAddress: job.street_address } : {}),
+        ...(locality ? { addressLocality: locality } : {}),
+        ...(region ? { addressRegion: region } : {}),
         ...(POSTCODES[job.city] ? { postalCode: POSTCODES[job.city] } : {}),
         addressCountry: "NG",
       },

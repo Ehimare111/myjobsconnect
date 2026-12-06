@@ -1,10 +1,11 @@
 import { generateText, Output } from "ai";
 import { z } from "zod";
-import { addDays, cleanPhone, cleanUrl, CITIES, JOB_TYPES, lagosDay, LEVELS, MAX_OPEN_DAYS } from "@/lib/jobs";
+import { addDays, cleanPhone, cleanUrl, CITIES, JOB_TYPES, lagosDay, LEVELS, MAX_OPEN_DAYS, NG_STATES } from "@/lib/jobs";
 import { SUPPORT_FALLBACKS, SUPPORT_MODEL } from "@/lib/support";
 
 export type JobDraft = {
   title: string; company: string; contact_email: string; contact_phone: string; apply_url: string; industry: string; city: string;
+  street_address: string; town: string; state: string;
   job_type: string; level: string; salary_min: number | null; salary_max: number | null;
   closing_date: string | null; description: string; requirements: string[];
 };
@@ -20,6 +21,9 @@ export async function extractJob(advert: string, industries: string[]): Promise<
     apply_url: z.string().describe("Web link (URL) where candidates apply, if the advert gives one. Otherwise empty string."),
     industry: z.enum(industries as [string, ...string[]]).describe("The closest industry from the list. Use 'Other' if none fits."),
     city: z.enum(CITIES as [string, ...string[]]).describe("Job location from the list. 'Remote' for remote jobs, 'Other in Nigeria' for any other Nigerian place."),
+    street_address: z.string().describe("Office or work street address if the advert gives one, e.g. '12 Allen Avenue, Ikeja'. Otherwise empty string."),
+    town: z.string().describe("If city is 'Other in Nigeria': the town or city named in the advert, e.g. 'Asaba'. Otherwise empty string."),
+    state: z.enum(["", ...NG_STATES] as [string, ...string[]]).describe("If city is 'Other in Nigeria': the Nigerian state of that town ('FCT' for Abuja). Otherwise empty string."),
     job_type: z.enum(JOB_TYPES as [string, ...string[]]).describe("Full-time unless the advert says otherwise."),
     level: z.enum(LEVELS as [string, ...string[]]).describe("Experience level. Graduate trainee for graduate/NYSC schemes; Entry level for 0-2 years; Senior for managers or 7+ years; otherwise Mid level."),
     salary_min: z.number().nullable().describe("Lowest MONTHLY salary in naira as a plain number, or null if not stated. Convert yearly to monthly by dividing by 12."),
@@ -50,6 +54,9 @@ export async function extractJob(advert: string, industries: string[]): Promise<
     apply_url: cleanUrl(output.apply_url) ?? "",
     industry: output.industry,
     city: output.city,
+    street_address: output.street_address.trim().slice(0, 150),
+    town: output.city === "Other in Nigeria" ? output.town.trim().slice(0, 60) : "",
+    state: output.city === "Other in Nigeria" ? output.state : "",
     job_type: output.job_type,
     level: output.level,
     salary_min: round(output.salary_min),

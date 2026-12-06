@@ -7,6 +7,12 @@ export const CITIES = [
   "Lagos", "Abuja", "Port Harcourt", "Ibadan", "Kano", "Enugu", "Benin City", "Kaduna", "Uyo",
   "Warri", "Abeokuta", "Jos", "Ilorin", "Owerri", "Calabar", "Other in Nigeria", "Remote",
 ];
+export const NG_STATES = [
+  "Abia", "Adamawa", "Akwa Ibom", "Anambra", "Bauchi", "Bayelsa", "Benue", "Borno", "Cross River", "Delta",
+  "Ebonyi", "Edo", "Ekiti", "Enugu", "FCT", "Gombe", "Imo", "Jigawa", "Kaduna", "Kano", "Katsina", "Kebbi",
+  "Kogi", "Kwara", "Lagos", "Nasarawa", "Niger", "Ogun", "Ondo", "Osun", "Oyo", "Plateau", "Rivers",
+  "Sokoto", "Taraba", "Yobe", "Zamfara",
+];
 export const JOB_TYPES = ["Full-time", "Contract", "Part-time", "Internship"];
 export const LEVELS = ["Entry level", "Graduate trainee", "Mid level", "Senior"];
 
@@ -43,6 +49,9 @@ export type Job = {
   contact_email: string;
   contact_phone?: string | null;
   apply_url?: string | null;
+  street_address?: string | null;
+  town?: string | null;
+  state?: string | null;
   industry: string;
   city: string;
   job_type: string;
@@ -123,4 +132,10 @@ export function shareSummary(j: Job): { long: string; short: string } {
   ].join("\n");
   const short = `${j.title} at ${j.company} (${j.city})${salary !== "Unspecified" ? `, ${salary}` : ""}. Closes ${closes}. Apply here:`;
   return { long, short };
+}
+
+/** The job's place for display: the listed city, or the town and state for "Other in Nigeria". */
+export function place(j: Pick<Job, "city" | "town" | "state">) {
+  if (j.city === "Other in Nigeria" && j.town) return j.state ? `${j.town}, ${j.state}` : j.town;
+  return j.city;
 }

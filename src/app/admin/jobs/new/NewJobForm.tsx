@@ -25,7 +25,7 @@ export default function NewJobForm({ industries, email }: { industries: string[]
     const applyUrl = d.apply_url || sourceUrl || "";
     setJob({
       title: d.title, company: d.company || DEFAULT_COMPANY, contact_email: d.contact_email || DEFAULT_EMAIL, contact_phone: d.contact_phone || null, apply_url: applyUrl || null,
-      industry: d.industry, city: d.city, job_type: d.job_type, level: d.level,
+      industry: d.industry, city: d.city, street_address: d.street_address || null, town: d.town || null, state: d.state || null, job_type: d.job_type, level: d.level,
       salary_min: d.salary_min, salary_max: d.salary_max, description: d.description, requirements: d.requirements,
       ...(d.closing_date ? { expires_at: endOfLagosDay(d.closing_date) } : {}),
     });
