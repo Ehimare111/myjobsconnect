@@ -1,0 +1,86 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { cleanPhone } from "@/lib/jobs";
+import { joinTalent } from "@/app/talentActions";
+
+export const TALENT_KEY = "mjc-talent";
+export type Talent = { name: string; email: string; phone: string; profession: string };
+
+/** The details a job seeker gave the first time they clicked Apply, if any. */
+export function savedTalent(): Talent | null {
+  try { return JSON.parse(localStorage.getItem(TALENT_KEY) || "null"); } catch { return null; }
+}
+
+/**
+ * The first time a visitor clicks any Apply button or link marked data-gate (our jobs and
+ * partner jobs), ask for their name, email, phone and profession, save them, then carry on
+ * with the click. After that the browser remembers them and isn't asked again.
+ */
+export default function ApplyGate() {
+  const [target, setTarget] = useState<HTMLElement | null>(null);
+  const [error, setError] = useState("");
+  const passing = useRef(false);
+
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      if (passing.current) return;
+      const el = (e.target as Element | null)?.closest<HTMLElement>("[data-gate]");
+      if (!el || savedTalent()) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setError("");
+      setTarget(el);
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, []);
+
+  useEffect(() => {
+    if (!target) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setTarget(null); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [target]);
+
+  if (!target) return null;
+
+  function submit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const v = (k: string) => String(f.get(k) ?? "").trim();
+    const t: Talent = { name: v("name"), email: v("email"), phone: v("phone"), profession: v("profession") };
+    if (t.name.length < 2) return setError("Please enter your full name.");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(t.email)) return setError("Please enter a valid email address.");
+    if (!cleanPhone(t.phone)) return setError("Please enter a valid phone number, e.g. 0803 123 4567.");
+    if (t.profession.length < 2) return setError("Please enter your profession.");
+    try { localStorage.setItem(TALENT_KEY, JSON.stringify(t)); } catch {}
+    const el = target!;
+    const job = el.dataset.gate || document.title;
+    joinTalent({ ...t, job }).catch(() => {});
+    setTarget(null);
+    // Carry on with the original click while the browser still counts it as the visitor's own,
+    // so a link that opens in a new tab isn't blocked as a popup.
+    passing.current = true;
+    try { el.click(); } finally { passing.current = false; }
+  }
+
+  return (
+    <div className="gate-bg" onClick={(e) => { if (e.target === e.currentTarget) setTarget(null); }}>
+      <div className="gate" role="dialog" aria-modal="true" aria-labelledby="gate-h">
+        <button type="button" className="gate-x" aria-label="Close" onClick={() => setTarget(null)}>×</button>
+        <h2 id="gate-h">Before you apply</h2>
+        <p className="co">Tell us a little about yourself so we can send you jobs that fit. You only need to do this once.</p>
+        <form onSubmit={submit} noValidate>
+          <div className="fld"><label htmlFor="g-name">Full name *</label><input id="g-name" name="name" required maxLength={80} autoComplete="name" autoFocus /></div>
+          <div className="fld"><label htmlFor="g-email">Email *</label><input id="g-email" name="email" type="email" required maxLength={120} autoComplete="email" /></div>
+          <div className="fld"><label htmlFor="g-phone">Phone / WhatsApp *</label><input id="g-phone" name="phone" type="tel" required maxLength={20} autoComplete="tel" placeholder="0803 123 4567" /></div>
+          <div className="fld"><label htmlFor="g-prof">Profession *</label><input id="g-prof" name="profession" required maxLength={80} placeholder="e.g. Pharmacist, Accountant, Teacher" autoComplete="organization-title" /></div>
+          {error && <p className="err" role="alert">{error}</p>}
+          <button className="btn blue" type="submit">Continue to apply</button>
+          <p className="note">We may contact you about jobs that match your profession. See our <Link href="/privacy">privacy policy</Link>.</p>
+        </form>
+      </div>
+    </div>
+  );
+}

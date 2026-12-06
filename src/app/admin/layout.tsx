@@ -17,6 +17,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
         <Link href="/admin/industries">Industries</Link>
         <Link href="/admin/posts">Blog &amp; past questions</Link>
         <Link href="/admin/downloads">Downloads</Link>
+        <Link href="/admin/talent">Applicants list</Link>
         <Link className="btn blue small" href="/admin/jobs/new">Add a job</Link>
       </nav>
       {children}

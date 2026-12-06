@@ -3,6 +3,7 @@ import { useActionState, useEffect, useState } from "react";
 import { whatsappNumber } from "@/lib/jobs";
 import { apply, type ApplyState } from "./actions";
 import { TAILORED_EVENT, type TailoredDetail } from "./CvTailor";
+import { savedTalent } from "@/components/ApplyGate";
 
 export default function ApplyForm({ jobId, hasLink = false }: { jobId: string; hasLink?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -43,9 +44,10 @@ export default function ApplyForm({ jobId, hasLink = false }: { jobId: string; h
       )}
     </div>
   );
+  const me = open ? savedTalent() : null;
   if (!open) return (
     <>
-      <button className="btn blue" type="button" onClick={() => setOpen(true)}>Apply for this job</button>
+      <button className="btn blue" type="button" data-gate="" onClick={() => setOpen(true)}>Apply for this job</button>
       {hasLink && <p className="note" style={{ marginTop: 8 }}>After you send your CV, you&apos;ll be taken to the employer&apos;s website to finish applying.</p>}
     </>
   );
@@ -53,9 +55,9 @@ export default function ApplyForm({ jobId, hasLink = false }: { jobId: string; h
     <form action={send} className="applyf" key={tailored ? tailored.file.name + tailored.note.length : "plain"}>
       <input type="hidden" name="job_id" value={jobId} />
       <input type="text" name="website" tabIndex={-1} autoComplete="off" style={{ display: "none" }} aria-hidden="true" />
-      <div className="fld"><label htmlFor="a-name">Full name</label><input id="a-name" name="name" autoComplete="name" required autoFocus /></div>
-      <div className="fld"><label htmlFor="a-email">Email</label><input id="a-email" name="email" type="email" autoComplete="email" required /></div>
-      <div className="fld"><label htmlFor="a-phone">Phone (optional)</label><input id="a-phone" name="phone" type="tel" autoComplete="tel" maxLength={20} /></div>
+      <div className="fld"><label htmlFor="a-name">Full name</label><input id="a-name" name="name" autoComplete="name" required autoFocus defaultValue={me?.name} /></div>
+      <div className="fld"><label htmlFor="a-email">Email</label><input id="a-email" name="email" type="email" autoComplete="email" required defaultValue={me?.email} /></div>
+      <div className="fld"><label htmlFor="a-phone">Phone (optional)</label><input id="a-phone" name="phone" type="tel" autoComplete="tel" maxLength={20} defaultValue={me?.phone} /></div>
       {tailored ? (
         <div className="fld">
           <label>CV</label>

@@ -9,7 +9,8 @@ export default function PartnerJobs({ jobs }: { jobs: PartnerJob[] }) {
     <section className="partners">
       <div className="list">
         {jobs.map((j) => (
-          <a className="job" key={j.id} href={j.url} target="_blank" rel="nofollow noopener noreferrer">
+          <a className="job" key={j.id} href={j.url} target="_blank" rel="nofollow noopener noreferrer"
+            data-gate={`${j.title}${j.company ? ` · ${j.company}` : ""} (partner)`}>
             <Avatar company={j.company || j.title} />
             <div>
               <h4>{j.title}</h4>

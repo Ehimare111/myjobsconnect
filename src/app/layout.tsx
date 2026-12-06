@@ -5,6 +5,7 @@ import { getUser, isAdmin } from "@/lib/supabase/server";
 import SupportChat from "@/components/SupportChat";
 import SiteMenu from "@/components/SiteMenu";
 import SiteAnalytics from "@/components/SiteAnalytics";
+import ApplyGate from "@/components/ApplyGate";
 import "./globals.css";
 
 const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], weight: ["400", "500", "600", "800"] });
@@ -68,6 +69,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         </footer>
         <SupportChat />
         <SiteAnalytics />
+        <ApplyGate />
       </body>
     </html>
   );
