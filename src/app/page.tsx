@@ -118,6 +118,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <p className="eyebrow">Jobs in every industry across Nigeria</p>
           <h1 className="heroX-h"><span>Find Work.</span> <span>Build Your</span> <span className="hl">Future.</span></h1>
           <p className="heroX-sub">New openings every day, from banking to farming. Your next job is one search away, and employers post for free.</p>
+          {HERO_IMAGE && <div className="heroX-mphoto" aria-hidden="true" style={{ backgroundImage: `url(${HERO_IMAGE})` }} />}
           <Form action="/" className="search glass" role="search">
             <input name="q" type="search" placeholder="Job title, company or keyword" defaultValue={q} aria-label="Keyword" />
             <select name="city" defaultValue={city} aria-label="Location">
