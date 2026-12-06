@@ -3,10 +3,51 @@ export const INDUSTRIES = [
   "Engineering & Construction", "Agriculture", "Hospitality", "Logistics", "NGO & Development",
   "Manufacturing", "Media & Creative", "Legal", "Admin & HR", "Telecoms", "Government", "Other",
 ];
-export const CITIES = [
-  "Lagos", "Abuja", "Port Harcourt", "Ibadan", "Kano", "Enugu", "Benin City", "Kaduna", "Uyo",
-  "Warri", "Abeokuta", "Jos", "Ilorin", "Owerri", "Calabar", "Other in Nigeria", "Remote",
-];
+// Every listed location: its state and its general NIPOST postal code ("" where published lists disagree).
+export const CITY_INFO: Record<string, { state: string; postcode: string }> = {
+  Lagos: { state: "Lagos", postcode: "100001" },
+  Abuja: { state: "FCT", postcode: "900001" },
+  "Port Harcourt": { state: "Rivers", postcode: "500001" },
+  Ibadan: { state: "Oyo", postcode: "200001" },
+  Kano: { state: "Kano", postcode: "700001" },
+  Enugu: { state: "Enugu", postcode: "400001" },
+  "Benin City": { state: "Edo", postcode: "300001" },
+  Kaduna: { state: "Kaduna", postcode: "800001" },
+  Uyo: { state: "Akwa Ibom", postcode: "520001" },
+  Warri: { state: "Delta", postcode: "" },
+  Abeokuta: { state: "Ogun", postcode: "110001" },
+  Jos: { state: "Plateau", postcode: "930001" },
+  Ilorin: { state: "Kwara", postcode: "240001" },
+  Owerri: { state: "Imo", postcode: "460001" },
+  Calabar: { state: "Cross River", postcode: "540001" },
+  // The other state capitals, A to Z.
+  Abakaliki: { state: "Ebonyi", postcode: "" },
+  "Ado-Ekiti": { state: "Ekiti", postcode: "360001" },
+  Akure: { state: "Ondo", postcode: "340001" },
+  Asaba: { state: "Delta", postcode: "320001" },
+  Awka: { state: "Anambra", postcode: "420001" },
+  Bauchi: { state: "Bauchi", postcode: "740001" },
+  "Birnin Kebbi": { state: "Kebbi", postcode: "860001" },
+  Damaturu: { state: "Yobe", postcode: "670001" },
+  Dutse: { state: "Jigawa", postcode: "720001" },
+  Gombe: { state: "Gombe", postcode: "760001" },
+  Gusau: { state: "Zamfara", postcode: "" },
+  Jalingo: { state: "Taraba", postcode: "660001" },
+  Katsina: { state: "Katsina", postcode: "820001" },
+  Lafia: { state: "Nasarawa", postcode: "" },
+  Lokoja: { state: "Kogi", postcode: "" },
+  Maiduguri: { state: "Borno", postcode: "600001" },
+  Makurdi: { state: "Benue", postcode: "970001" },
+  Minna: { state: "Niger", postcode: "920001" },
+  Osogbo: { state: "Osun", postcode: "230001" },
+  Sokoto: { state: "Sokoto", postcode: "840001" },
+  Umuahia: { state: "Abia", postcode: "440001" },
+  Yenagoa: { state: "Bayelsa", postcode: "561001" },
+  Yola: { state: "Adamawa", postcode: "640001" },
+};
+export const CITIES = [...Object.keys(CITY_INFO), "Other in Nigeria", "Remote"];
+/** Dropdown label: the city with its state, e.g. "Asaba (Delta)". */
+export const cityLabel = (c: string) => (CITY_INFO[c] && CITY_INFO[c].state !== c ? `${c} (${CITY_INFO[c].state})` : c);
 export const NG_STATES = [
   "Abia", "Adamawa", "Akwa Ibom", "Anambra", "Bauchi", "Bayelsa", "Benue", "Borno", "Cross River", "Delta",
   "Ebonyi", "Edo", "Ekiti", "Enugu", "FCT", "Gombe", "Imo", "Jigawa", "Kaduna", "Kano", "Katsina", "Kebbi",
@@ -52,6 +93,7 @@ export type Job = {
   street_address?: string | null;
   town?: string | null;
   state?: string | null;
+  postal_code?: string | null;
   industry: string;
   city: string;
   job_type: string;

@@ -1,4 +1,4 @@
-import type { Job } from "@/lib/jobs";
+import { CITY_INFO, type Job } from "@/lib/jobs";
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://myjobsconnect.co").replace(/\/$/, "");
 
@@ -9,18 +9,9 @@ const EMPLOYMENT: Record<string, string> = {
   Internship: "INTERN",
 };
 
-const STATES: Record<string, string> = {
-  Lagos: "Lagos", Abuja: "FCT", "Port Harcourt": "Rivers", Ibadan: "Oyo", Kano: "Kano", Enugu: "Enugu",
-  "Benin City": "Edo", Kaduna: "Kaduna", Uyo: "Akwa Ibom", Warri: "Delta", Abeokuta: "Ogun", Jos: "Plateau",
-  Ilorin: "Kwara", Owerri: "Imo", Calabar: "Cross River",
-};
 
-// General NIPOST postal codes for each city's main district (Google asks for a postal code).
-const POSTCODES: Record<string, string> = {
-  Lagos: "100001", Abuja: "900001", "Port Harcourt": "500001", Ibadan: "200001", Kano: "700001", Enugu: "400001",
-  "Benin City": "300001", Kaduna: "800001", Uyo: "520001", Abeokuta: "110001", Jos: "930001",
-  Ilorin: "240001", Owerri: "460001", Calabar: "540001",
-};
+
+
 
 // State capitals and their general postal codes, used when an "Other in Nigeria" job is in the capital.
 // Left out where published lists disagree (Ebonyi, Kogi, Nasarawa, Zamfara).
@@ -36,7 +27,8 @@ const CAPITAL_CODES: Record<string, [string, string]> = {
   Yobe: ["Damaturu", "670001"],
 };
 function postcodeFor(job: Job): string | undefined {
-  if (POSTCODES[job.city]) return POSTCODES[job.city];
+  if (job.postal_code) return job.postal_code;
+  if (CITY_INFO[job.city]?.postcode) return CITY_INFO[job.city].postcode;
   const cap = job.state ? CAPITAL_CODES[job.state] : undefined;
   if (cap && job.town && job.town.toLowerCase().replace(/[^a-z]/g, "").includes(cap[0].toLowerCase().replace(/[^a-z]/g, ""))) return cap[1];
   return undefined;
@@ -70,7 +62,7 @@ export function jobPostingJsonLd(job: Job) {
   } else {
     const known = job.city !== "Other in Nigeria";
     const locality = known ? job.city : job.town;
-    const region = known ? STATES[job.city] : job.state;
+    const region = known ? CITY_INFO[job.city]?.state : job.state;
     data.jobLocation = {
       "@type": "Place",
       address: {

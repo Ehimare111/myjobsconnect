@@ -6,7 +6,7 @@ import JobCard from "@/components/JobCard";
 import SetupNotice from "@/components/SetupNotice";
 import PartnerJobs from "@/components/PartnerJobs";
 import { partnerJobs, partnerQuery, partnersConfigured, type PartnerJob } from "@/lib/partners";
-import { CITIES, JOB_TYPES, LEVELS, type Job } from "@/lib/jobs";
+import { CITIES, cityLabel, JOB_TYPES, LEVELS, type Job } from "@/lib/jobs";
 import { getIndustries } from "@/lib/industries";
 import { LANDINGS, landingFor } from "@/lib/landings";
 import { createClient, supabaseConfigured } from "@/lib/supabase/server";
@@ -105,7 +105,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             <input name="q" type="search" placeholder="Job title, company or keyword" defaultValue={q} aria-label="Keyword" />
             <select name="city" defaultValue={city} aria-label="Location">
               <option value="">All locations</option>
-              {CITIES.map((c) => <option key={c}>{c}</option>)}
+              {CITIES.map((c) => <option key={c} value={c}>{cityLabel(c)}</option>)}
             </select>
             <select name="industry" defaultValue={industries.length === 1 ? industries[0] : ""} aria-label="Industry">
               <option value="">All industries</option>

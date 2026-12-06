@@ -1,6 +1,6 @@
 "use client";
 import { useActionState, useState } from "react";
-import { addDays, CITIES, JOB_TYPES, NG_STATES, lagosDay, LEVELS, MAX_OPEN_DAYS, type Job } from "@/lib/jobs";
+import { addDays, CITIES, CITY_INFO, cityLabel, JOB_TYPES, NG_STATES, lagosDay, LEVELS, MAX_OPEN_DAYS, type Job } from "@/lib/jobs";
 
 export type FormState = { error?: string; ok?: string };
 type Props = {
@@ -18,6 +18,8 @@ type Props = {
 export default function JobForm({ action, industries, job = {}, email = "", submitLabel, pendingLabel = "Saving…", note, link }: Props) {
   const [state, run, pending] = useActionState<FormState, FormData>(action, {});
   const [city, setCity] = useState(job.city ?? "");
+  // The postal code follows the location, but can be typed over.
+  const [postcode, setPostcode] = useState(job.postal_code ?? CITY_INFO[job.city ?? ""]?.postcode ?? "");
   const today = lagosDay();
   const current = job.expires_at ? lagosDay(job.expires_at) : "";
   const closes = current && current >= today ? current : addDays(today, 30);
@@ -43,7 +45,13 @@ export default function JobForm({ action, industries, job = {}, email = "", subm
           </div>
         )}
         <div className="fld"><label htmlFor="industry">Industry *</label><select id="industry" name="industry" required defaultValue={job.industry ?? ""}><option value="" disabled>Choose…</option>{industries.map((i) => <option key={i}>{i}</option>)}</select></div>
-        <div className="fld"><label htmlFor="city">Location *</label><select id="city" name="city" required value={city} onChange={(e) => setCity(e.target.value)}><option value="" disabled>Choose…</option>{CITIES.map((c) => <option key={c}>{c}</option>)}</select></div>
+        <div className="fld"><label htmlFor="city">Location *</label><select id="city" name="city" required value={city} onChange={(e) => { setCity(e.target.value); setPostcode(CITY_INFO[e.target.value]?.postcode ?? ""); }}><option value="" disabled>Choose…</option>{CITIES.map((c) => <option key={c} value={c}>{cityLabel(c)}</option>)}</select></div>
+        {city !== "Remote" && (
+          <div className="fld"><label htmlFor="postal_code">Postal code</label><input id="postal_code" name="postal_code" inputMode="numeric" pattern="\d{6}" maxLength={6} placeholder="e.g. 100001" value={postcode} onChange={(e) => setPostcode(e.target.value.replace(/\D/g, ""))} />
+            <small className="co">Filled in from the location. Change it if the job is in a different area.</small>
+            {job.postal_code && <input type="hidden" name="had_postcode" value="1" />}
+          </div>
+        )}
         <div className="fld full"><label htmlFor="street_address">Office address (optional)</label>
           <input id="street_address" name="street_address" maxLength={150} placeholder="e.g. 12 Allen Avenue, Ikeja" defaultValue={job.street_address ?? ""} />
           <small className="co">Where the job is based. Helps the job show up in Google job searches.</small>

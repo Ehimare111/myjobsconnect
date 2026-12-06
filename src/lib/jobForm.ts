@@ -15,6 +15,7 @@ export function parseJobForm(form: FormData, industries: string[], { allowLink =
   if (allowLink && v("link_required") && !link) return { error: "Please add the application link." };
   if (!industries.includes(v("industry")) || !CITIES.includes(v("city")) || !JOB_TYPES.includes(v("job_type")) || !LEVELS.includes(v("level")))
     return { error: "Please choose from the lists for industry, location, job type and experience." };
+  if (v("postal_code") && !/^\d{6}$/.test(v("postal_code"))) return { error: "A Nigerian postal code has 6 digits, e.g. 100001." };
   if (v("state") && !NG_STATES.includes(v("state"))) return { error: "Please choose a state from the list." };
   if (v("title").length < 3) return { error: "Please write a longer job title." };
   if (v("description").length < 30) return { error: "Please write a longer job description (at least 30 characters)." };
@@ -40,6 +41,7 @@ export function parseJobForm(form: FormData, industries: string[], { allowLink =
         town: v("city") === "Other in Nigeria" ? v("town").slice(0, 60) || null : null,
         state: v("city") === "Other in Nigeria" ? v("state") || null : null,
       } : {}),
+      ...(v("postal_code") || v("had_postcode") ? { postal_code: v("city") === "Remote" ? null : v("postal_code") || null } : {}),
       industry: v("industry"),
       city: v("city"),
       job_type: v("job_type"),
