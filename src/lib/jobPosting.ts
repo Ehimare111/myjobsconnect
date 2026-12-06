@@ -15,6 +15,13 @@ const STATES: Record<string, string> = {
   Ilorin: "Kwara", Owerri: "Imo", Calabar: "Cross River",
 };
 
+// General NIPOST postal codes for each city's main district (Google asks for a postal code).
+const POSTCODES: Record<string, string> = {
+  Lagos: "100001", Abuja: "900001", "Port Harcourt": "500001", Ibadan: "200001", Kano: "700001", Enugu: "400001",
+  "Benin City": "300001", Kaduna: "800001", Uyo: "520001", Abeokuta: "110001", Jos: "930001",
+  Ilorin: "240001", Owerri: "460001", Calabar: "540001",
+};
+
 /** schema.org JobPosting for Google for Jobs (https://developers.google.com/search/docs/appearance/structured-data/job-posting). */
 export function jobPostingJsonLd(job: Job) {
   const description = [
@@ -48,6 +55,7 @@ export function jobPostingJsonLd(job: Job) {
         "@type": "PostalAddress",
         ...(known ? { addressLocality: job.city } : {}),
         ...(STATES[job.city] ? { addressRegion: STATES[job.city] } : {}),
+        ...(POSTCODES[job.city] ? { postalCode: POSTCODES[job.city] } : {}),
         addressCountry: "NG",
       },
     };
