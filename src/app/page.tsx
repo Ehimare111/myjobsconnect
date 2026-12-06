@@ -24,7 +24,7 @@ const one = (v: string | string[] | undefined) => list(v)[0] ?? "";
 
 /** The home page photo (Unsplash License: free for commercial use). Empty shows blue and yellow artwork instead. */
 const HERO_IMAGE = "https://images.unsplash.com/photo-1642929456654-f4540e3e2a85?fm=jpg&q=72&w=2400&auto=format&fit=crop";
-const HERO_CREDIT = { name: "Francis Odeyemi", url: "https://unsplash.com/photos/a-woman-sitting-at-a-table-with-a-laptop--LK4GItKS7M" };
+// Photo by Francis Odeyemi, Lagos: https://unsplash.com/photos/a-woman-sitting-at-a-table-with-a-laptop--LK4GItKS7M
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   if (!supabaseConfigured) return <SetupNotice />;
@@ -114,7 +114,6 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <span className="chip">Pharmacist · Abuja</span>
           <span className="chip">Remote · Customer Support</span>
         </div>}
-        {HERO_IMAGE && <a className="heroX-credit" href={HERO_CREDIT.url} target="_blank" rel="noopener nofollow">Photo: {HERO_CREDIT.name} / Unsplash</a>}
         <div className="wrap hero heroX-in">
           <p className="eyebrow">Jobs in every industry across Nigeria</p>
           <h1 className="heroX-h"><span>Find Work.</span> <span>Build Your</span> <span className="hl">Future.</span></h1>
