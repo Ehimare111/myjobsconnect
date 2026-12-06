@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useActionState, useEffect } from "react";
+import WhatsAppFollow from "@/components/WhatsAppFollow";
 import { requestDownload, type DownloadState } from "@/app/blog/[slug]/actions";
 
 export default function PdfDownload({ postId, fileName }: { postId: string; fileName: string }) {
@@ -12,7 +13,10 @@ export default function PdfDownload({ postId, fileName }: { postId: string; file
       <h2>Download the PDF</h2>
       <p className="co"><strong>{fileName}</strong>. Enter your details and the download starts straight away. It&apos;s free.</p>
       {state.url ? (
-        <div className="ok" role="status">Your download has started. If it didn&apos;t, <a href={state.url}>tap here to download</a>.</div>
+        <div className="ok" role="status">
+          Your download has started. If it didn&apos;t, <a href={state.url}>tap here to download</a>.
+          <WhatsAppFollow card text="Preparing for a recruitment test? Follow myjobsconnect on WhatsApp for new graduate trainee and government jobs as soon as they open." />
+        </div>
       ) : (
         <form action={run}>
           <input type="hidden" name="post_id" value={postId} />

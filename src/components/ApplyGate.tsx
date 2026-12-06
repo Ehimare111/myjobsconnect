@@ -89,6 +89,11 @@ export default function ApplyGate() {
           {error && <p className="err" role="alert">{error}</p>}
           <button className="btn blue" type="submit">Continue to apply</button>
           <p className="note">We may contact you about jobs that match your profession. See our <Link href="/privacy">privacy policy</Link>.</p>
+          {WHATSAPP_CHANNEL && (
+            <a className="wa-inline" href={WHATSAPP_CHANNEL} target="_blank" rel="noopener">
+              <span aria-hidden="true">💬</span> Get jobs like this first on WhatsApp. <strong>Follow our channel</strong>
+            </a>
+          )}
         </form>
       </div>
     </div>

@@ -1,4 +1,5 @@
 "use client";
+import WhatsAppFollow from "@/components/WhatsAppFollow";
 import { useState, useTransition } from "react";
 import type { TailoredCv } from "@/lib/cvTailor";
 import { tailor } from "./actions";
@@ -95,6 +96,7 @@ export default function CvTailor({ jobId, jobTitle, canApply }: { jobId: string;
             </div>
             {error && <p className="err" role="alert">{error}</p>}
             <p className="note">Check every detail before you send it. The AI can make mistakes.</p>
+            <WhatsAppFollow card text="Your CV is ready for more jobs like this. Follow myjobsconnect on WhatsApp to get them the moment they're posted." />
           </div>
 
           <div>

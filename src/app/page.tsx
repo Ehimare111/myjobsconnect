@@ -1,3 +1,4 @@
+import WhatsAppBanner from "@/components/WhatsAppBanner";
 import Link from "next/link";
 import { headers } from "next/headers";
 import Form from "next/form";
@@ -124,6 +125,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
               <span><strong>{stats.added_today.toLocaleString("en-NG")}</strong> added in the last day</span>
             </div>
           )}
+          <WhatsAppBanner />
         </div>
       </section>
 
