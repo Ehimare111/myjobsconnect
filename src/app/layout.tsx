@@ -46,7 +46,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               </Link>
               <Link className="l" href="/">Find jobs</Link>
               <Link className="l" href="/#industries">Industries</Link>
-              {admin && <Link className="l" href="/admin">Admin</Link>}
+              {admin && (
+                <Link className="l home" href="/admin" aria-label="Admin" title="Admin">
+                  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /><path d="M9 12l2 2 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  <span>Admin</span>
+                </Link>
+              )}
               {user ? <Link className="l" href="/dashboard">My jobs</Link> : <Link className="l" href="/login">Employer sign in</Link>}
               <Link className="btn sun" href="/post">Post a job, free</Link>
               <SiteMenu />
