@@ -1,4 +1,5 @@
 import { requireAdmin } from "@/lib/admin";
+import { addDays, lagosDay } from "@/lib/jobs";
 
 type Apply = { job: string | null; created_at: string };
 type Row = { id: number; name: string; email: string; phone: string; profession: string; last_job: string | null; clicks: number; updated_at: string; talent_applies?: Apply[] };
@@ -11,6 +12,15 @@ export default async function Talent() {
     list(`${COLS}, talent_applies(job, created_at)`),
     supabase.from("talent").select("id", { count: "exact", head: true }),
   ]);
+  // Daily counts, by Lagos calendar day, for today and the 6 days before. Resets at midnight Lagos time.
+  const today = lagosDay();
+  const days = Array.from({ length: 7 }, (_, i) => addDays(today, -i));
+  const { data: recent } = await supabase.from("talent_applies").select("talent_id, created_at").gte("created_at", `${days[6]}T00:00:00+01:00`).limit(10000);
+  const daily = days.map((d) => {
+    const rowsForDay = (recent ?? []).filter((a) => lagosDay(a.created_at) === d);
+    return { day: d, people: new Set(rowsForDay.map((a) => a.talent_id)).size, applies: rowsForDay.length };
+  });
+  const dayName = (d: string, i: number) => i === 0 ? "Today" : i === 1 ? "Yesterday" : new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
   // Before the history SQL (0014) is run, fall back to the list without history.
   const { data, error } = first.error ? await supabase.from("talent").select(COLS).order("updated_at", { ascending: false }).limit(500) : first;
   const rows = (data ?? []) as unknown as Row[];
@@ -24,6 +34,18 @@ export default async function Talent() {
           // eslint-disable-next-line @next/next/no-html-link-for-pages
           <a className="btn ghost small" href="/admin/talent/csv">Download as spreadsheet (CSV)</a>
         )}
+      </div>
+      <div className="statsbox">
+        <p style={{ margin: 0, fontSize: 15 }}>
+          <strong style={{ fontSize: 30 }}>{daily[0].people}</strong> {daily[0].people === 1 ? "person has" : "people have"} applied today
+          <span className="co"> ({daily[0].applies} application{daily[0].applies === 1 ? "" : "s"}). Resets at midnight, Lagos time.</span>
+        </p>
+        <table className="table" style={{ marginTop: 10 }}>
+          <thead><tr><th>Day</th><th>People</th><th>Applications</th></tr></thead>
+          <tbody>
+            {daily.map((d, i) => <tr key={d.day}><td>{dayName(d.day, i)}</td><td>{d.people}</td><td>{d.applies}</td></tr>)}
+          </tbody>
+        </table>
       </div>
       <p className="co">{count ?? 0} job seekers have left their details when clicking Apply, on your jobs and partner jobs. One row per person (by email), with every job they&apos;ve applied for; most recent first{(count ?? 0) > 500 ? ", showing the latest 500; the CSV has everyone" : ""}.</p>
       {error && <p className="err">Couldn&apos;t load the list. Has the applicants list SQL (0013) been run?</p>}
