@@ -284,3 +284,7 @@ footer .btn.wa{margin-top:12px;min-height:40px}
 .heroX-bg[style]{background-position:center 30%}
 .heroX-credit{position:absolute;right:10px;bottom:8px;font-size:11px;color:rgba(255,255,255,.6);text-decoration:none;z-index:1}
 .heroX-credit:hover{color:#fff}
+/* Photo hero: keep the photo clearly visible; darken only behind the text */
+.heroX:has(.heroX-bg[style])::before{background:linear-gradient(90deg,rgba(7,33,74,.82) 0%,rgba(7,33,74,.55) 32%,rgba(7,33,74,.12) 58%,rgba(7,33,74,0) 100%)}
+.heroX:has(.heroX-bg[style]) .heroX-h,.heroX:has(.heroX-bg[style]) .heroX-sub,.heroX:has(.heroX-bg[style]) .eyebrow,.heroX:has(.heroX-bg[style]) .stats{text-shadow:0 2px 14px rgba(0,0,0,.45)}
+@media(max-width:600px){.heroX:has(.heroX-bg[style])::before{background:linear-gradient(180deg,rgba(7,33,74,.35) 0%,rgba(7,33,74,.55) 45%,rgba(7,33,74,.85) 100%)}}
