@@ -3,7 +3,7 @@ export const INDUSTRIES = [
   "Engineering & Construction", "Agriculture", "Hospitality", "Logistics", "NGO & Development",
   "Manufacturing", "Media & Creative", "Legal", "Admin & HR", "Telecoms", "Government", "Other",
 ];
-// Every listed location: its state and its general NIPOST postal code ("" where published lists disagree).
+// Every listed location: its state and its general NIPOST postal code.
 export const CITY_INFO: Record<string, { state: string; postcode: string }> = {
   Lagos: { state: "Lagos", postcode: "100001" },
   Abuja: { state: "FCT", postcode: "900001" },
@@ -14,14 +14,14 @@ export const CITY_INFO: Record<string, { state: string; postcode: string }> = {
   "Benin City": { state: "Edo", postcode: "300001" },
   Kaduna: { state: "Kaduna", postcode: "800001" },
   Uyo: { state: "Akwa Ibom", postcode: "520001" },
-  Warri: { state: "Delta", postcode: "" },
+  Warri: { state: "Delta", postcode: "332213" },
   Abeokuta: { state: "Ogun", postcode: "110001" },
   Jos: { state: "Plateau", postcode: "930001" },
   Ilorin: { state: "Kwara", postcode: "240001" },
   Owerri: { state: "Imo", postcode: "460001" },
   Calabar: { state: "Cross River", postcode: "540001" },
   // The other state capitals, A to Z.
-  Abakaliki: { state: "Ebonyi", postcode: "" },
+  Abakaliki: { state: "Ebonyi", postcode: "480001" },
   "Ado-Ekiti": { state: "Ekiti", postcode: "360001" },
   Akure: { state: "Ondo", postcode: "340001" },
   Asaba: { state: "Delta", postcode: "320001" },
@@ -31,11 +31,11 @@ export const CITY_INFO: Record<string, { state: string; postcode: string }> = {
   Damaturu: { state: "Yobe", postcode: "670001" },
   Dutse: { state: "Jigawa", postcode: "720001" },
   Gombe: { state: "Gombe", postcode: "760001" },
-  Gusau: { state: "Zamfara", postcode: "" },
+  Gusau: { state: "Zamfara", postcode: "880001" },
   Jalingo: { state: "Taraba", postcode: "660001" },
   Katsina: { state: "Katsina", postcode: "820001" },
-  Lafia: { state: "Nasarawa", postcode: "" },
-  Lokoja: { state: "Kogi", postcode: "" },
+  Lafia: { state: "Nasarawa", postcode: "950001" },
+  Lokoja: { state: "Kogi", postcode: "260001" },
   Maiduguri: { state: "Borno", postcode: "600001" },
   Makurdi: { state: "Benue", postcode: "970001" },
   Minna: { state: "Niger", postcode: "920001" },
