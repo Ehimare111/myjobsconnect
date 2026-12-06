@@ -44,6 +44,11 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
   const { data: clickRows } = jobs.length ? await supabase.from("talent_applies").select("job_id").in("job_id", jobs.map((j) => j.id)).limit(20000) : { data: [] };
   const clicks = new Map<string, number>();
   for (const r of clickRows ?? []) clicks.set(r.job_id, (clicks.get(r.job_id) ?? 0) + 1);
+  // Clicks on API (partner) jobs: they have no job of ours, so group them by the job's name.
+  const { data: apiRows } = await supabase.from("talent_applies").select("job").like("job", "%(partner)").order("created_at", { ascending: false }).limit(5000);
+  const apiClicks = new Map<string, number>();
+  for (const r of apiRows ?? []) { const name = String(r.job ?? "").replace(/ \(partner\)$/, ""); apiClicks.set(name, (apiClicks.get(name) ?? 0) + 1); }
+  const apiTop = [...apiClicks].sort((a, b) => b[1] - a[1]).slice(0, 30);
   const link = (p: number) => `/admin?${new URLSearchParams({ ...(q && { q }), ...(status && { status }), ...(p > 1 && { page: String(p) }) })}`;
 
   return (
@@ -52,6 +57,7 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
         <div><strong>{live.count ?? 0}</strong>live jobs</div>
         <div><strong>{apps.count ?? 0}</strong>applications sent on site</div>
         <div><strong>{clicksTotal.count ?? 0}</strong>External links</div>
+        <div><strong>{apiRows?.length ?? 0}</strong>of them on API jobs</div>
         <div><strong>{users.data?.length ?? 0}</strong>accounts</div>
       </div>
       {page === 1 && !q && !status && <SiteStatsForm stats={stats.data} actual={actual} />}
@@ -85,6 +91,18 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
         </table>
       </div>
       {!jobs.length && <div className="empty">No jobs match.</div>}
+      {page === 1 && !q && !status && (
+        <section style={{ marginTop: 28 }}>
+          <h2 style={{ fontSize: 20, marginBottom: 4 }}>External links on API jobs ({apiRows?.length ?? 0})</h2>
+          <p className="co" style={{ marginTop: 0 }}>Clicks on jobs from Jooble, Careerjet, JSearch and Active Jobs DB. People apply on the job site itself. See who in <Link href="/admin/talent">Applicants list</Link>.</p>
+          {apiTop.length ? (
+            <table className="table stack">
+              <thead><tr><th>API job</th><th>External links</th></tr></thead>
+              <tbody>{apiTop.map(([name, n]) => <tr key={name}><td data-l="API job">{name}</td><td data-l="External links">{n}</td></tr>)}</tbody>
+            </table>
+          ) : <p className="co">No clicks on API jobs yet.</p>}
+        </section>
+      )}
       {total > PER && (
         <div className="pager">
           {page > 1 && <Link className="btn ghost" href={link(page - 1)}>Previous</Link>}
