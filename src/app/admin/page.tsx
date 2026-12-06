@@ -55,7 +55,7 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
     <>
       <div className="figs">
         <div><strong>{live.count ?? 0}</strong>live jobs</div>
-        <div><strong>{apps.count ?? 0}</strong>applications sent on site</div>
+        <div><strong>{apps.count ?? 0}</strong>email applications</div>
         <div><strong>{clicksTotal.count ?? 0}</strong>Data submissions</div>
         <div><strong>{apiRows?.length ?? 0}</strong>API data submissions</div>
         <div><strong>{users.data?.length ?? 0}</strong>accounts</div>
