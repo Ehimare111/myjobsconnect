@@ -56,7 +56,7 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
       <div className="figs">
         <div><strong>{live.count ?? 0}</strong>live jobs</div>
         <div><strong>{apps.count ?? 0}</strong>applications sent on site</div>
-        <div><strong>{clicksTotal.count ?? 0}</strong>External links</div>
+        <div><strong>{clicksTotal.count ?? 0}</strong>Data submissions</div>
         <div><strong>{apiRows?.length ?? 0}</strong>of them on API jobs</div>
         <div><strong>{users.data?.length ?? 0}</strong>accounts</div>
       </div>
@@ -72,7 +72,7 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
       <p className="co">{total} {total === 1 ? "job" : "jobs"}</p>
       <div className="scroll">
         <table className="table stack">
-          <thead><tr><th>Job</th><th>Status</th><th>Applicants</th><th>External links</th><th>Posted</th><th>Actions</th></tr></thead>
+          <thead><tr><th>Job</th><th>Status</th><th>Applicants</th><th>Data submissions</th><th>Posted</th><th>Actions</th></tr></thead>
           <tbody>
             {jobs.map((j) => {
               const expired = j.status === "live" && new Date(j.expires_at) < new Date();
@@ -81,7 +81,7 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
                   <td data-l="Job"><Link href={`/admin/jobs/${j.id}`}><strong>{j.title}</strong></Link><div className="co">{j.company} · {j.city} · {j.contact_email}</div></td>
                   <td data-l="Status"><span className={`status ${j.status === "live" && !expired ? "live" : ""}`}>{expired ? "Expired" : j.status[0].toUpperCase() + j.status.slice(1)}</span></td>
                   <td data-l="Applicants">{j.apply_url ? <span className="co" title="Applicants apply on the employer's website">On employer site</span> : j.applications?.[0]?.count ?? 0}</td>
-                  <td data-l="External links">{clicks.get(j.id) ?? 0}</td>
+                  <td data-l="Data submissions">{clicks.get(j.id) ?? 0}</td>
                   <td data-l="Posted" style={{ whiteSpace: "nowrap" }}>{daysAgo(j.created_at)}</td>
                   <td data-l="Actions"><div className="acts"><Link className="btn ghost small" href={`/admin/jobs/${j.id}`}>Edit</Link><StatusButtons job={j} /></div></td>
                 </tr>
@@ -93,12 +93,12 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
       {!jobs.length && <div className="empty">No jobs match.</div>}
       {page === 1 && !q && !status && (
         <section style={{ marginTop: 28 }}>
-          <h2 style={{ fontSize: 20, marginBottom: 4 }}>External links on API jobs ({apiRows?.length ?? 0})</h2>
+          <h2 style={{ fontSize: 20, marginBottom: 4 }}>Data submissions on API jobs ({apiRows?.length ?? 0})</h2>
           <p className="co" style={{ marginTop: 0 }}>Clicks on jobs from Jooble, Careerjet, JSearch and Active Jobs DB. People apply on the job site itself. See who in <Link href="/admin/talent">Applicants list</Link>.</p>
           {apiTop.length ? (
             <table className="table stack">
-              <thead><tr><th>API job</th><th>External links</th></tr></thead>
-              <tbody>{apiTop.map(([name, n]) => <tr key={name}><td data-l="API job">{name}</td><td data-l="External links">{n}</td></tr>)}</tbody>
+              <thead><tr><th>API job</th><th>Data submissions</th></tr></thead>
+              <tbody>{apiTop.map(([name, n]) => <tr key={name}><td data-l="API job">{name}</td><td data-l="Data submissions">{n}</td></tr>)}</tbody>
             </table>
           ) : <p className="co">No clicks on API jobs yet.</p>}
         </section>
