@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Archivo } from "next/font/google";
 import { getUser, isAdmin } from "@/lib/supabase/server";
@@ -13,6 +13,9 @@ import WhatsAppFollow from "@/components/WhatsAppFollow";
 import "./globals.css";
 
 const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], weight: ["400", "500", "600", "800"] });
+
+/** The site is designed in light colours only: ask browsers not to switch it to dark mode. */
+export const viewport: Viewport = { colorScheme: "light", themeColor: "#0f4c9c" };
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://myjobsconnect.co"),
