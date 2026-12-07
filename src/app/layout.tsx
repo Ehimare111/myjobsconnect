@@ -20,7 +20,7 @@ export const viewport: Viewport = { colorScheme: "light", themeColor: "#0f4c9c" 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://myjobsconnect.co"),
   title: { default: "myjobsconnect: jobs in every industry across Nigeria", template: "%s | myjobsconnect" },
-  description: "Find jobs in every industry across Nigeria, from banking to oil and gas, tech, NGOs and government. Employers post jobs for free.",
+  description: "Find jobs in every industry across Nigeria, from banking to oil and gas, tech, NGOs and government.",
 };
 
 function Logo() {
@@ -71,7 +71,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                 </Link>
               )}
               {user ? <Link className="l" href="/dashboard">My jobs</Link> : <Link className="l" href="/login">Employer sign in</Link>}
-              <Link className="btn sun" href="/post">Post a job, free</Link>
+              <Link className="btn sun" href="/post">Post a job</Link>
               <SiteMenu />
             </nav>
           </div>
@@ -81,7 +81,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <div className="wrap fcols">
             <div>
               <div className="logo" style={{ marginBottom: 8 }}><span>myjobs<b>connect</b></span></div>
-              <p style={{ margin: 0, maxWidth: "36ch" }}>Jobs in every industry across Nigeria. Employers post jobs for free.</p>
+              <p style={{ margin: 0, maxWidth: "36ch" }}>Jobs in every industry across Nigeria.</p>
               <WhatsAppFollow />
             </div>
             <div><h5>Job seekers</h5><Link href="/">Browse jobs</Link><Link href="/#industries">By industry</Link><Link href="/remote-jobs-in-nigeria">Remote jobs</Link><Link href="/graduate-trainee-jobs">Graduate trainee jobs</Link><Link href="/jobs-in-lagos">Jobs in Lagos</Link><Link href="/jobs-in-abuja">Jobs in Abuja</Link></div>

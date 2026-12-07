@@ -7,7 +7,7 @@ export default function Terms() {
   return (
     <div className="wrap page">
       <h1>Terms and posting rules</h1>
-      <p>Employers can post jobs on myjobsconnect for free. By using the site you agree to these rules.</p>
+      <p>Employers can post jobs on myjobsconnect. By using the site you agree to these rules.</p>
       <h2>For employers</h2>
       <ul>
         <li>Post real, current vacancies only, with an accurate company name and location.</li>

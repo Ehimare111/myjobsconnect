@@ -14,7 +14,7 @@ export default async function Login({ searchParams }: PageProps<"/login">) {
   return (
     <div className="wrap page">
       <h1>Employer sign in</h1>
-      <p>Sign in with your email to post jobs and see who has applied. No password needed. New here? This creates your free account.</p>
+      <p>Sign in with your email to post jobs and see who has applied. No password needed. New here? This creates your account.</p>
       <LoginForm next={next} />
     </div>
   );

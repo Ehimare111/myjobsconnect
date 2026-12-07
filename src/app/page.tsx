@@ -104,7 +104,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const emptyBox = (
     <div className="empty">
       <strong>{anyJobs ? "No jobs match these filters." : "No jobs posted yet."}</strong><br />
-      {anyJobs ? "Try a different keyword or clear a filter." : "Be the first employer to post, it's free."}<br /><br />
+      {anyJobs ? "Try a different keyword or clear a filter." : "Be the first employer to post a job."}<br /><br />
       <Link className="btn ghost" href={anyJobs ? "/" : "/post"}>{anyJobs ? "Clear filters" : "Post a job"}</Link>
     </div>
   );
@@ -128,7 +128,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <div className="heroX-intro" style={HERO_IMAGE ? ({ "--hero": `url(${HERO_IMAGE})` } as React.CSSProperties) : undefined}>
             <p className="eyebrow">Jobs in every industry across Nigeria</p>
           <h1 className="heroX-h"><span>Find Work.</span> <span>Build Your</span> <span className="hl">Future.</span></h1>
-          <p className="heroX-sub">New openings every day, from banking to farming. Your next job is one search away, and employers post for free.</p>
+          <p className="heroX-sub">New openings every day, from banking to farming. Your next job is one search away.</p>
           </div>
           <Form action="/" className="search glass" role="search">
             <input name="q" type="search" placeholder="Job title, company or keyword" defaultValue={q} aria-label="Keyword" />

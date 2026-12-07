@@ -36,7 +36,7 @@ export default async function Dashboard() {
         </div>
       </div>
       <p className="co">Signed in as {user.email}</p>
-      {!jobs.length && <div className="empty">You haven&apos;t posted any jobs yet.<br /><br /><Link className="btn blue" href="/post">Post your first job, free</Link></div>}
+      {!jobs.length && <div className="empty">You haven&apos;t posted any jobs yet.<br /><br /><Link className="btn blue" href="/post">Post your first job</Link></div>}
       {jobs.map((j) => {
         const mine = apps.filter((a) => a.job_id === j.id);
         const expired = new Date(j.expires_at) < new Date();

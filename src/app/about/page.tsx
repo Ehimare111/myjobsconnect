@@ -5,7 +5,7 @@ import { SUPPORT_EMAIL, SUPPORT_PHONE } from "@/lib/support";
 
 export const metadata: Metadata = {
   title: "About us",
-  description: "myjobsconnect is a job board for every industry across Nigeria, connecting job seekers with employers. Employers post jobs for free.",
+  description: "myjobsconnect is a job board for every industry across Nigeria, connecting job seekers with employers.",
   alternates: { canonical: "/about" },
 };
 
@@ -23,7 +23,7 @@ const JSON_LD = JSON.stringify({
 });
 
 const VALUES = [
-  { name: "Free for employers", text: "Employers of every size post jobs for free and receive applications straight to their inbox." },
+  { name: "Simple for employers", text: "Employers of every size post jobs in minutes and receive applications straight to their inbox." },
   { name: "Every industry, every state", text: "From banking and oil and gas to farming, teaching and healthcare, in Lagos, Abuja, Port Harcourt and beyond." },
   { name: "Safe job hunting", text: "We check listings and remove any employer that asks applicants for money. Report anything suspicious and we act on it." },
   { name: "Career support", text: "CV writing, interview past questions and career articles to help you get from application to offer." },
@@ -49,7 +49,7 @@ export default function About() {
       <p>Call or WhatsApp <a href={`tel:${tel}`}>{SUPPORT_PHONE}</a>, or email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</p>
       <div className="cta">
         <Link className="btn blue" href="/">Browse jobs</Link>
-        <Link className="btn ghost" href="/post">Post a job for free</Link>
+        <Link className="btn ghost" href="/post">Post a job</Link>
       </div>
     </div>
   );
