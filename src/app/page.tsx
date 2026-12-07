@@ -23,8 +23,8 @@ const list = (v: string | string[] | undefined) => (v === undefined ? [] : Array
 const one = (v: string | string[] | undefined) => list(v)[0] ?? "";
 
 /** The home page photo (Unsplash License: free for commercial use). Empty shows blue and yellow artwork instead. */
-const HERO_IMAGE = "https://images.unsplash.com/photo-1642929456654-f4540e3e2a85?fm=jpg&q=72&w=2400&auto=format&fit=crop";
-// Photo by Francis Odeyemi, Lagos: https://unsplash.com/photos/a-woman-sitting-at-a-table-with-a-laptop--LK4GItKS7M
+const HERO_IMAGE = "https://images.unsplash.com/photo-1653669486816-660abac02954?fm=jpg&q=92&w=3600&auto=format&fit=crop";
+// Photo by The Jopwell Collection: https://unsplash.com/photos/a-woman-standing-in-an-office-holding-a-binder-FbJhad0kwtM
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   if (!supabaseConfigured) return <SetupNotice />;

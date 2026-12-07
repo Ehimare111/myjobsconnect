@@ -291,8 +291,6 @@ footer .btn.wa{margin-top:12px;min-height:40px}
 /* Photo placement: mirror the photo so the woman sits on the right, away from the text and search */
 .heroX-bg[style]{transform:scaleX(-1);background-position:center 35%}
 
-/* Let the photo run past the bottom of the hero so anything along its bottom edge is cropped off */
-.heroX-bg[style]{inset:0 0 -14% 0}
 /* Phones: the photo sits behind the headline and intro only; the search boxes are on plain blue */
 @media(max-width:600px){
   .heroX:has(.heroX-bg[style]) .heroX-bg,.heroX:has(.heroX-bg[style])::before{display:none}
