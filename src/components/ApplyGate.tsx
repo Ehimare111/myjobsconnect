@@ -4,6 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { cleanPhone, NG_STATES } from "@/lib/jobs";
 import { joinTalent } from "@/app/talentActions";
 import WhatsAppFollow, { WHATSAPP_CHANNEL } from "@/components/WhatsAppFollow";
+import { SUPPORT_PHONE } from "@/lib/support";
+
+const PROMO_KEY = "mjc-recruit-promo";
+const PROMO_WA = `https://wa.me/${SUPPORT_PHONE.replace(/\D/g, "")}?text=${encodeURIComponent("Hello MJC Recruitment, I'm interested in your services for job seekers.")}`;
 
 export const TALENT_KEY = "mjc-talent";
 export type Talent = { name: string; email: string; phone: string; profession: string; state?: string };
@@ -25,6 +29,9 @@ export default function ApplyGate() {
   const passing = useRef(false);
   // After someone continues to a job on another site, offer the WhatsApp channel when they come back.
   const [toast, setToast] = useState(false);
+  // After the details form, once per browser session, offer MJC Recruitment's services before carrying on.
+  const [promo, setPromo] = useState<HTMLElement | null>(null);
+  const [promoClicked, setPromoClicked] = useState(false);
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -46,6 +53,41 @@ export default function ApplyGate() {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [target]);
+
+  function proceed(el: HTMLElement) {
+    if (WHATSAPP_CHANNEL && el.matches("a[target=_blank]")) setToast(true);
+    // Carry on with the original click while the browser still counts it as the visitor's own,
+    // so a link that opens in a new tab isn't blocked as a popup.
+    passing.current = true;
+    try { el.click(); } finally { passing.current = false; }
+  }
+
+  if (promo) {
+    const done = () => { const el = promo; setPromo(null); setPromoClicked(false); proceed(el); };
+    return (
+      <div className="gate-bg">
+        <div className="gate" role="dialog" aria-modal="true" aria-labelledby="promo-h">
+          <h2 id="promo-h">Want to stand out from other applicants?</h2>
+          <p className="co" style={{ margin: "6px 0 10px" }}>We are <strong>MJC Recruitment</strong>, a recruitment agency helping job seekers in Nigeria get hired. Our services:</p>
+          <ul style={{ margin: "0 0 14px", paddingLeft: 20 }}>
+            <li><strong>ATS-compliant CV revamp</strong> that gets past screening software</li>
+            <li><strong>Interview coaching</strong> to help you answer with confidence</li>
+            <li><strong>VIP job matching</strong>: we match you to roles that fit your profile</li>
+          </ul>
+          <div style={{ display: "grid", gap: 8 }}>
+            {promoClicked ? (
+              <button type="button" className="btn blue" onClick={done}>Continue to apply</button>
+            ) : (
+              <>
+                <a className="btn wa" style={{ justifyContent: "center", textAlign: "center" }} href={PROMO_WA} target="_blank" rel="noopener" onClick={() => setPromoClicked(true)}>I&apos;m interested: chat on WhatsApp</a>
+                <button type="button" className="btn ghost" onClick={done}>No thanks, continue to apply</button>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (!target) return toast ? (
     <div className="wa-toast" role="status">
@@ -70,11 +112,10 @@ export default function ApplyGate() {
     const job = el.dataset.gate || document.title;
     joinTalent({ ...t, job, jobId: el.dataset.job }).catch(() => {});
     setTarget(null);
-    if (WHATSAPP_CHANNEL && el.matches("a[target=_blank]")) setToast(true);
-    // Carry on with the original click while the browser still counts it as the visitor's own,
-    // so a link that opens in a new tab isn't blocked as a popup.
-    passing.current = true;
-    try { el.click(); } finally { passing.current = false; }
+    let seen = true;
+    try { seen = !!sessionStorage.getItem(PROMO_KEY); sessionStorage.setItem(PROMO_KEY, "1"); } catch {}
+    if (!seen) return setPromo(el);
+    proceed(el);
   }
 
   return (
