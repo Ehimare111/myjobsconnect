@@ -21,7 +21,7 @@ export default function Terms() {
         <li>We check listings, but we can&apos;t verify every employer. Never pay an employer or agent directly for a job, interview or offer.</li>
       </ul>
       <h2>Report a problem</h2>
-      <p>If a listing looks like a scam or breaks these rules, or you need help with your account, contact the myjobsconnect team. Call or WhatsApp <a href="tel:+2348058887621">{SUPPORT_PHONE}</a>, or email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. Include the link to the job if you&apos;re reporting one.</p>
+      <p>If a listing looks like a scam or breaks these rules, or you need help with your account, contact the myjobsconnect team. Call or WhatsApp <a href="tel:+2348123576183">{SUPPORT_PHONE}</a>, or email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. Include the link to the job if you&apos;re reporting one.</p>
     </div>
   );
 }

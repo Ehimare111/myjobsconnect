@@ -1,6 +1,6 @@
 import { CITIES } from "@/lib/jobs";
 
-export const SUPPORT_PHONE = "+234 805 888 7621";
+export const SUPPORT_PHONE = "+234 812 357 6183";
 export const SUPPORT_EMAIL = "ehijiekelvin@gmail.com";
 
 export const SUPPORT_MODEL = process.env.SUPPORT_MODEL || "google/gemini-2.5-flash-lite";
