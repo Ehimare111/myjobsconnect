@@ -6,6 +6,7 @@ import { getUser, supabaseConfigured } from "@/lib/supabase/server";
 import JobForm from "@/components/JobForm";
 import { postJob } from "./actions";
 import { getIndustries } from "@/lib/industries";
+import EmployerDetails from "./EmployerDetails";
 
 export const metadata: Metadata = { title: "Post a job for free", alternates: { canonical: "/post" } };
 
@@ -13,6 +14,17 @@ export default async function Post() {
   if (!supabaseConfigured) return <SetupNotice />;
   const user = await getUser();
   if (!user) redirect("/login?next=/post");
+  const meta = (user.user_metadata ?? {}) as { full_name?: string; phone?: string };
+  if (!meta.full_name || !meta.phone) {
+    return (
+      <div className="wrap form">
+        <Link className="back" href="/">← All jobs</Link>
+        <h1>Your details</h1>
+        <p style={{ marginTop: 0 }}>Before you post, tell us who you are so we can reach you about your listings.</p>
+        <EmployerDetails name={meta.full_name} phone={meta.phone} />
+      </div>
+    );
+  }
   return (
     <div className="wrap form">
       <Link className="back" href="/">← All jobs</Link>
