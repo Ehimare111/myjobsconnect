@@ -7,10 +7,11 @@ import JobForm from "@/components/JobForm";
 import { postJob } from "./actions";
 import { getIndustries } from "@/lib/industries";
 import EmployerDetails from "./EmployerDetails";
+import RecruitPopup from "@/components/RecruitPopup";
 
 export const metadata: Metadata = { title: "Post a job for free", alternates: { canonical: "/post" } };
 
-export default async function Post() {
+export default async function Post({ searchParams }: PageProps<"/post">) {
   if (!supabaseConfigured) return <SetupNotice />;
   const user = await getUser();
   if (!user) redirect("/login?next=/post");
@@ -28,6 +29,7 @@ export default async function Post() {
   return (
     <div className="wrap form">
       <Link className="back" href="/">← All jobs</Link>
+      {(await searchParams).welcome && <RecruitPopup />}
       <h1>Post a job</h1>
       <div className="free">Free to post</div>
       <p style={{ marginTop: 0 }}>Reach job seekers across Nigeria. Your listing goes live straight away.</p>

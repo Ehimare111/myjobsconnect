@@ -36,5 +36,5 @@ export async function saveEmployerDetails(_: DetailsState, form: FormData): Prom
   if (!phone) return { error: "Please enter a valid phone number, e.g. 0803 123 4567." };
   const { error } = await supabase.auth.updateUser({ data: { full_name: name, phone } });
   if (error) return { error: "We couldn't save your details. Please try again." };
-  redirect("/post");
+  redirect("/post?welcome=1");
 }
