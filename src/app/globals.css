@@ -303,3 +303,5 @@ footer .btn.wa{margin-top:12px;min-height:40px}
 }
 .pay{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;padding:12px 14px;background:var(--tint);border-radius:10px}
 .pay dt{color:var(--soft);font-size:14px}.pay dd{margin:0;font-weight:600}
+.pay-num{display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
+.copy-btn{min-height:32px;padding:4px 12px;font-size:14px;background:#fff}

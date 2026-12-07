@@ -1,4 +1,5 @@
 import Link from "next/link";
+import CopyButton from "./CopyButton";
 import { PAYMENT_ACCOUNT, POSTING_FEE, RECEIPT_PHONE } from "@/lib/support";
 
 /** Shown to a registered employer whose account hasn't been approved to post yet. */
@@ -13,7 +14,7 @@ export default function PaymentWall({ email, name }: { email: string; name: stri
         <p className="co" style={{ margin: "6px 0 12px" }}>To post jobs on myjobsconnect, pay a one-time fee of <strong>{POSTING_FEE}</strong> to:</p>
         <dl className="pay">
           {PAYMENT_ACCOUNT.bank && <><dt>Bank</dt><dd>{PAYMENT_ACCOUNT.bank}</dd></>}
-          <dt>Account number</dt><dd><strong>{PAYMENT_ACCOUNT.number}</strong></dd>
+          <dt>Account no.</dt><dd className="pay-num"><strong>{PAYMENT_ACCOUNT.number}</strong> <CopyButton text={PAYMENT_ACCOUNT.number} /></dd>
           <dt>Account name</dt><dd>{PAYMENT_ACCOUNT.name}</dd>
           <dt>Amount</dt><dd>{POSTING_FEE}</dd>
         </dl>
