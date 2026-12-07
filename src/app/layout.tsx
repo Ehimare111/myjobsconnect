@@ -5,6 +5,9 @@ import { getUser, isAdmin } from "@/lib/supabase/server";
 import SupportChat from "@/components/SupportChat";
 import SiteMenu from "@/components/SiteMenu";
 import SiteAnalytics from "@/components/SiteAnalytics";
+
+/** Google Analytics measurement ID, only if it looks like G-XXXX. */
+const GA_ID = /^G-[A-Z0-9]+$/i.test((process.env.GA_MEASUREMENT_ID || "").trim()) ? (process.env.GA_MEASUREMENT_ID || "").trim() : "";
 import ApplyGate from "@/components/ApplyGate";
 import WhatsAppFollow from "@/components/WhatsAppFollow";
 import "./globals.css";
@@ -36,6 +39,17 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const admin = user ? await isAdmin() : false;
   return (
     <html lang="en-NG" className={archivo.variable}>
+      {GA_ID && (
+        <head>
+          {/* Google tag, in the page itself so Google can detect it. The owner's browser (marked in Admin) is opted out. */}
+          <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} />
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `try{if(localStorage.getItem("mjc-no-track"))window["ga-disable-${GA_ID}"]=true}catch(e){}window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","${GA_ID}");`,
+            }}
+          />
+        </head>
+      )}
       <body>
         <header className="top">
           <div className="wrap">
@@ -75,7 +89,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <div className="wrap" style={{ marginTop: 22, fontSize: 13 }}>© {new Date().getFullYear()} myjobsconnect. Never pay an employer or agent directly to get a job.</div>
         </footer>
         <SupportChat />
-        <SiteAnalytics gaId={process.env.GA_MEASUREMENT_ID || ""} />
+        <SiteAnalytics />
         <ApplyGate />
       </body>
     </html>
