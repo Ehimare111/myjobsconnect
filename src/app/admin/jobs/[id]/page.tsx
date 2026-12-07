@@ -50,9 +50,9 @@ export default async function EditJob({ params, searchParams }: PageProps<"/admi
           <AdminShare {...shareProps} />
         </div>
         <StatusButtons job={job} back />
-        <h2 style={{ fontSize: 18, marginBottom: 6 }}>Applicants ({people.length})</h2>
+        <h2 style={{ fontSize: 18, marginBottom: 6 }}>Data submissions ({people.length})</h2>
         <p className="co" style={{ margin: "0 0 6px" }}>
-          People who left their details when clicking Apply on this job ({clickCount ?? 0} data submission{clickCount === 1 ? "" : "s"}), newest first.
+          People who left their details when clicking Apply on this job, newest first ({clickCount ?? 0} click{clickCount === 1 ? "" : "s"} in total).
           {people.length > 0 && <> <a href={`/admin/jobs/${job.id}/applicants`}>Download CSV</a></>}
         </p>
         {!people.length && <p className="co">No one yet.</p>}
