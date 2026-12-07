@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SUPPORT_EMAIL, SUPPORT_PHONE } from "@/lib/support";
 
-export const metadata: Metadata = { title: "Terms and posting rules" };
+export const metadata: Metadata = { title: "Terms and posting rules", alternates: { canonical: "/terms" } };
 
 export default function Terms() {
   return (

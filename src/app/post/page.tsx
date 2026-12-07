@@ -7,7 +7,7 @@ import JobForm from "@/components/JobForm";
 import { postJob } from "./actions";
 import { getIndustries } from "@/lib/industries";
 
-export const metadata: Metadata = { title: "Post a job for free" };
+export const metadata: Metadata = { title: "Post a job for free", alternates: { canonical: "/post" } };
 
 export default async function Post() {
   if (!supabaseConfigured) return <SetupNotice />;
