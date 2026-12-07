@@ -28,6 +28,7 @@ export async function saveJob(_: FormState, form: FormData): Promise<FormState> 
     return { ok: "Changes saved." };
   }
   const { data, error } = await supabase.from("jobs").insert({ ...parsed.fields, employer_id: user.id }).select("id").single();
+  if (error?.code === "42501") return { error: "Your account hasn't been activated to post jobs yet. Pay the posting fee and ask the site owner to approve your account." };
   if (error) return { error: "Couldn't publish the job. Please try again." };
   refresh();
   pingIndexNow([`/jobs/${data.id}`, "/"]);

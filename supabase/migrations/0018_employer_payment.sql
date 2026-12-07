@@ -1,4 +1,5 @@
--- Employers must be approved (after paying the posting fee) before they can post jobs. Admins can always post.
+-- Employers (other admins included) must be approved, after paying the posting fee, before they can post jobs.
+-- Only the site owner's account is exempt.
 create table if not exists public.employer_approvals (
   user_id uuid primary key references auth.users (id) on delete cascade,
   approved_at timestamptz not null default now(),
@@ -11,15 +12,19 @@ create policy "read own approval" on public.employer_approvals for select
 
 create or replace function public.is_approved_employer() returns boolean
 language sql stable security definer set search_path = '' as $$
-  select public.is_admin() or exists (select 1 from public.employer_approvals a where a.user_id = (select auth.uid()));
+  select (select auth.uid()) = 'a2964056-e451-4dff-9474-e5d021225926'::uuid
+      or exists (select 1 from public.employer_approvals a where a.user_id = (select auth.uid()));
 $$;
 revoke execute on function public.is_approved_employer() from public, anon;
 grant execute on function public.is_approved_employer() to authenticated;
 
--- Only approved employers can post.
+-- Only approved employers can post, from the site or from Admin.
 drop policy if exists "post own jobs" on public.jobs;
 create policy "post own jobs" on public.jobs for insert
   with check (employer_id = (select auth.uid()) and status = 'live' and (select public.is_approved_employer()));
+drop policy if exists "admins post jobs" on public.jobs;
+create policy "admins post jobs" on public.jobs for insert
+  with check ((select public.is_admin()) and employer_id = (select auth.uid()) and (select public.is_approved_employer()));
 
 create or replace function public.admin_set_approved(target uuid, approve boolean) returns void
 language plpgsql security definer set search_path = '' as $$
@@ -50,7 +55,8 @@ begin
            (select count(*) from public.jobs j where j.employer_id = u.id),
            u.raw_user_meta_data ->> 'full_name',
            u.raw_user_meta_data ->> 'phone',
-           exists (select 1 from public.employer_approvals e where e.user_id = u.id)
+           u.id = 'a2964056-e451-4dff-9474-e5d021225926'::uuid
+             or exists (select 1 from public.employer_approvals e where e.user_id = u.id)
     from auth.users u
     order by u.created_at desc;
 end $$;
