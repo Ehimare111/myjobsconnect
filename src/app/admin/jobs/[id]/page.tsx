@@ -8,6 +8,7 @@ import { requireAdmin } from "@/lib/admin";
 import { saveJob } from "../../actions";
 import StatusButtons from "../../StatusButtons";
 import { getIndustries } from "@/lib/industries";
+import { jobApplicants } from "@/lib/jobApplicants";
 
 type Application = { id: string; name: string; email: string; phone: string | null; note: string | null; cv_path: string; created_at: string };
 
@@ -21,6 +22,8 @@ export default async function EditJob({ params, searchParams }: PageProps<"/admi
   const { data: appsData } = await supabase.from("applications").select("*").eq("job_id", id).order("created_at", { ascending: false });
   const apps = (appsData ?? []) as Application[];
   const { count: clickCount } = await supabase.from("talent_applies").select("id", { count: "exact", head: true }).eq("job_id", id);
+  const people = await jobApplicants(supabase, id);
+  const when = (iso: string) => new Date(iso).toLocaleString("en-GB", { timeZone: "Africa/Lagos", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const signed = apps.length ? (await supabase.storage.from("cvs").createSignedUrls(apps.map((a) => a.cv_path), 3600)).data ?? [] : [];
   const cvUrl = new Map(signed.map((s) => [s.path, s.signedUrl]));
   const created = (await searchParams).created;
@@ -47,7 +50,23 @@ export default async function EditJob({ params, searchParams }: PageProps<"/admi
           <AdminShare {...shareProps} />
         </div>
         <StatusButtons job={job} back />
-        <p style={{ margin: "0 0 10px" }}><strong>{clickCount ?? 0}</strong> Data submissions. See who in <Link href="/admin/talent">Applicants list</Link>.</p>
+        <h2 style={{ fontSize: 18, marginBottom: 6 }}>Applicants ({people.length})</h2>
+        <p className="co" style={{ margin: "0 0 6px" }}>
+          People who left their details when clicking Apply on this job ({clickCount ?? 0} data submission{clickCount === 1 ? "" : "s"}), newest first.
+          {people.length > 0 && <> <a href={`/admin/jobs/${job.id}/applicants`}>Download CSV</a></>}
+        </p>
+        {!people.length && <p className="co">No one yet.</p>}
+        {people.length > 0 && (
+          <div style={{ maxHeight: 480, overflowY: "auto", marginBottom: 18 }}>
+            {people.map((p) => (
+              <div key={p.email} style={{ borderTop: "1px solid var(--line)", padding: "8px 0" }}>
+                <strong>{p.name}</strong> <span className="co">· {p.profession}{p.state ? ` · ${p.state}` : ""}</span>
+                <div><a href={`mailto:${p.email}`}>{p.email}</a> · <a href={`tel:${p.phone.replace(/[^\d+]/g, "")}`}>{p.phone}</a></div>
+                <div className="co" style={{ fontSize: 13 }}>{when(p.last)}{p.times > 1 ? ` · clicked Apply ${p.times} times` : ""}</div>
+              </div>
+            ))}
+          </div>
+        )}
         <h2 style={{ fontSize: 18, marginBottom: 6 }}>Email applications ({apps.length})</h2>
         {!apps.length && <p className="co">{job.apply_url ? "This job is link-only: people apply on the employer's website, so applications aren't sent here. Data submissions above show the interest." : "No applications yet."}</p>}
         {apps.map((a) => (
