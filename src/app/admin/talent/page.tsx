@@ -2,14 +2,14 @@ import { requireAdmin } from "@/lib/admin";
 import { addDays, lagosDay } from "@/lib/jobs";
 
 type Apply = { job: string | null; created_at: string };
-type Row = { id: number; name: string; email: string; phone: string; profession: string; last_job: string | null; clicks: number; updated_at: string; talent_applies?: Apply[] };
+type Row = { id: number; name: string; email: string; phone: string; profession: string; state?: string | null; last_job: string | null; clicks: number; updated_at: string; talent_applies?: Apply[] };
 const COLS = "id, name, email, phone, profession, last_job, clicks, updated_at";
 
 export default async function Talent() {
   const { supabase } = await requireAdmin();
   const list = (cols: string) => supabase.from("talent").select(cols).order("updated_at", { ascending: false }).order("created_at", { ascending: false, referencedTable: "talent_applies" }).limit(500);
-  const [first, { count }] = await Promise.all([
-    list(`${COLS}, talent_applies(job, created_at)`),
+  const [withState, { count }] = await Promise.all([
+    list(`${COLS}, state, talent_applies(job, created_at)`),
     supabase.from("talent").select("id", { count: "exact", head: true }),
   ]);
   // Daily counts, by Lagos calendar day, for today and the 6 days before. Resets at midnight Lagos time.
@@ -21,7 +21,8 @@ export default async function Talent() {
     return { day: d, people: new Set(rowsForDay.map((a) => a.talent_id)).size, applies: rowsForDay.length };
   });
   const dayName = (d: string, i: number) => i === 0 ? "Today" : i === 1 ? "Yesterday" : new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
-  // Before the history SQL (0014) is run, fall back to the list without history.
+  // Before the state SQL (0016) is run, fall back to the list without the state; before 0014, without history.
+  const first = withState.error ? await list(`${COLS}, talent_applies(job, created_at)`) : withState;
   const { data, error } = first.error ? await supabase.from("talent").select(COLS).order("updated_at", { ascending: false }).limit(500) : first;
   const rows = (data ?? []) as unknown as Row[];
   const when = (iso: string) => new Date(iso).toLocaleString("en-GB", { timeZone: "Africa/Lagos", day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" });
@@ -51,7 +52,7 @@ export default async function Talent() {
       {error && <p className="err">Couldn&apos;t load the list. Has the applicants list SQL (0013) been run?</p>}
       {rows.length > 0 ? (
         <table className="table">
-          <thead><tr><th>Last seen</th><th>Name</th><th>Email</th><th>Phone</th><th>Profession</th><th>Jobs applied for (newest first)</th></tr></thead>
+          <thead><tr><th>Last seen</th><th>Name</th><th>Email</th><th>Phone</th><th>Profession</th><th>State</th><th>Jobs applied for (newest first)</th></tr></thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.id}>
@@ -59,6 +60,7 @@ export default async function Talent() {
                 <td><a href={`mailto:${r.email}`}>{r.email}</a></td>
                 <td><a href={`tel:${r.phone.replace(/[^\d+]/g, "")}`}>{r.phone}</a></td>
                 <td>{r.profession}</td>
+                <td>{r.state || "–"}</td>
                 <td>
                   {r.talent_applies?.length ? (
                     <details>

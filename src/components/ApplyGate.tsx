@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { cleanPhone } from "@/lib/jobs";
+import { cleanPhone, NG_STATES } from "@/lib/jobs";
 import { joinTalent } from "@/app/talentActions";
 import WhatsAppFollow, { WHATSAPP_CHANNEL } from "@/components/WhatsAppFollow";
 
 export const TALENT_KEY = "mjc-talent";
-export type Talent = { name: string; email: string; phone: string; profession: string };
+export type Talent = { name: string; email: string; phone: string; profession: string; state?: string };
+const STATE_OPTIONS = [...NG_STATES, "Outside Nigeria"];
 
 /** The details a job seeker gave the first time they clicked Apply, if any. */
 export function savedTalent(): Talent | null {
@@ -15,7 +16,7 @@ export function savedTalent(): Talent | null {
 
 /**
  * Every time a visitor clicks an Apply button or link marked data-gate (our jobs and partner
- * jobs), ask for their name, email, phone and profession, save them, then carry on with the
+ * jobs), ask for their name, email, phone, profession and state, save them, then carry on with the
  * click. Returning visitors see their last details filled in, so they just confirm or update.
  */
 export default function ApplyGate() {
@@ -58,11 +59,12 @@ export default function ApplyGate() {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const v = (k: string) => String(f.get(k) ?? "").trim();
-    const t: Talent = { name: v("name"), email: v("email"), phone: v("phone"), profession: v("profession") };
+    const t: Talent = { name: v("name"), email: v("email"), phone: v("phone"), profession: v("profession"), state: v("state") };
     if (t.name.length < 2) return setError("Please enter your full name.");
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(t.email)) return setError("Please enter a valid email address.");
     if (!cleanPhone(t.phone)) return setError("Please enter a valid phone number, e.g. 0803 123 4567.");
     if (t.profession.length < 2) return setError("Please enter your profession.");
+    if (!STATE_OPTIONS.includes(t.state ?? "")) return setError("Please choose your state of residence.");
     try { localStorage.setItem(TALENT_KEY, JSON.stringify(t)); } catch {}
     const el = target!;
     const job = el.dataset.gate || document.title;
@@ -86,6 +88,12 @@ export default function ApplyGate() {
           <div className="fld"><label htmlFor="g-email">Email *</label><input id="g-email" name="email" type="email" required maxLength={120} autoComplete="email" defaultValue={me?.email} /></div>
           <div className="fld"><label htmlFor="g-phone">Phone / WhatsApp *</label><input id="g-phone" name="phone" type="tel" required maxLength={20} autoComplete="tel" placeholder="0803 123 4567" defaultValue={me?.phone} /></div>
           <div className="fld"><label htmlFor="g-prof">Profession *</label><input id="g-prof" name="profession" required maxLength={80} placeholder="e.g. Pharmacist, Accountant, Teacher" autoComplete="organization-title" defaultValue={me?.profession} /></div>
+          <div className="fld"><label htmlFor="g-state">State of residence *</label>
+            <select id="g-state" name="state" required defaultValue={me?.state && STATE_OPTIONS.includes(me.state) ? me.state : ""}>
+              <option value="" disabled>Choose your state</option>
+              {STATE_OPTIONS.map((s) => <option key={s} value={s}>{s === "FCT" ? "FCT (Abuja)" : s}</option>)}
+            </select>
+          </div>
           {error && <p className="err" role="alert">{error}</p>}
           <button className="btn blue" type="submit">Continue to apply</button>
           <p className="note">We may contact you about jobs that match your profession. See our <Link href="/privacy">privacy policy</Link>.</p>
