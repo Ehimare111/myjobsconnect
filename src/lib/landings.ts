@@ -100,7 +100,33 @@ export const LANDINGS: Record<string, LandingConfig> = {
       { q: "Where are most jobs in Lagos located?", a: "Many offices are in Victoria Island, Ikoyi, Lekki and Ikeja, with factories and logistics around Apapa, Agbara, Ikorodu and Ojota. Each listing shows its exact location where the employer has given it." },
       FREE_FAQ,
     ],
-    related: ["jobs-in-abuja", "jobs-in-port-harcourt", "bank-jobs-in-nigeria", "graduate-trainee-jobs", "remote-jobs-in-nigeria"],
+    related: ["jobs-in-victoria-island", "jobs-in-abuja", "jobs-in-port-harcourt", "bank-jobs-in-nigeria", "graduate-trainee-jobs", "remote-jobs-in-nigeria"],
+  },
+
+  "jobs-in-victoria-island": {
+    h1: "Jobs in Victoria Island, Lagos {year}",
+    label: "Victoria Island jobs",
+    description: "Latest jobs in Victoria Island (VI), Lagos: banking, oil and gas, consulting, tech, law, admin and hospitality roles. Updated daily.",
+    intro: "The latest vacancies in Victoria Island, Lagos, home to the head offices of many banks, oil and gas companies, consulting and law firms, embassies, tech companies and hotels. Updated every day.",
+    jobFilter: "town.ilike.%victoria island%,street_address.ilike.%victoria island%,title.ilike.%victoria island%,description.ilike.%victoria island%",
+    partner: { keywords: "", location: "Victoria Island, Lagos" },
+    tips: {
+      title: "Getting a job in Victoria Island",
+      intro: "VI employers are often corporate head offices with structured hiring, and they see a lot of applicants. To stand out:",
+      items: [
+        { strong: "Plan your commute.", text: "Getting to VI from the Mainland can take hours. Check the office address and the working hours, and be ready to explain how you'll get there on time." },
+        { strong: "Present a polished CV.", text: "Corporate recruiters skim quickly, so keep it to two pages with your strongest results at the top.", link: CV },
+        { strong: "Dress and prepare for corporate interviews.", text: "Read up on the company, its recent news and its clients before you go." },
+        NEVER_PAY,
+      ],
+    },
+    faqs: [
+      { q: "What kinds of companies are in Victoria Island?", a: "Banks and financial firms, oil and gas companies, consulting, law and accounting firms, embassies and consulates, tech companies, hotels and restaurants." },
+      { q: "Is VI the same as Lagos Island?", a: "No. Victoria Island is next to Lagos Island and Ikoyi, but it is a separate area. Many listings also mention nearby Ikoyi, Oniru and Lekki Phase 1." },
+      { q: "Are there entry-level jobs in Victoria Island?", a: "Yes. Front desk, customer service, admin, sales, hospitality and graduate trainee roles regularly open in VI." },
+      FREE_FAQ,
+    ],
+    related: ["jobs-in-lagos", "bank-jobs-in-nigeria", "oil-and-gas-jobs-in-nigeria", "graduate-trainee-jobs", "nysc-jobs"],
   },
 
   "jobs-in-abuja": {
@@ -158,7 +184,7 @@ export const LANDINGS: Record<string, LandingConfig> = {
     label: "NYSC / corper jobs",
     description: "Jobs open to NYSC corps members and recent NYSC graduates in Nigeria: graduate trainee programmes, entry-level roles and places of primary assignment.",
     intro: "Jobs and programmes open to serving corps members and those who have just finished NYSC, from graduate trainee schemes to entry-level roles that welcome corpers. Updated every day.",
-    jobFilter: "title.ilike.%nysc%,title.ilike.%corper%,title.ilike.%corps member%,description.ilike.%corps member%",
+    jobFilter: "title.ilike.%nysc%,title.ilike.%corper%,title.ilike.%corps member%,description.ilike.%corps member%,description.ilike.%nysc%",
     partner: { keywords: "NYSC", location: "Nigeria" },
     tips: {
       title: "Making the most of your service year",
