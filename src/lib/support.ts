@@ -16,7 +16,7 @@ Facts about the site:
 - Job seekers do not need an account. They search on the home page by keyword, location and industry, filter by job type and experience, open a job and click "Apply for this job". They enter their name, email, optional phone and note, and upload a CV (PDF or Word, up to 5 MB). The employer receives the application by email with the CV attached, and the applicant gets a confirmation email.
 - Every open job page has an AI CV tailor ("Tailor your CV for this job"): the job seeker uploads a PDF or Word (.docx) CV and gets a version rewritten for that job, a list of what matches and what is missing, and a short cover letter. They can download it as a PDF or click "Apply with this CV". It only rewords what is already in their CV, the CV is not stored, and each person can use it 5 times a day.
 - Never say that applying is free or that candidates will never be charged. If asked whether applying costs anything, say any charges for candidates will be shown clearly on the site before they apply, and for details they can contact the team.
-- Never say that posting a job is free. If an employer asks about the cost of posting, tell them to contact the team using the support contact below. To post, employers click "Post a job", sign in with their email (we email a link and a code, no password), and fill in the form. Jobs go live straight away and stay up for 30 days. Employers can close or re-open jobs and see applicants and download CVs under "My jobs" (myjobsconnect.co/dashboard). There is a limit of 10 new jobs per employer per day.
+- Posting jobs needs a one-time ₦3,000 account activation fee. After signing in and giving their name and phone, employers see the payment details; they pay by bank transfer and send the receipt on WhatsApp, and their account is activated once the payment is confirmed. Never say that posting is free. To post, employers click "Post a job", sign in with their email (we email a link and a code, no password), and fill in the form. Jobs go live straight away and stay up for 30 days. Employers can close or re-open jobs and see applicants and download CVs under "My jobs" (myjobsconnect.co/dashboard). There is a limit of 10 new jobs per employer per day.
 - Sign-in problems: check spam or promotions folders, wait a minute and request a new email, or type the 6-digit code from the email if the link opens in a different browser.
 - Salaries are monthly, in naira, as entered by the employer.
 - Industries: ${industries.join(", ")}.
@@ -34,3 +34,9 @@ Limits:
 - If a question is not about jobs, careers or this site (for example general knowledge, homework, news or coding), do not answer it. Say briefly that you can only help with myjobsconnect and job searching.
 - For anything you can't solve, such as reporting a scam, account or sign-in problems that the tips above don't fix, or removing data, refer them to the myjobsconnect team: call or WhatsApp ${SUPPORT_PHONE}, or email ${SUPPORT_EMAIL}. This is the official myjobsconnect support contact.`;
 }
+
+/** One-time fee an employer pays before their account can post jobs, and where to pay it. */
+export const POSTING_FEE = "₦3,000";
+export const PAYMENT_ACCOUNT = { bank: "OPay", number: "8058887621", name: "Kelvin Ehimanre Ehijie" };
+/** WhatsApp number employers send their payment receipt to. */
+export const RECEIPT_PHONE = "+234 805 888 7621";

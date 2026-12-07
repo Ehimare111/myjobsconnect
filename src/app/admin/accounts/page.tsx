@@ -3,7 +3,7 @@ import { daysAgo } from "@/lib/jobs";
 import { requireAdmin } from "@/lib/admin";
 import { accountAction } from "../actions";
 
-type Account = { id: string; email: string; created_at: string; last_sign_in_at: string | null; banned: boolean; is_admin: boolean; job_count: number; full_name?: string | null; phone?: string | null };
+type Account = { id: string; email: string; created_at: string; last_sign_in_at: string | null; banned: boolean; is_admin: boolean; job_count: number; full_name?: string | null; phone?: string | null; approved?: boolean };
 
 export default async function Accounts({ searchParams }: PageProps<"/admin/accounts">) {
   const { supabase, user } = await requireAdmin();
@@ -20,17 +20,18 @@ export default async function Accounts({ searchParams }: PageProps<"/admin/accou
   return (
     <>
       <h1>Accounts</h1>
-      <p className="co">Everyone who has signed in to post jobs. Job seekers don&apos;t need accounts, so they aren&apos;t listed here. Employers give their name and phone before posting their first job.</p>
+      <p className="co">Everyone who has signed in to post jobs. Job seekers don&apos;t need accounts, so they aren&apos;t listed here. Employers give their name and phone, then pay the posting fee and send their receipt on WhatsApp. Once you&apos;ve confirmed the payment, click Approve to post on their account.</p>
       {(err || error) && <p className="err" role="alert">{typeof err === "string" ? err : "Couldn't load accounts."}</p>}
       <div className="scroll">
         <table className="table stack">
-          <thead><tr><th>Email</th><th>Name</th><th>Phone</th><th>Role</th><th>Jobs</th><th>Joined</th><th>Last sign-in</th><th>Actions</th></tr></thead>
+          <thead><tr><th>Email</th><th>Name</th><th>Phone</th><th>Can post</th><th>Role</th><th>Jobs</th><th>Joined</th><th>Last sign-in</th><th>Actions</th></tr></thead>
           <tbody>
             {accounts.map((a) => (
               <tr key={a.id}>
                 <td data-l="Email"><strong>{a.email}</strong>{a.id === user.id && <span className="co"> (you)</span>}</td>
                 <td data-l="Name">{a.full_name || "–"}</td>
                 <td data-l="Phone">{a.phone ? <a href={`tel:${a.phone.replace(/[^\d+]/g, "")}`}>{a.phone}</a> : "–"}</td>
+                <td data-l="Can post">{a.is_admin || a.approved ? <span className="status live">Yes</span> : a.approved === false ? <span className="status">Not paid</span> : "–"}</td>
                 <td data-l="Role">{a.banned ? <span className="status">Banned</span> : a.is_admin ? <span className="status live">Admin</span> : "Employer"}</td>
                 <td data-l="Jobs"><a href={`/admin?q=${encodeURIComponent(a.email)}`}>{a.job_count}</a></td>
                 <td data-l="Joined" style={{ whiteSpace: "nowrap" }}>{daysAgo(a.created_at)}</td>
@@ -38,6 +39,8 @@ export default async function Accounts({ searchParams }: PageProps<"/admin/accou
                 <td data-l="Actions">
                   {a.id !== user.id && (
                     <div className="acts">
+                      {!a.is_admin && a.approved === false && btn(a, "approve", "Approve to post", `Confirm ${a.email} has paid and can post jobs?`)}
+                      {!a.is_admin && a.approved && btn(a, "unapprove", "Remove posting access", `Stop ${a.email} from posting new jobs?`)}
                       {a.banned ? btn(a, "unban", "Unban") : btn(a, "ban", "Ban", `Ban ${a.email}? They'll be signed out and their live jobs hidden.`)}
                       {a.is_admin ? btn(a, "remove_admin", "Remove admin") : btn(a, "make_admin", "Make admin", `Give ${a.email} full admin access?`)}
                       {btn(a, "delete", "Delete", `Delete ${a.email} and all their jobs and applications? This can't be undone.`)}

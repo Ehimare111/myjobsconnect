@@ -73,6 +73,8 @@ export async function accountAction(form: FormData) {
     op === "unban" ? supabase.rpc("admin_set_banned", { target, ban: false }) :
     op === "make_admin" ? supabase.rpc("admin_set_admin", { target, make_admin: true }) :
     op === "remove_admin" ? supabase.rpc("admin_set_admin", { target, make_admin: false }) :
+    op === "approve" ? supabase.rpc("admin_set_approved", { target, approve: true }) :
+    op === "unapprove" ? supabase.rpc("admin_set_approved", { target, approve: false }) :
     op === "delete" ? supabase.rpc("admin_delete_user", { target }) : null;
   if (call) {
     const { error } = await call;

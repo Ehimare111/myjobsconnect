@@ -7,11 +7,12 @@ import JobForm from "@/components/JobForm";
 import { postJob } from "./actions";
 import { getIndustries } from "@/lib/industries";
 import EmployerDetails from "./EmployerDetails";
-import RecruitPopup from "@/components/RecruitPopup";
+import PaymentWall from "./PaymentWall";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Post a job", alternates: { canonical: "/post" } };
 
-export default async function Post({ searchParams }: PageProps<"/post">) {
+export default async function Post() {
   if (!supabaseConfigured) return <SetupNotice />;
   const user = await getUser();
   if (!user) redirect("/login?next=/post");
@@ -26,10 +27,20 @@ export default async function Post({ searchParams }: PageProps<"/post">) {
       </div>
     );
   }
+  // Employers pay a one-time fee before they can post. Before the payment SQL (0018) is run, everyone can post.
+  const { data: approved, error: approvalError } = await (await createClient()).rpc("is_approved_employer");
+  if (!approvalError && approved !== true) {
+    return (
+      <div className="wrap form">
+        <Link className="back" href="/">← All jobs</Link>
+        <h1>Post a job</h1>
+        <PaymentWall email={user.email ?? ""} name={meta.full_name} />
+      </div>
+    );
+  }
   return (
     <div className="wrap form">
       <Link className="back" href="/">← All jobs</Link>
-      {(await searchParams).welcome && <RecruitPopup />}
       <h1>Post a job</h1>
       <p style={{ marginTop: 0 }}>Reach job seekers across Nigeria. Your listing goes live straight away.</p>
       <JobForm action={postJob} industries={await getIndustries()} email={user.email ?? ""} submitLabel="Publish job" pendingLabel="Publishing…"
