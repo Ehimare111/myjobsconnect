@@ -14,6 +14,7 @@ export default function Privacy() {
         <li><strong>Past question downloads:</strong> the name, email and phone number you enter to download a file.</li>
         <li><strong>CV tailor:</strong> the CV you upload is read once by our AI provider to create your tailored version and is not saved on our site.</li>
         <li><strong>Visitor statistics:</strong> we use Vercel Web Analytics to count page visits. It doesn&apos;t use cookies and doesn&apos;t identify you personally.</li>
+        {process.env.NEXT_PUBLIC_GA_ID && <li><strong>Google Analytics:</strong> we also use Google Analytics to understand how visitors use the site. It sets cookies and Google receives your IP address and browsing activity on our pages. You can opt out with Google&apos;s <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer">opt-out browser add-on</a>.</li>}
         <li>We don&apos;t sell personal data, and we don&apos;t show advertising based on it.</li>
         <li>You can ask us to delete your data at any time.</li>
       </ul>
