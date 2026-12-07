@@ -26,7 +26,7 @@ export async function GET() {
     const list = r.talent_applies as { job: string | null }[] | undefined;
     return list?.length ? list.map((a) => a.job).filter(Boolean).join("; ") : [r.last_job, r.first_job].filter((v, i, a) => v && a.indexOf(v) === i).join("; ");
   };
-  const csv = [["First seen", "Last seen", "Name", "Email", "Phone", "Profession", "State", "Times applied", "Jobs applied for (newest first)"],
+  const csv = [["First seen", "Last seen", "Name", "Email", "Phone", "Profession", "State of residence", "Times applied", "Jobs applied for (newest first)"],
     ...rows.map((r) => [r.created_at, r.updated_at, r.name, r.email, r.phone, r.profession, r.state, (r.talent_applies as unknown[] | undefined)?.length ?? r.clicks, jobs(r)])]
     .map((r) => r.map(cell).join(",")).join("\r\n");
   return new Response("﻿" + csv, {

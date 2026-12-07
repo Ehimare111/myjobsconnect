@@ -52,7 +52,7 @@ export default async function Talent() {
       {error && <p className="err">Couldn&apos;t load the list. Has the applicants list SQL (0013) been run?</p>}
       {rows.length > 0 ? (
         <table className="table">
-          <thead><tr><th>Last seen</th><th>Name</th><th>Email</th><th>Phone</th><th>Profession</th><th>State</th><th>Jobs applied for (newest first)</th></tr></thead>
+          <thead><tr><th>Last seen</th><th>Name</th><th>Email</th><th>Phone</th><th>Profession</th><th>State of residence</th><th>Jobs applied for (newest first)</th></tr></thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.id}>
