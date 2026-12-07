@@ -75,7 +75,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           <div className="wrap" style={{ marginTop: 22, fontSize: 13 }}>© {new Date().getFullYear()} myjobsconnect. Never pay an employer or agent directly to get a job.</div>
         </footer>
         <SupportChat />
-        <SiteAnalytics />
+        <SiteAnalytics gaId={process.env.GA_MEASUREMENT_ID || ""} />
         <ApplyGate />
       </body>
     </html>

@@ -4,11 +4,9 @@ import { Analytics } from "@vercel/analytics/next";
 
 const KEY = "mjc-no-track";
 
-/** Google Analytics measurement ID (G-...), set in Vercel. Empty means Google Analytics is off. */
-export const GA_ID = (process.env.NEXT_PUBLIC_GA_ID || "").trim();
-
-/** Loads Google Analytics, unless this is the owner's browser. */
-function GoogleAnalytics() {
+/** Loads Google Analytics (measurement ID G-...), unless this is the owner's browser. */
+function GoogleAnalytics({ id }: { id: string }) {
+  const GA_ID = id.trim();
   useEffect(() => {
     if (!/^G-[A-Z0-9]+$/i.test(GA_ID)) return;
     try { if (localStorage.getItem(KEY)) return; } catch {}
@@ -21,16 +19,16 @@ function GoogleAnalytics() {
     const s = document.createElement("script");
     s.id = "ga-src"; s.async = true; s.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
     document.head.appendChild(s);
-  }, []);
+  }, [GA_ID]);
   return null;
 }
 
 /** Vercel Web Analytics and Google Analytics, skipping any browser where the admin has opened the admin pages. */
-export default function SiteAnalytics() {
+export default function SiteAnalytics({ gaId = "" }: { gaId?: string }) {
   return (
     <>
       <Analytics beforeSend={(e) => { try { if (localStorage.getItem(KEY)) return null; } catch {} return e; }} />
-      <GoogleAnalytics />
+      <GoogleAnalytics id={gaId} />
     </>
   );
 }
