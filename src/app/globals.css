@@ -170,6 +170,8 @@ footer a:hover{color:#fff}
 .article blockquote{margin:16px 0;padding:4px 16px;border-left:4px solid var(--blue2);color:var(--soft)}
 .promo{margin-top:32px;border:1.5px solid var(--line);border-radius:12px;padding:16px;background:var(--tint)}
 @media(max-width:600px){.svc{grid-template-columns:minmax(0,1fr)}.smenu-btn{padding:0 12px}}
+/* Phones: the Resources button can wrap to the left of the header, so pin the menu to the full header width instead of the button's right edge */
+@media(max-width:600px){nav{position:relative}.smenu{position:static}.smenu-list{left:0;right:0;width:auto;top:calc(100% - 6px)}.smenu-list strong,.smenu-list span{overflow-wrap:anywhere}}
 /* Block format for write-ups: justified paragraphs, no indents, a space between paragraphs */
 .article p,.article li,.article blockquote{text-align:justify;text-justify:inter-word;hyphens:auto;-webkit-hyphens:auto;text-indent:0}
 .article p{margin:0 0 1.1em}
