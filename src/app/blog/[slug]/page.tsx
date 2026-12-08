@@ -3,8 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Markdown from "@/components/Markdown";
 import PdfDownload from "@/components/PdfDownload";
+import ShareJob from "@/components/ShareJob";
 import { SITE_URL } from "@/lib/jobPosting";
-import { CATEGORIES, postDate, postImages, summary } from "@/lib/posts";
+import { CATEGORIES, postDate, postImages, postShareSummary, summary } from "@/lib/posts";
 import { publishedPost } from "@/lib/postsData";
 
 export const revalidate = 300;
@@ -13,12 +14,16 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
   const post = await publishedPost((await params).slug);
   if (!post) return {};
   const description = summary(post);
-  const images = postImages(post.body, SITE_URL);
+  const shareDescription = summary(post, 200);
+  const found = postImages(post.body, SITE_URL);
+  // Previews when the article is shared on WhatsApp, Facebook, LinkedIn and X; the logo stands in when a post has no picture.
+  const images = found.length ? found : [`${SITE_URL}/logo.png`];
   return {
     title: post.title,
     description,
     alternates: { canonical: `/blog/${post.slug}` },
-    openGraph: { type: "article", title: post.title, description, url: `${SITE_URL}/blog/${post.slug}`, publishedTime: post.published_at ?? undefined, modifiedTime: post.updated_at, ...(images.length ? { images } : {}) },
+    openGraph: { type: "article", siteName: "myjobsconnect", title: post.title, description: shareDescription, url: `${SITE_URL}/blog/${post.slug}`, publishedTime: post.published_at ?? undefined, modifiedTime: post.updated_at, images },
+    twitter: { card: found.length ? "summary_large_image" : "summary", title: post.title, description: shareDescription, images },
   };
 }
 
@@ -27,6 +32,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
   if (!post) notFound();
   const cat = CATEGORIES[post.category];
   const images = postImages(post.body, SITE_URL);
+  const share = postShareSummary(post);
   const jsonLd = JSON.stringify({
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -48,6 +54,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
       <p className="when">{postDate(post)}</p>
       <Markdown source={post.body} />
       {post.pdf_name && post.category !== "blog" && <PdfDownload postId={post.id} fileName={post.pdf_name} />}
+      <ShareJob kind="article" url={`${SITE_URL}/blog/${post.slug}`} title={post.title} summary={share.long} short={share.short} />
       <div className="promo">
         <strong>Looking for a job?</strong>
         <p style={{ margin: "6px 0 12px" }}>Browse open jobs in every industry across Nigeria, updated every day.</p>

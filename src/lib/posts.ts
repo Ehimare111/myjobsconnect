@@ -35,6 +35,14 @@ export function summary(p: Pick<Post, "excerpt" | "body">, max = 160) {
   return text.length > max ? `${text.slice(0, max - 1).replace(/\s+\S*$/, "")}…` : text;
 }
 
+/** A short write-up of a post for sharing on WhatsApp, Telegram and other social apps, like jobs have. */
+export function postShareSummary(p: Pick<Post, "title" | "excerpt" | "body" | "category">): { long: string; short: string } {
+  const label = p.category === "blog" ? "MUST READ" : CATEGORIES[p.category].label.toUpperCase();
+  const long = [`${label}: ${p.title}`, "", summary(p, 280), "", "Read the full article here:"].join("\n");
+  const short = `${p.title}: ${summary(p, 120)} Read more:`;
+  return { long, short };
+}
+
 /** Every picture placed in a post's body, as absolute URLs, for search and social previews. */
 export function postImages(body: string, siteUrl: string) {
   return [...body.matchAll(/^\s*!\[[^\]]*\]\(((?:https:\/\/|\/)[^)\s]+)\)\s*$/gm)]
