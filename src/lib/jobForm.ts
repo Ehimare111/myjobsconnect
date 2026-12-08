@@ -1,6 +1,6 @@
 import { addDays, cleanPhone, cleanUrl, CITIES, NG_STATES, endOfLagosDay, JOB_TYPES, lagosDay, LEVELS, MAX_OPEN_DAYS } from "@/lib/jobs";
 
-// Lowest monthly salary accepted, in naira. Also enforced by the database (migration 0019).
+// Lowest monthly salary accepted, in naira.
 export const MIN_SALARY = 10000;
 
 // Validates the job form and returns the database fields, or an error message.
