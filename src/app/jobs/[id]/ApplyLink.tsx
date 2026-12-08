@@ -5,12 +5,12 @@ import { revealPhone } from "./actions";
 import WhatsAppFollow from "@/components/WhatsAppFollow";
 
 /** Jobs that are applied for on the employer's own website: Apply opens the link. */
-export default function ApplyLink({ jobId, url }: { jobId: string; url: string }) {
+export default function ApplyLink({ jobId, url, mjc = false }: { jobId: string; url: string; mjc?: boolean }) {
   const [clicked, setClicked] = useState(false);
   const [phone, setPhone] = useState<string | null>(null);
   return (
     <>
-      <a className="btn blue" href={url} target="_blank" rel="noopener nofollow" data-gate="" data-job={jobId}
+      <a className="btn blue" href={url} target="_blank" rel="noopener nofollow" data-gate="" data-job={jobId} data-mjc={mjc ? "1" : undefined}
         onClick={() => { if (!clicked) { setClicked(true); revealPhone(jobId).then(setPhone).catch(() => {}); } }}>
         Apply for this job ↗
       </a>

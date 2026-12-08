@@ -13,7 +13,7 @@ async function makePdf(cv: TailoredCv) {
   return new File([bytes as BlobPart], cvFileName(cv), { type: "application/pdf" });
 }
 
-export default function CvTailor({ jobId, jobTitle, canApply }: { jobId: string; jobTitle: string; canApply: boolean }) {
+export default function CvTailor({ jobId, jobTitle, canApply, mjc = false }: { jobId: string; jobTitle: string; canApply: boolean; mjc?: boolean }) {
   const [cv, setCv] = useState<TailoredCv | null>(null);
   const [letter, setLetter] = useState("");
   const [error, setError] = useState("");
@@ -91,7 +91,7 @@ export default function CvTailor({ jobId, jobTitle, canApply }: { jobId: string;
             {cv.tips.length > 0 && (<><h3>Tips</h3><ul>{cv.tips.map((m, i) => <li key={i}>{m}</li>)}</ul></>)}
             <div className="tailor-actions">
               <button className="btn blue" type="button" onClick={download} disabled={busy}>Download PDF</button>
-              {canApply && <button className="btn sun" type="button" data-gate="" data-job={jobId} onClick={useToApply} disabled={busy}>Apply with this CV</button>}
+              {canApply && <button className="btn sun" type="button" data-gate="" data-job={jobId} data-mjc={mjc ? "1" : undefined} onClick={useToApply} disabled={busy}>Apply with this CV</button>}
               <button className="btn ghost small" type="button" onClick={() => { setCv(null); setError(""); }}>Start again</button>
             </div>
             {error && <p className="err" role="alert">{error}</p>}

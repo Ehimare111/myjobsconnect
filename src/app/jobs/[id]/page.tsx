@@ -8,6 +8,7 @@ import { createClient, supabaseConfigured } from "@/lib/supabase/server";
 import ApplyForm from "./ApplyForm";
 import ApplyLink from "./ApplyLink";
 import CvTailor from "./CvTailor";
+import { isMjcJob } from "@/lib/mjc";
 import ShareJob from "@/components/ShareJob";
 import WhatsAppFollow from "@/components/WhatsAppFollow";
 import { jobPostingJsonLd, SITE_URL } from "@/lib/jobPosting";
@@ -92,15 +93,15 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
             <dt>Closing date</dt><dd><strong>{closingDate(job.expires_at)}</strong></dd>
           </dl>
           <div id="apply">{!open ? <p className="err">This job is no longer taking applications.</p>
-            : job.apply_url ? <ApplyLink jobId={job.id} url={job.apply_url} />
-            : <ApplyForm jobId={job.id} />}</div>
+            : job.apply_url ? <ApplyLink jobId={job.id} url={job.apply_url} mjc={isMjcJob(job)} />
+            : <ApplyForm jobId={job.id} mjc={isMjcJob(job)} />}</div>
           {open && <a className="tailor-link" href="#tailor">✨ Tailor your CV for this job with AI</a>}
           <ShareJob url={`${SITE_URL}/jobs/${job.id}`} title={`${job.title} at ${job.company}, ${job.city}`} summary={share.long} short={share.short} />
           <WhatsAppFollow />
           <p className="note">Never pay an employer or agent directly to get a job. <Link href="/terms">Report a problem</Link>.</p>
         </div>
       </div>
-      {open && <CvTailor jobId={job.id} jobTitle={job.title} canApply={open && !job.apply_url} />}
+      {open && <CvTailor jobId={job.id} jobTitle={job.title} canApply={open && !job.apply_url} mjc={isMjcJob(job)} />}
       {similar && similar.length > 0 && (
         <section className="similar">
           <h2>Similar jobs in {job.industry}</h2>

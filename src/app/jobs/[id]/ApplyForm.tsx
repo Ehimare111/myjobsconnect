@@ -6,7 +6,7 @@ import { TAILORED_EVENT, type TailoredDetail } from "./CvTailor";
 import { savedTalent } from "@/components/ApplyGate";
 import WhatsAppFollow from "@/components/WhatsAppFollow";
 
-export default function ApplyForm({ jobId, hasLink = false }: { jobId: string; hasLink?: boolean }) {
+export default function ApplyForm({ jobId, hasLink = false, mjc = false }: { jobId: string; hasLink?: boolean; mjc?: boolean }) {
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState<ApplyState, FormData>(apply, {});
   const [tailored, setTailored] = useState<TailoredDetail | null>(null);
@@ -49,7 +49,7 @@ export default function ApplyForm({ jobId, hasLink = false }: { jobId: string; h
   const me = open ? savedTalent() : null;
   if (!open) return (
     <>
-      <button className="btn blue" type="button" data-gate="" data-job={jobId} onClick={() => setOpen(true)}>Apply for this job</button>
+      <button className="btn blue" type="button" data-gate="" data-job={jobId} data-mjc={mjc ? "1" : undefined} onClick={() => setOpen(true)}>Apply for this job</button>
       {hasLink && <p className="note" style={{ marginTop: 8 }}>After you send your CV, you&apos;ll be taken to the employer&apos;s website to finish applying.</p>}
     </>
   );
