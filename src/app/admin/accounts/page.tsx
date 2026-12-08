@@ -34,7 +34,7 @@ export default async function Accounts({ searchParams }: PageProps<"/admin/accou
                 <td data-l="Phone">{a.phone ? <a href={`tel:${a.phone.replace(/[^\d+]/g, "")}`}>{a.phone}</a> : "–"}</td>
                 <td data-l="Verified">{a.approved ? <span className="status live">Yes</span> : a.approved === false ? <span className="status">No</span> : "–"}</td>
                 <td data-l="Role">{a.banned ? <span className="status">Banned</span> : a.is_admin ? <span className="status live">Admin</span> : "Employer"}</td>
-                <td data-l="Jobs"><a href={`/admin?q=${encodeURIComponent(a.email)}`}>{a.job_count}</a></td>
+                <td data-l="Jobs"><a href={`/admin?employer=${a.id}&who=${encodeURIComponent(a.full_name ? `${a.full_name} (${a.email})` : a.email)}`}>{a.job_count}</a></td>
                 <td data-l="Joined" style={{ whiteSpace: "nowrap" }}>{daysAgo(a.created_at)}</td>
                 <td data-l="Last sign-in" style={{ whiteSpace: "nowrap" }}>{a.last_sign_in_at ? daysAgo(a.last_sign_in_at) : "Never"}</td>
                 <td data-l="Actions">

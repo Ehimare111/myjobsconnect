@@ -21,6 +21,10 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
   const safeQ = q.replace(/[%_,().*\\]/g, " ").trim();
   if (safeQ) query = query.or(`title.ilike.%${safeQ}%,company.ilike.%${safeQ}%,contact_email.ilike.%${safeQ}%`);
   if (status) query = query.eq("status", status);
+  // From Accounts: only the jobs one employer account posted.
+  const employer = typeof sp.employer === "string" && /^[0-9a-f-]{36}$/i.test(sp.employer) ? sp.employer : "";
+  if (employer) query = query.eq("employer_id", employer);
+  const who = typeof sp.who === "string" ? sp.who.slice(0, 120) : "";
   const now = new Date().toISOString();
   const [{ data, count }, live, apps, users, stats, facets, clicksTotal] = await Promise.all([
     query.range((page - 1) * PER, page * PER - 1),
@@ -52,7 +56,7 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
   const apiClicks = new Map<string, number>();
   for (const r of apiRows ?? []) { const name = String(r.job ?? "").replace(/ \(partner\)$/, ""); apiClicks.set(name, (apiClicks.get(name) ?? 0) + 1); }
   const apiTop = [...apiClicks].sort((a, b) => b[1] - a[1]).slice(0, 30);
-  const link = (p: number) => `/admin?${new URLSearchParams({ ...(q && { q }), ...(status && { status }), ...(p > 1 && { page: String(p) }) })}`;
+  const link = (p: number) => `/admin?${new URLSearchParams({ ...(q && { q }), ...(status && { status }), ...(employer && { employer, who }), ...(p > 1 && { page: String(p) }) })}`;
 
   return (
     <>
@@ -63,9 +67,16 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
         <div><strong>{apiRows?.length ?? 0}</strong>API data submissions</div>
         <div><strong>{users.data?.length ?? 0}</strong>accounts</div>
       </div>
-      {page === 1 && !q && !status && <SiteStatsForm stats={stats.data} actual={actual} />}
-      {page === 1 && !q && !status && <GoogleIndexButton ready={googleIndexingReady()} />}
+      {page === 1 && !q && !status && !employer && <SiteStatsForm stats={stats.data} actual={actual} />}
+      {page === 1 && !q && !status && !employer && <GoogleIndexButton ready={googleIndexingReady()} />}
+      {employer && (
+        <div className="ok" style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", justifyContent: "space-between" }}>
+          <span>Showing only the jobs posted by <strong>{who || "this employer"}</strong>.</span>
+          <span><Link href="/admin/accounts">← Back to accounts</Link> · <Link href="/admin">Show all jobs</Link></span>
+        </div>
+      )}
       <Form action="/admin" className="toolbar">
+        {employer && <><input type="hidden" name="employer" value={employer} /><input type="hidden" name="who" value={who} /></>}
         <input name="q" type="search" defaultValue={q} placeholder="Search title, company or email" aria-label="Search jobs" />
         <select name="status" defaultValue={status} aria-label="Status">
           <option value="">All statuses</option><option value="live">Live</option><option value="closed">Closed</option><option value="hidden">Hidden</option>
@@ -94,7 +105,7 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
         </table>
       </div>
       {!jobs.length && <div className="empty">No jobs match.</div>}
-      {page === 1 && !q && !status && (
+      {page === 1 && !q && !status && !employer && (
         <section style={{ marginTop: 28 }}>
           <h2 style={{ fontSize: 20, marginBottom: 4 }}>API data submissions ({apiRows?.length ?? 0})</h2>
           <p className="co" style={{ marginTop: 0 }}>Clicks on jobs from Jooble, Careerjet, JSearch and Active Jobs DB. People apply on the job site itself. See who in <Link href="/admin/talent">Applicants list</Link>.</p>

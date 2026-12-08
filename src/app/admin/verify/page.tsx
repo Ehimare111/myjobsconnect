@@ -70,7 +70,7 @@ export default async function Verify({ searchParams }: { searchParams: Promise<R
                   <td data-l="Name">{a.full_name || "–"}</td>
                   <td data-l="Email"><a href={`mailto:${a.email}`}>{a.email}</a></td>
                   <td data-l="Phone">{contact(a)}</td>
-                  <td data-l="Jobs"><a href={`/admin?q=${encodeURIComponent(a.email)}`}>{a.job_count}</a></td>
+                  <td data-l="Jobs"><a href={`/admin?employer=${a.id}&who=${encodeURIComponent(a.full_name ? `${a.full_name} (${a.email})` : a.email)}`}>{a.job_count}</a></td>
                   <td data-l="">{act(a, "unapprove", "Remove verification", `Remove verification from ${a.email}? They won't be able to post new jobs.`)}</td>
                 </tr>
               ))}
