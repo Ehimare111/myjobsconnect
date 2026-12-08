@@ -280,6 +280,60 @@ export const LANDINGS: Record<string, LandingConfig> = {
     related: ["graduate-trainee-jobs", "jobs-in-lagos", "jobs-in-abuja", "remote-jobs-in-nigeria"],
   },
 
+  "transport-and-logistics-jobs-in-nigeria": {
+    h1: "Transport and driver jobs in Nigeria {year}",
+    label: "Transport & driver jobs",
+    description: "Latest transport, driver, dispatch rider and logistics jobs in Nigeria: drivers, fleet supervisors, dispatch riders, transport officers and logistics coordinators in Lagos, Abuja, Benin City and beyond.",
+    intro: "The latest transport jobs across Nigeria: car and truck drivers, dispatch riders, fleet supervisors, transport officers, logistics coordinators and warehouse staff, with employers in Lagos, Abuja, Benin City and every state. Updated every day.",
+    jobFilter: "industry.eq.Transport,title.ilike.%driver%,title.ilike.%dispatch%,title.ilike.%fleet%,title.ilike.%transport%,title.ilike.%logistics%",
+    partner: { keywords: "driver", location: "Nigeria" },
+    industry: "Transport",
+    tips: {
+      title: "Getting a transport or driving job",
+      intro: "Employers want drivers and transport staff they can trust with their vehicles, goods and people. Stand out by showing:",
+      items: [
+        { strong: "A valid licence.", text: "Keep your driver's licence (and any LASDRI, FRSC or commercial permits) current, and mention the class on your CV." },
+        { strong: "A clean record and good references.", text: "Note years of accident-free driving and include a past employer who can vouch for you." },
+        { strong: "Knowledge of the routes.", text: "Say which cities and routes you know well. For dispatch roles, mention your own bike or knowledge of delivery apps.", link: CV },
+        NEVER_PAY,
+      ],
+    },
+    faqs: [
+      { q: "What do I need to apply for a driver job in Nigeria?", a: "Usually a valid driver's licence, some years of driving experience, a guarantor and references. Company and executive driver roles may also ask for a minimum of SSCE and good knowledge of the city." },
+      { q: "How much do drivers earn in Nigeria?", a: "It varies by employer, city and vehicle. Each listing shows the monthly salary in naira where the employer has given it." },
+      { q: "Are there transport jobs that aren't driving?", a: "Yes. Fleet supervisors, transport officers, logistics coordinators, dispatch managers and warehouse staff are all common roles." },
+      FREE_FAQ,
+    ],
+    related: ["sales-and-marketing-jobs-in-nigeria", "jobs-in-lagos", "jobs-in-abuja", "jobs-in-victoria-island", "remote-jobs-in-nigeria"],
+  },
+
+  "sales-and-marketing-jobs-in-nigeria": {
+    h1: "Sales and marketing jobs in Nigeria {year}",
+    label: "Sales & marketing jobs",
+    description: "Latest sales and marketing jobs in Nigeria: sales representatives, sales executives, business development, field sales, marketing officers and sales managers in Lagos, Abuja, Benin City and beyond.",
+    intro: "The latest sales and marketing jobs across Nigeria: sales representatives, field and retail sales, business development executives, marketing officers, brand and digital marketers, and sales managers. Employers in Lagos, Abuja, Benin City and every state, updated every day.",
+    jobFilter: "industry.eq.\"Sales & Marketing\",title.ilike.%sales%,title.ilike.%marketing%,title.ilike.%business development%",
+    partner: { keywords: "sales", location: "Nigeria" },
+    industry: "Sales & Marketing",
+    tips: {
+      title: "Getting a sales or marketing job",
+      intro: "Sales and marketing employers hire for results. Show them you can deliver:",
+      items: [
+        { strong: "Put numbers on your CV.", text: "Targets met, revenue brought in, customers won or campaigns that grew sales. Figures stand out.", link: CV },
+        { strong: "Know the product before the interview.", text: "Be ready to explain who buys it and how you'd sell it. Many interviews ask you to pitch on the spot." },
+        { strong: "Show you can work in the field.", text: "For field sales, mention the areas you know and how you get around." },
+        NEVER_PAY,
+      ],
+    },
+    faqs: [
+      { q: "Can I get a sales job in Nigeria with no experience?", a: "Yes. Sales representative, field sales and retail sales roles often take beginners, especially confident communicators. Many come with training." },
+      { q: "Do sales jobs in Nigeria pay commission?", a: "Many do, on top of a basic salary. Check each listing and ask at the interview how the commission and targets work." },
+      { q: "What's the difference between sales and marketing roles?", a: "Sales roles sell directly to customers and are measured on targets. Marketing roles build the brand and bring in customers through campaigns, social media and promotions." },
+      FREE_FAQ,
+    ],
+    related: ["transport-and-logistics-jobs-in-nigeria", "jobs-in-lagos", "jobs-in-abuja", "jobs-in-victoria-island", "graduate-trainee-jobs"],
+  },
+
   "oil-and-gas-jobs-in-nigeria": {
     h1: "Oil and gas jobs in Nigeria {year}",
     label: "Oil & gas jobs",
