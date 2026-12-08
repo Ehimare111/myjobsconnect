@@ -18,6 +18,7 @@ export type Post = {
   created_at: string;
   updated_at: string;
   pdf_name?: string | null;
+  views?: number;
 };
 
 export function slugify(s: string) {

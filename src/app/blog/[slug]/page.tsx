@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Markdown from "@/components/Markdown";
 import PdfDownload from "@/components/PdfDownload";
+import PostViewCounter from "@/components/PostViewCounter";
 import ShareJob from "@/components/ShareJob";
 import { SITE_URL } from "@/lib/jobPosting";
 import { CATEGORIES, postDate, postImages, postShareSummary, summary } from "@/lib/posts";
@@ -49,6 +50,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
   return (
     <article className="wrap page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
+      <PostViewCounter postId={post.id} />
       <Link className="back" href={cat.path}>← {cat.label}</Link>
       <h1>{post.title}</h1>
       <p className="when">{postDate(post)}</p>
