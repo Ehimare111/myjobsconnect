@@ -1,3 +1,4 @@
+import { allRows } from "@/lib/allRows";
 import Link from "next/link";
 import Form from "next/form";
 import { daysAgo, type Job } from "@/lib/jobs";
@@ -41,11 +42,13 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
   const total = count ?? 0;
   // Apply clicks per job (from the "Before you apply" form). Link-only jobs get no on-site
   // applications, so clicks are the only measure of interest for them.
-  const { data: clickRows } = jobs.length ? await supabase.from("talent_applies").select("job_id").in("job_id", jobs.map((j) => j.id)).limit(20000) : { data: [] };
+  const { data: clickRows } = jobs.length
+    ? await allRows<{ job_id: string }>((f, t) => supabase.from("talent_applies").select("job_id").in("job_id", jobs.map((j) => j.id)).order("id").range(f, t))
+    : { data: [] };
   const clicks = new Map<string, number>();
   for (const r of clickRows ?? []) clicks.set(r.job_id, (clicks.get(r.job_id) ?? 0) + 1);
   // Clicks on API (partner) jobs: they have no job of ours, so group them by the job's name.
-  const { data: apiRows } = await supabase.from("talent_applies").select("job").like("job", "%(partner)").order("created_at", { ascending: false }).limit(5000);
+  const { data: apiRows } = await allRows<{ job: string | null }>((f, t) => supabase.from("talent_applies").select("job").like("job", "%(partner)").order("id", { ascending: false }).range(f, t));
   const apiClicks = new Map<string, number>();
   for (const r of apiRows ?? []) { const name = String(r.job ?? "").replace(/ \(partner\)$/, ""); apiClicks.set(name, (apiClicks.get(name) ?? 0) + 1); }
   const apiTop = [...apiClicks].sort((a, b) => b[1] - a[1]).slice(0, 30);

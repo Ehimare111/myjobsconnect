@@ -15,9 +15,16 @@ export default async function Talent() {
   // Daily counts, by Lagos calendar day, for today and the 6 days before. Resets at midnight Lagos time.
   const today = lagosDay();
   const days = Array.from({ length: 7 }, (_, i) => addDays(today, -i));
-  const { data: recent } = await supabase.from("talent_applies").select("talent_id, created_at").gte("created_at", `${days[6]}T00:00:00+01:00`).limit(10000);
+  // Supabase returns at most 1,000 rows per request, so read the week in pages, newest first.
+  const recent: { talent_id: number; created_at: string }[] = [];
+  for (let from = 0; from < 50_000; from += 1000) {
+    const { data: page } = await supabase.from("talent_applies").select("talent_id, created_at")
+      .gte("created_at", `${days[6]}T00:00:00+01:00`).order("created_at", { ascending: false }).range(from, from + 999);
+    recent.push(...(page ?? []));
+    if (!page || page.length < 1000) break;
+  }
   const daily = days.map((d) => {
-    const rowsForDay = (recent ?? []).filter((a) => lagosDay(a.created_at) === d);
+    const rowsForDay = recent.filter((a) => lagosDay(a.created_at) === d);
     return { day: d, people: new Set(rowsForDay.map((a) => a.talent_id)).size, applies: rowsForDay.length };
   });
   const dayName = (d: string, i: number) => i === 0 ? "Today" : i === 1 ? "Yesterday" : new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
