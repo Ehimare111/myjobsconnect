@@ -39,7 +39,7 @@ export function summary(p: Pick<Post, "excerpt" | "body">, max = 160) {
 export function postShareSummary(p: Pick<Post, "title" | "excerpt" | "body" | "category">): { long: string; short: string } {
   const label = p.category === "blog" ? "MUST READ" : CATEGORIES[p.category].label.toUpperCase();
   const long = [`${label}: ${p.title}`, "", summary(p, 280), "", "Read the full article here:"].join("\n");
-  const short = `${p.title}: ${summary(p, 120)} Read more:`;
+  const short = `${p.title}${/[.!?:]$/.test(p.title) ? "" : ":"} ${summary(p, 120)} Read more:`;
   return { long, short };
 }
 
