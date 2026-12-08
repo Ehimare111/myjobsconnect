@@ -1,9 +1,11 @@
 import { allRows } from "@/lib/allRows";
 import Link from "next/link";
 import Form from "next/form";
-import { daysAgo, type Job } from "@/lib/jobs";
+import { daysAgo, shareSummary, type Job } from "@/lib/jobs";
 import { requireAdmin } from "@/lib/admin";
 import StatusButtons from "./StatusButtons";
+import AdminShare from "./AdminShare";
+import { SITE_URL } from "@/lib/jobPosting";
 import SiteStatsForm from "./SiteStatsForm";
 import GoogleIndexButton from "./GoogleIndexButton";
 import { googleIndexingReady } from "@/lib/googleIndexing";
@@ -97,7 +99,7 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
                   <td data-l="Applicants">{j.apply_url ? <span className="co" title="Applicants apply on the employer's website">On employer site</span> : j.applications?.[0]?.count ?? 0}</td>
                   <td data-l="Data submissions">{clicks.get(j.id) ?? 0}</td>
                   <td data-l="Posted" style={{ whiteSpace: "nowrap" }}>{daysAgo(j.created_at)}</td>
-                  <td data-l="Actions"><div className="acts"><Link className="btn ghost small" href={`/admin/jobs/${j.id}`}>Edit</Link><StatusButtons job={j} /></div></td>
+                  <td data-l="Actions"><div className="acts"><Link className="btn ghost small" href={`/admin/jobs/${j.id}`}>Edit</Link><StatusButtons job={j} /><AdminShare url={`${SITE_URL}/jobs/${j.id}`} title={`${j.title} at ${j.company}, ${j.city}`} summary={shareSummary(j).long} short={shareSummary(j).short} /></div></td>
                 </tr>
               );
             })}
