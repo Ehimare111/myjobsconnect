@@ -31,9 +31,18 @@ export function postDate(p: Pick<Post, "published_at" | "created_at">) {
 
 /** A plain-text summary for search results when no excerpt was written. */
 export function summary(p: Pick<Post, "excerpt" | "body">, max = 160) {
-  const text = (p.excerpt || p.body.replace(/[#*>\-\[\]()]/g, " ")).replace(/\s+/g, " ").trim();
+  const text = (p.excerpt || p.body.replace(/!\[[^\]]*\]\([^)]*\)/g, " ").replace(/[#*>\-\[\]()]/g, " ")).replace(/\s+/g, " ").trim();
   return text.length > max ? `${text.slice(0, max - 1).replace(/\s+\S*$/, "")}…` : text;
 }
+
+/** Every picture placed in a post's body, as absolute URLs, for search and social previews. */
+export function postImages(body: string, siteUrl: string) {
+  return [...body.matchAll(/^\s*!\[[^\]]*\]\(((?:https:\/\/|\/)[^)\s]+)\)\s*$/gm)]
+    .map((m) => (m[1].startsWith("/") ? `${siteUrl}${m[1]}` : m[1]));
+}
+
+/** Public storage bucket for pictures inside posts. */
+export const IMAGE_BUCKET = "post-images";
 
 /** Storage bucket holding PDFs attached to posts. */
 export const PDF_BUCKET = "post-pdfs";

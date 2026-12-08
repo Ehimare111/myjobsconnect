@@ -1,7 +1,10 @@
 import type { ReactNode } from "react";
 
 // A small, safe Markdown subset for posts: ## and ### headings, - and 1. lists,
-// > quotes, **bold**, *italic* and [links](https://...). Anything else is plain text.
+// > quotes, **bold**, *italic*, [links](https://...) and ![pictures](https://...) on a line of
+// their own, whose alt text doubles as the caption. Anything else is plain text.
+
+export const IMAGE_LINE = /^!\[([^\]]*)\]\(((?:https:\/\/|\/)[^)\s]+)\)$/;
 
 function inline(text: string, key: string): ReactNode[] {
   const out: ReactNode[] = [];
@@ -41,6 +44,18 @@ export default function Markdown({ source }: { source: string }) {
     const line = lines[i];
     const k = String(i);
     if (!line) { i++; continue; }
+    const img = IMAGE_LINE.exec(line);
+    if (img) {
+      out.push(
+        <figure key={k}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- post images come from storage at any size */}
+          <img src={img[2]} alt={img[1]} loading={out.length < 3 ? "eager" : "lazy"} decoding="async" />
+          {img[1] && <figcaption>{img[1]}</figcaption>}
+        </figure>,
+      );
+      i++;
+      continue;
+    }
     if (BULLET.test(line) && !/^\*\*/.test(line)) {
       const items: string[] = [];
       while (i < lines.length && BULLET.test(lines[i]) && !/^\*\*/.test(lines[i])) items.push(lines[i++].replace(BULLET, ""));

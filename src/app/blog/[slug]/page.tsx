@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import Markdown from "@/components/Markdown";
 import PdfDownload from "@/components/PdfDownload";
 import { SITE_URL } from "@/lib/jobPosting";
-import { CATEGORIES, postDate, summary } from "@/lib/posts";
+import { CATEGORIES, postDate, postImages, summary } from "@/lib/posts";
 import { publishedPost } from "@/lib/postsData";
 
 export const revalidate = 300;
@@ -13,11 +13,12 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
   const post = await publishedPost((await params).slug);
   if (!post) return {};
   const description = summary(post);
+  const images = postImages(post.body, SITE_URL);
   return {
     title: post.title,
     description,
     alternates: { canonical: `/blog/${post.slug}` },
-    openGraph: { type: "article", title: post.title, description, url: `${SITE_URL}/blog/${post.slug}`, publishedTime: post.published_at ?? undefined, modifiedTime: post.updated_at },
+    openGraph: { type: "article", title: post.title, description, url: `${SITE_URL}/blog/${post.slug}`, publishedTime: post.published_at ?? undefined, modifiedTime: post.updated_at, ...(images.length ? { images } : {}) },
   };
 }
 
@@ -25,6 +26,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
   const post = await publishedPost((await params).slug);
   if (!post) notFound();
   const cat = CATEGORIES[post.category];
+  const images = postImages(post.body, SITE_URL);
   const jsonLd = JSON.stringify({
     "@context": "https://schema.org",
     "@type": "BlogPosting",
@@ -32,6 +34,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
     description: summary(post),
     datePublished: post.published_at ?? post.created_at,
     dateModified: post.updated_at,
+    ...(images.length ? { image: images } : {}),
     mainEntityOfPage: `${SITE_URL}/blog/${post.slug}`,
     author: { "@type": "Organization", name: "myjobsconnect", url: SITE_URL },
     publisher: { "@type": "Organization", name: "myjobsconnect", url: SITE_URL },
