@@ -16,7 +16,7 @@ export async function postJob(_: FormState, form: FormData): Promise<FormState> 
   const parsed = parseJobForm(form, await getIndustries());
   if ("error" in parsed) return parsed;
   const { data, error } = await supabase.from("jobs").insert({ ...parsed.fields, employer_id: user.id }).select("id").single();
-  if (error?.code === "42501") return { error: "Your account hasn't been activated to post jobs yet. Please pay the posting fee and send your receipt, then try again." };
+  if (error?.code === "42501") return { error: "Your account hasn't been verified yet. Please message us on WhatsApp to verify it, then try again." };
   if (error) return { error: error.message.includes("limit") ? "You've reached today's posting limit. Please try again tomorrow." : "We couldn't publish the job. Please try again." };
   revalidatePath("/");
   pingIndexNow([`/jobs/${data.id}`, "/"]);

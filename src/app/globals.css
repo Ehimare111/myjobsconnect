@@ -305,3 +305,4 @@ footer .btn.wa{margin-top:12px;min-height:40px}
 .pay dt{color:var(--soft);font-size:14px}.pay dd{margin:0;font-weight:600}
 .pay-num{display:flex;flex-wrap:nowrap;align-items:center;gap:8px}
 .copy-btn{min-height:32px;padding:4px 12px;font-size:14px;background:#fff}
+.badge{display:inline-block;min-width:20px;margin-left:6px;padding:1px 6px;border-radius:999px;background:var(--coral);color:#fff;font-size:12px;font-weight:700;text-align:center;line-height:18px}

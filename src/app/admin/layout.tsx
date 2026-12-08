@@ -6,7 +6,11 @@ import { MarkOwnerBrowser } from "@/components/SiteAnalytics";
 export const metadata: Metadata = { title: "Admin", robots: { index: false } };
 
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
-  await requireAdmin();
+  const { supabase, user } = await requireAdmin();
+  // Employers who gave their details and are waiting to be verified.
+  const { data } = await supabase.rpc("admin_list_users");
+  const waiting = ((data ?? []) as { id: string; banned: boolean; approved?: boolean; full_name?: string | null }[])
+    .filter((a) => a.id !== user.id && !a.banned && a.approved === false && a.full_name).length;
   return (
     <div className="wrap page" style={{ maxWidth: 1240 }}>
       <MarkOwnerBrowser />
@@ -14,6 +18,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
         <strong>Admin</strong>
         <Link href="/admin">Jobs</Link>
         <Link href="/admin/accounts">Accounts</Link>
+        <Link href="/admin/verify">Verification{waiting > 0 && <span className="badge">{waiting}</span>}</Link>
         <Link href="/admin/industries">Industries</Link>
         <Link href="/admin/posts">Blog &amp; past questions</Link>
         <Link href="/admin/downloads">Downloads</Link>

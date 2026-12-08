@@ -7,7 +7,7 @@ import JobForm from "@/components/JobForm";
 import { postJob } from "./actions";
 import { getIndustries } from "@/lib/industries";
 import EmployerDetails from "./EmployerDetails";
-import PaymentWall from "./PaymentWall";
+import VerifyWall from "./VerifyWall";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Post a job", alternates: { canonical: "/post" } };
@@ -27,14 +27,14 @@ export default async function Post() {
       </div>
     );
   }
-  // Employers pay a one-time fee before they can post. Before the payment SQL (0018) is run, everyone can post.
+  // Employers must be verified by the site owner before they can post.
   const { data: approved, error: approvalError } = await (await createClient()).rpc("is_approved_employer");
   if (!approvalError && approved !== true) {
     return (
       <div className="wrap form">
         <Link className="back" href="/">← All jobs</Link>
         <h1>Post a job</h1>
-        <PaymentWall email={user.email ?? ""} name={meta.full_name} />
+        <VerifyWall email={user.email ?? ""} name={meta.full_name} phone={meta.phone} />
       </div>
     );
   }
