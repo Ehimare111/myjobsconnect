@@ -16,7 +16,7 @@ export default async function MjcList() {
         {people.length > 0 && <a className="btn blue small" href="/admin/mjc/csv">Download CSV</a>}
       </div>
       <p className="co">
-        Applicants for jobs in <strong>{MJC_INDUSTRIES.join(" and ")}</strong> located in <strong>Edo, Lagos or Abuja</strong> ({jobCount} job{jobCount === 1 ? "" : "s"} so far).
+        Applicants for jobs in <strong>{MJC_INDUSTRIES.join(" and ")}</strong> located in <strong>Edo, Lagos or Abuja</strong> or <strong>remote</strong> ({jobCount} job{jobCount === 1 ? "" : "s"} so far).
         One row per person, most recent first. These applicants see the VIP job placement offer when they apply.
         Everyone here is also in the general <Link href="/admin/talent">Applicants list</Link>.
       </p>
@@ -39,7 +39,7 @@ export default async function MjcList() {
             </tbody>
           </table>
         </div>
-      ) : <p className="co">No one yet. People appear here as soon as they apply for a Transport or Sales &amp; Marketing job in Edo, Lagos or Abuja.</p>}
+      ) : <p className="co">No one yet. People appear here as soon as they apply for a Transport or Sales &amp; Marketing job in Edo, Lagos or Abuja, or a remote one.</p>}
     </>
   );
 }
