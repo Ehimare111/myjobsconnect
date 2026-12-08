@@ -1,5 +1,8 @@
 import { addDays, cleanPhone, cleanUrl, CITIES, NG_STATES, endOfLagosDay, JOB_TYPES, lagosDay, LEVELS, MAX_OPEN_DAYS } from "@/lib/jobs";
 
+// Lowest monthly salary accepted, in naira. Also enforced by the database (migration 0019).
+export const MIN_SALARY = 10000;
+
 // Validates the job form and returns the database fields, or an error message.
 // allowLink: only admins may set an application link, so employer posts can't send applicants elsewhere.
 export function parseJobForm(form: FormData, industries: string[], { allowLink = false } = {}): { error: string } | { fields: Record<string, unknown> } {
@@ -19,9 +22,12 @@ export function parseJobForm(form: FormData, industries: string[], { allowLink =
   if (v("state") && !NG_STATES.includes(v("state"))) return { error: "Please choose a state from the list." };
   if (v("title").length < 3) return { error: "Please write a longer job title." };
   if (v("description").length < 30) return { error: "Please write a longer job description (at least 30 characters)." };
+  // Salary is required on every job: at least the monthly "from" amount, in naira.
   const min = parseInt(v("salary_min").replace(/[^\d]/g, "")) || null;
   const max = parseInt(v("salary_max").replace(/[^\d]/g, "")) || null;
-  if (min && max && min > max) return { error: "The salary 'from' amount should be lower than 'to'." };
+  if (!min) return { error: "Please add the monthly salary. Every job on MyJobsConnect must show its pay." };
+  if (min < MIN_SALARY || (max && max < MIN_SALARY)) return { error: `Please enter the monthly salary in naira (at least ₦${MIN_SALARY.toLocaleString("en-NG")}), e.g. 200000.` };
+  if (max && min > max) return { error: "The salary 'from' amount should be lower than 'to'." };
   const today = lagosDay();
   const closes = v("expires_on") || addDays(today, 30);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(closes) || Number.isNaN(Date.parse(closes))) return { error: "Please choose a valid closing date." };

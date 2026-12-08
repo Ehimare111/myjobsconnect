@@ -61,7 +61,7 @@ export default function Employers() {
           <h2>How it works</h2>
           <ol className="steps">
             <li><strong>Sign in with your email.</strong> We send you a link and a code. No password to remember.</li>
-            <li><strong>Fill in the job.</strong> Title, location, salary (optional), description, requirements and closing date. It takes about two minutes.</li>
+            <li><strong>Fill in the job.</strong> Title, location, monthly salary (required), description, requirements and closing date. It takes about two minutes.</li>
             <li><strong>Receive applications.</strong> CVs arrive in your inbox as candidates apply. Shortlist and contact them directly.</li>
           </ol>
           <div className="cta"><Link className="btn blue" href="/post">Post your first job</Link><Link className="btn ghost" href="/dashboard">Go to my jobs</Link></div>
