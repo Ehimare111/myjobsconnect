@@ -16,7 +16,7 @@ const refresh = () => { revalidatePath("/admin", "layout"); revalidatePath("/");
 
 export async function saveJob(_: FormState, form: FormData): Promise<FormState> {
   const { supabase, user } = await requireAdmin();
-  const parsed = parseJobForm(form, await getIndustries(), { allowLink: true });
+  const parsed = parseJobForm(form, await getIndustries(), { allowLink: true, requireSalary: false });
   if ("error" in parsed) return parsed;
   const id = String(form.get("id") ?? "");
   if (id) {

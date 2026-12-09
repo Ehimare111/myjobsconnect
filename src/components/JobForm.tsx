@@ -13,9 +13,11 @@ type Props = {
   note?: React.ReactNode;
   /** Admin only: show an application link field, optional or required. */
   link?: "optional" | "required";
+  /** Admin only: the salary may be left out. Employers must always give one. */
+  salaryOptional?: boolean;
 };
 
-export default function JobForm({ action, industries, job = {}, email = "", submitLabel, pendingLabel = "Saving…", note, link }: Props) {
+export default function JobForm({ action, industries, job = {}, email = "", submitLabel, pendingLabel = "Saving…", note, link, salaryOptional = false }: Props) {
   const [state, run, pending] = useActionState<FormState, FormData>(action, {});
   const [city, setCity] = useState(job.city ?? "");
   // The postal code follows the location, but can be typed over.
@@ -65,7 +67,7 @@ export default function JobForm({ action, industries, job = {}, email = "", subm
         )}
         <div className="fld"><label htmlFor="job_type">Job type</label><select id="job_type" name="job_type" defaultValue={job.job_type ?? "Full-time"}>{JOB_TYPES.map((t) => <option key={t}>{t}</option>)}</select></div>
         <div className="fld"><label htmlFor="level">Experience</label><select id="level" name="level" defaultValue={job.level ?? "Mid level"}>{LEVELS.map((t) => <option key={t}>{t}</option>)}</select></div>
-        <div className="fld"><label htmlFor="salary_min">Monthly salary from (₦) *</label><input id="salary_min" name="salary_min" inputMode="numeric" required placeholder="200000" defaultValue={job.salary_min ?? ""} /><small className="co">Required. Jobs that show pay get more applicants.</small></div>
+        <div className="fld"><label htmlFor="salary_min">Monthly salary from (₦){salaryOptional ? " (optional)" : " *"}</label><input id="salary_min" name="salary_min" inputMode="numeric" required={!salaryOptional} placeholder="200000" defaultValue={job.salary_min ?? ""} /><small className="co">{salaryOptional ? "Admin posts may leave this out." : "Required. Jobs that show pay get more applicants."}</small></div>
         <div className="fld"><label htmlFor="salary_max">Monthly salary to (₦, optional)</label><input id="salary_max" name="salary_max" inputMode="numeric" placeholder="300000" defaultValue={job.salary_max ?? ""} /></div>
         <div className="fld"><label htmlFor="expires_on">Closing date *</label><input id="expires_on" name="expires_on" type="date" required min={today} max={addDays(today, MAX_OPEN_DAYS)} defaultValue={closes} /><small className="co">The last day to apply. The job comes down after this date.</small></div>
         <div className="fld full"><label htmlFor="description">Job description *</label><textarea id="description" name="description" required minLength={30} maxLength={5000} defaultValue={job.description} placeholder="What the role involves and who you're looking for." /></div>
