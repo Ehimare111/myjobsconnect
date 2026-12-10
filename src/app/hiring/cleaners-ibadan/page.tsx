@@ -5,7 +5,7 @@ import MetaPixel from "@/components/MetaPixel";
 import WhatsAppFollow from "@/components/WhatsAppFollow";
 import { closingDate, pay, type Job } from "@/lib/jobs";
 import { createClient, supabaseConfigured } from "@/lib/supabase/server";
-import ApplyBox from "./ApplyBox";
+import WhatsAppApply from "./WhatsAppApply";
 
 /** Landing page for the Facebook/Instagram ad. Shows the job without the employer's name or phone. */
 const JOB_ID = "01f4b763-91c4-4a4a-87af-5adca09d91ad";
@@ -15,9 +15,9 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "2 Cleaner jobs in Ibadan, ₦50,000/month",
-  description: "We're hiring 2 full-time cleaners in Ibadan. Entry level, ₦50,000 a month. Apply free in 2 minutes.",
+  description: "We're hiring 2 full-time cleaners in Ibadan. Entry level, ₦50,000 a month. Apply now on WhatsApp.",
   robots: { index: false },
-  openGraph: { title: "2 Cleaner jobs in Ibadan, ₦50,000/month", description: "Full-time, entry level. Apply free on myjobsconnect.", images: ["/logo.png"] },
+  openGraph: { title: "2 Cleaner jobs in Ibadan, ₦50,000/month", description: "Full-time, entry level. Apply now on WhatsApp.", images: ["/logo.png"] },
 };
 
 export default async function CleanersIbadan() {
@@ -39,7 +39,7 @@ export default async function CleanersIbadan() {
             <span>📍 Ibadan, Oyo</span><span>Full-time</span><span>Entry level</span>
           </div>
           <p className="adpay">{job ? pay(job) : "₦50,000"} <small>/ month</small></p>
-          {open && <a className="btn sun" href="#apply">Apply now, it&apos;s free</a>}
+          {open && <WhatsAppApply />}
         </div>
       </section>
 
@@ -63,7 +63,7 @@ export default async function CleanersIbadan() {
             <li>No experience or certificate is required</li>
           </ul>
           <h2>How to apply</h2>
-          <p className="prose">Fill in the short form with your name, email and CV. Your application goes straight to the employer, and they&apos;ll contact shortlisted applicants.</p>
+          <p className="prose">Tap <strong>Apply now</strong> to message us on WhatsApp. Send your name and a little about yourself, and we&apos;ll tell you the next steps.</p>
           <p className="note">Never pay an employer or agent to get a job. Genuine employers don&apos;t charge for interviews, training or uniforms. <Link href="/terms">Report a problem</Link>.</p>
         </div>
         <div>
@@ -76,7 +76,7 @@ export default async function CleanersIbadan() {
               <dt>Experience</dt><dd>Entry level</dd>
               {job && <><dt>Closing date</dt><dd><strong>{closingDate(job.expires_at)}</strong></dd></>}
             </dl>
-            <div id="apply">{open ? <ApplyBox jobId={JOB_ID} title="Cleaner, Ibadan" /> : <p className="err">This job is no longer taking applications. <Link href="/">See other jobs</Link>.</p>}</div>
+            <div id="apply">{open ? <WhatsAppApply className="btn blue" /> : <p className="err">This job is no longer taking applications. <Link href="/">See other jobs</Link>.</p>}</div>
             <WhatsAppFollow />
           </div>
         </div>
