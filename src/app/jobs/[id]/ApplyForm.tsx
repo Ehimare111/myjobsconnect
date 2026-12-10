@@ -6,7 +6,7 @@ import { TAILORED_EVENT, type TailoredDetail } from "./CvTailor";
 import { savedTalent } from "@/components/ApplyGate";
 import WhatsAppFollow from "@/components/WhatsAppFollow";
 
-export default function ApplyForm({ jobId, hasLink = false, mjc = false }: { jobId: string; hasLink?: boolean; mjc?: boolean }) {
+export default function ApplyForm({ jobId, hasLink = false, mjc = false, onApplied }: { jobId: string; hasLink?: boolean; mjc?: boolean; onApplied?: () => void }) {
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState<ApplyState, FormData>(apply, {});
   const [tailored, setTailored] = useState<TailoredDetail | null>(null);
@@ -21,6 +21,8 @@ export default function ApplyForm({ jobId, hasLink = false, mjc = false }: { job
     if (tailored && !(f instanceof File && f.size > 0)) fd.set("cv", tailored.file);
     action(fd);
   }
+  // Lets a page record the application, e.g. as a Meta pixel Lead on an ad landing page.
+  useEffect(() => { if (state.ok) onApplied?.(); }, [state.ok]); // eslint-disable-line react-hooks/exhaustive-deps
   // After a successful application, send the applicant on to the employer's own application page.
   useEffect(() => {
     if (!state.ok || !state.applyUrl) return;
