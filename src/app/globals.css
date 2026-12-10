@@ -319,3 +319,12 @@ footer .btn.wa{margin-top:12px;min-height:40px}
 .adtags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 .adtags span{border:1.5px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);border-radius:999px;padding:6px 14px;font-weight:600}
 .adpay{font-size:30px;font-weight:800;margin:0 0 18px}.adpay small{font-size:16px;font-weight:600;opacity:.8}
+/* Employer landing page */
+.crumbs{font-size:14px;color:#d3e2f6;margin-bottom:10px}.crumbs a{color:#fff}
+.emptrust{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:18px 0 0}
+.emptrust li{padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);font-size:14px;font-weight:500}
+.emptrust li::before{content:"✓ ";color:var(--sun);font-weight:800}
+.emplead{max-width:70ch;color:var(--soft);margin:0 0 16px}
+.emptags{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:12px 0 0}
+.emptags a{display:inline-block;padding:7px 12px;border:1.5px solid var(--line);border-radius:999px;text-decoration:none;font-weight:500}
+.emptags a:hover{border-color:var(--blue2)}
