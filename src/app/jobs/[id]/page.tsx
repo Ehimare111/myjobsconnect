@@ -25,6 +25,9 @@ async function getJob(id: string) {
 export async function generateMetadata({ params }: PageProps<"/jobs/[id]">): Promise<Metadata> {
   if (!supabaseConfigured) return {};
   const job = await getJob((await params).id);
+  // Link previews follow the same hiring format as the share text: the "Hiring: …" line, then what the company does.
+  const share = job && shareSummary(job);
+  const preview = share ? (share.lead ? `${share.headline}. ${share.lead}` : share.headline).slice(0, 200) : "";
   return job ? {
     title: `${job.title} at ${job.company}, ${job.city}`,
     description: job.description.slice(0, 160),
@@ -35,10 +38,10 @@ export async function generateMetadata({ params }: PageProps<"/jobs/[id]">): Pro
       siteName: "myjobsconnect",
       url: `${SITE_URL}/jobs/${job.id}`,
       title: `${job.title} at ${job.company}, ${job.city}`,
-      description: job.description.slice(0, 200),
+      description: preview,
       images: [{ url: `${SITE_URL}/logo.png`, width: 512, height: 512, alt: "myjobsconnect" }],
     },
-    twitter: { card: "summary", title: `${job.title} at ${job.company}`, description: job.description.slice(0, 200), images: [`${SITE_URL}/logo.png`] },
+    twitter: { card: "summary", title: `${job.title} at ${job.company}`, description: preview, images: [`${SITE_URL}/logo.png`] },
     // Closed or hidden jobs should drop out of Google.
     ...(job.status === "live" && new Date(job.expires_at) > new Date() ? {} : { robots: { index: false } }),
   } : {};

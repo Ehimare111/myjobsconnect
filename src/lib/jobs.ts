@@ -148,8 +148,15 @@ export function closingDate(iso: string) {
   return new Date(iso).toLocaleDateString("en-GB", { timeZone: "Africa/Lagos", day: "2-digit", month: "2-digit", year: "2-digit" });
 }
 
-/** A short write-up of a job for sharing on WhatsApp, Telegram and other social apps. */
-export function shareSummary(j: Job): { long: string; short: string } {
+/**
+ * A write-up of a job for sharing on WhatsApp, Telegram and other social apps, in the hiring format:
+ *   Hiring: [Role] at [Company] · [Remote / City] · [Pay]
+ *   We're / what the company does, from the description.
+ *   What you'll own: [the area], from the responsibilities when the description lists them.
+ *   This is for you if [1–2 requirements].
+ * A line is left out when the job has nothing to fill it with.
+ */
+export function shareSummary(j: Job): { long: string; short: string; headline: string; lead: string } {
   const firstBit = (s: string, max: number) => {
     const t = s.replace(/\s+/g, " ").trim();
     if (t.length <= max) return t;
@@ -157,23 +164,48 @@ export function shareSummary(j: Job): { long: string; short: string } {
     const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
     return end > max * 0.5 ? cut.slice(0, end + 1) : `${cut.slice(0, cut.lastIndexOf(" "))}…`;
   };
+  // Titles typed in capitals read as shouting in a feed: "SALES EXECUTIVE" becomes "Sales Executive".
+  const tidyCase = (s: string) => (/[a-z]/.test(s) ? s : s.toLowerCase().replace(/\b[a-z]/g, (c) => c.toUpperCase()));
+  const bullet = (s: string) => s.replace(/^[\s\-•*–·✅✔️👉▪️]+/u, "").replace(/[.;:,]+$/, "").trim();
+
   const closes = new Date(j.expires_at).toLocaleDateString("en-GB", { timeZone: "Africa/Lagos", day: "numeric", month: "short", year: "numeric" });
   const salary = pay(j);
-  const reqs = j.requirements.slice(0, 3).map((r) => `• ${firstBit(r, 90)}`);
+  const where = j.city === "Remote" ? "Remote" : place(j);
+  const headline = ["Hiring: " + `${tidyCase(j.title)} at ${j.company}`, where, salary !== "Unspecified" ? `${salary} a month` : ""]
+    .filter(Boolean).join(" · ");
+
+  // The description, split into lines, without the "Location: …" / "Salary: …" fact lines and capitalised
+  // headings employers often paste in, since the headline already says those things.
+  const lines = j.description.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const isHeading = (l: string) => !/[a-z]/.test(l) || /:$/.test(l);
+  const isFact = (l: string) => /^\W{0,4}\s*[A-Za-z /]{2,25}:\s*\S/u.test(l) && l.length < 90;
+  const prose = lines.filter((l) => !isHeading(l) && !isFact(l) && !/^[\s\-•*–·]/.test(l));
+  // How-to-apply sentences ("contact the number above", "send your CV to …") don't make sense in a shared post.
+  const howToApply = /\b(apply|applicants?|applications?|send (your|their)|contact|e-?mail|cv|whatsapp)\b/i;
+  const sentences = prose.join(" ").split(/(?<=[.!?])\s+/);
+  const lead = firstBit(sentences.filter((x) => !howToApply.test(x)).join(" "), 240);
+
+  // "You'll own …": the first responsibility listed under a responsibilities heading, if there is one.
+  let own = "";
+  const respAt = lines.findIndex((l) => /responsibilit|your role|what you.?ll do|duties/i.test(l) && l.length < 60);
+  if (respAt >= 0) {
+    const first = lines.slice(respAt + 1).find((l) => !isHeading(l));
+    if (first) own = firstBit(bullet(first), 140).replace(/[.…]?$/, (m) => m || ".");
+  }
+
+  const reqs = j.requirements.map(bullet).filter(Boolean).slice(0, 2).map((r) => `• ${firstBit(r, 110)}`);
+
   const long = [
-    `JOB VACANCY: ${j.title} at ${j.company}`,
+    headline,
+    ...(lead ? ["", lead] : []),
+    ...(own ? ["", `What you'll own: ${own}`] : []),
+    ...(reqs.length ? ["", "This is for you if you have:", ...reqs] : []),
     "",
-    `Location: ${j.city} · ${j.job_type} · ${j.level}`,
-    `Salary: ${salary}`,
-    `Closing date: ${closes}`,
-    "",
-    firstBit(j.description, 260),
-    ...(reqs.length ? ["", "Requirements:", ...reqs] : []),
-    "",
+    `${j.job_type} · ${j.level} · Closes ${closes}`,
     "Apply here:",
   ].join("\n");
-  const short = `${j.title} at ${j.company} (${j.city})${salary !== "Unspecified" ? `, ${salary}` : ""}. Closes ${closes}. Apply here:`;
-  return { long, short };
+  const short = `${headline}. Closes ${closes}. Apply here:`;
+  return { long, short, headline, lead };
 }
 
 /** The job's place for display: the listed city, or the town and state for "Other in Nigeria". */
