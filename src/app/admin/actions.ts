@@ -6,7 +6,7 @@ import type { FormState } from "@/components/JobForm";
 import { requireAdmin } from "@/lib/admin";
 import { parseJobForm } from "@/lib/jobForm";
 import { getIndustries, INDUSTRIES_TAG } from "@/lib/industries";
-import { extractJob, type JobDraft } from "@/lib/jobExtract";
+import { expandJob, extractJob, type JobDraft, type JobFacts } from "@/lib/jobExtract";
 import { LinkError, readPage } from "@/lib/pageText";
 import { isCategory, PDF_BUCKET, slugify } from "@/lib/posts";
 import { pingIndexNow } from "@/lib/indexNow";
@@ -186,6 +186,18 @@ export async function readAdvert(text: string): Promise<{ draft?: JobDraft; erro
   } catch (e) {
     console.error("readAdvert failed", e);
     return { error: "Couldn't read the advert right now. Please try again, or fill in the form yourself." };
+  }
+}
+
+// Write a fuller description for a short job post (admin reviews it before saving).
+export async function expandJobText(f: JobFacts): Promise<{ description?: string; requirements?: string[]; error?: string }> {
+  await requireAdmin();
+  if (!f.title?.trim()) return { error: "Add the job title first." };
+  try {
+    return await expandJob(f);
+  } catch (e) {
+    console.error("expandJobText failed", e);
+    return { error: "Couldn't write the description right now. Please try again." };
   }
 }
 

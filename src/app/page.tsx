@@ -24,7 +24,12 @@ const list = (v: string | string[] | undefined) => (v === undefined ? [] : Array
 const one = (v: string | string[] | undefined) => list(v)[0] ?? "";
 
 /** The home page photo (Unsplash License: free for commercial use). Empty shows blue and yellow artwork instead. */
-const HERO_IMAGE = "https://images.unsplash.com/photo-1653669486816-660abac02954?fm=jpg&q=92&w=3600&auto=format&fit=crop";
+const HERO_PHOTO = "https://images.unsplash.com/photo-1653669486816-660abac02954";
+const heroUrl = (w: number, q: number) => `${HERO_PHOTO}?fm=jpg&q=${q}&w=${w}&auto=format&fit=crop`;
+const HERO_IMAGE = HERO_PHOTO ? heroUrl(3600, 92) : "";
+// Big screens get the sharpest photo only on high-density displays; phones get a phone-sized copy.
+const HERO_DESKTOP = `image-set(url("${heroUrl(1920, 85)}") 1x, url("${HERO_IMAGE}") 2x)`;
+const HERO_PHONE = `url("${heroUrl(1200, 85)}")`;
 // Photo by The Jopwell Collection: https://unsplash.com/photos/a-woman-standing-in-an-office-holding-a-binder-FbJhad0kwtM
 
 /** Search and filter views are copies of the home page: point Google at the clean URL and keep them out of the index. */
@@ -112,8 +117,9 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: SITE_JSON_LD }} />
+      {HERO_IMAGE && <link rel="preconnect" href="https://images.unsplash.com" />}
       <section className="top heroX">
-        <div className="heroX-bg" aria-hidden="true" style={HERO_IMAGE ? { backgroundImage: `url(${HERO_IMAGE})` } : undefined} />
+        <div className="heroX-bg" aria-hidden="true" style={HERO_IMAGE ? { backgroundImage: HERO_DESKTOP } : undefined} />
         {!HERO_IMAGE && (
           <div className="heroX-art" aria-hidden="true">
             <span className="ring r1" /><span className="ring r2" /><span className="sunball" />
@@ -125,7 +131,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <span className="chip">Remote · Customer Support</span>
         </div>}
         <div className="wrap hero heroX-in">
-          <div className="heroX-intro" style={HERO_IMAGE ? ({ "--hero": `url(${HERO_IMAGE})` } as React.CSSProperties) : undefined}>
+          <div className="heroX-intro" style={HERO_IMAGE ? ({ "--hero": HERO_PHONE } as React.CSSProperties) : undefined}>
             <p className="eyebrow">Jobs in every industry across Nigeria</p>
           <h1 className="heroX-h"><span>Find Work.</span> <span>Build Your</span> <span className="hl">Future.</span></h1>
           <p className="heroX-sub">New openings every day, from banking to farming. Your next job is one search away.</p>

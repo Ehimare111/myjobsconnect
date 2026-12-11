@@ -79,7 +79,7 @@ export default function NewJobForm({ industries, email }: { industries: string[]
         {msg.error && <p className="err" role="alert">{msg.error}</p>}
         {msg.ok && <div className="ok" role="status" style={{ marginTop: 10 }}>{msg.ok}</div>}
       </div>
-      <JobForm key={version} action={saveJob} industries={industries} job={job} email={email} submitLabel="Publish job" pendingLabel="Publishing…" link={mode === "link" ? "required" : undefined} salaryOptional />
+      <JobForm admin key={version} action={saveJob} industries={industries} job={job} email={email} submitLabel="Publish job" pendingLabel="Publishing…" link={mode === "link" ? "required" : undefined} salaryOptional />
     </>
   );
 }

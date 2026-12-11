@@ -41,7 +41,7 @@ export default async function EditJob({ params, searchParams }: PageProps<"/admi
             <AdminShare {...shareProps} />
           </div>
         )}
-        <JobForm action={saveJob} industries={await getIndustries()} job={job} submitLabel="Save changes" link="optional" salaryOptional />
+        <JobForm admin action={saveJob} industries={await getIndustries()} job={job} submitLabel="Save changes" link="optional" salaryOptional />
       </div>
       <aside className="box" style={{ position: "static" }}>
         <p style={{ marginTop: 0 }}><span className={`status ${job.status === "live" ? "live" : ""}`}>{job.status[0].toUpperCase() + job.status.slice(1)}</span> · posted {daysAgo(job.created_at).toLowerCase()} · closes {closingDate(job.expires_at)}</p>

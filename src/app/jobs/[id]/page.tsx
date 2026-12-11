@@ -9,6 +9,7 @@ import ApplyForm from "./ApplyForm";
 import ApplyLink from "./ApplyLink";
 import CvTailor from "./CvTailor";
 import { isMjcJob } from "@/lib/mjc";
+import { LANDINGS } from "@/lib/landings";
 import ShareJob from "@/components/ShareJob";
 import WhatsAppFollow from "@/components/WhatsAppFollow";
 import { jobPostingJsonLd, SITE_URL } from "@/lib/jobPosting";
@@ -55,10 +56,24 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
   const share = shareSummary(job);
 
   const supabase = await createClient();
-  const { data: similar } = await supabase.from("jobs").select("*")
-    .eq("status", "live").gt("expires_at", new Date().toISOString())
-    .eq("industry", job.industry).neq("id", job.id)
-    .order("created_at", { ascending: false }).limit(3);
+  // Similar jobs: same industry and city first, then same industry, then same city, then the newest jobs.
+  const now = new Date().toISOString();
+  const live = () => supabase.from("jobs").select("*").eq("status", "live").gt("expires_at", now).neq("id", job.id);
+  const [{ data: near }, { data: newest }] = await Promise.all([
+    live().or(`industry.eq."${job.industry.replace(/"/g, "")}",city.eq."${job.city.replace(/"/g, "")}"`).order("created_at", { ascending: false }).limit(40),
+    live().order("created_at", { ascending: false }).limit(8),
+  ]);
+  const score = (j: Job) => (j.industry === job.industry ? 2 : 0) + (j.city === job.city ? 1 : 0);
+  const similar: Job[] = [];
+  for (const j of [...((near as Job[]) ?? []).sort((a, b) => score(b) - score(a)), ...((newest as Job[]) ?? [])]) {
+    if (similar.length >= 6) break;
+    if (!similar.some((x) => x.id === j.id)) similar.push(j);
+  }
+  const sameIndustry = similar.some((j) => j.industry === job.industry);
+  // Links to the matching landing pages (helps people and Google find more jobs like this).
+  const related = Object.entries(LANDINGS)
+    .filter(([, l]) => l.industry === job.industry || l.city === job.city)
+    .map(([slug, l]) => ({ href: `/${slug}`, label: l.label }));
 
   return (
     <div className="wrap detail">
@@ -105,10 +120,13 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
         </div>
       </div>
       {open && <CvTailor jobId={job.id} jobTitle={job.title} canApply={open && !job.apply_url} mjc={isMjcJob(job)} />}
-      {similar && similar.length > 0 && (
+      {similar.length > 0 && (
         <section className="similar">
-          <h2>Similar jobs in {job.industry}</h2>
-          <div className="list">{(similar as Job[]).map((j) => <JobCard key={j.id} job={j} />)}</div>
+          <h2>{sameIndustry ? `Similar jobs in ${job.industry}` : "More jobs you may like"}</h2>
+          <div className="list">{similar.map((j) => <JobCard key={j.id} job={j} />)}</div>
+          {related.length > 0 && (
+            <p className="note">See more: {related.map((r, i) => <span key={r.href}>{i > 0 && " · "}<Link href={r.href}>{r.label}</Link></span>)}</p>
+          )}
         </section>
       )}
     </div>
