@@ -88,7 +88,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <div><h5>Job seekers</h5><Link href="/">Browse jobs</Link><Link href="/#industries">By industry</Link><Link href="/remote-jobs-in-nigeria">Remote jobs</Link><Link href="/graduate-trainee-jobs">Graduate trainee jobs</Link><Link href="/jobs-in-lagos">Jobs in Lagos</Link><Link href="/jobs-in-abuja">Jobs in Abuja</Link></div>
             <div><h5>Employers</h5><Link href="/employers">For employers</Link><Link href="/post">Post a job</Link><Link href="/dashboard">My jobs</Link><Link href="/terms">Posting rules</Link></div>
             <div><h5>Resources</h5><Link href="/cv-writing">CV writing</Link><Link href="/past-questions/graduate-trainee">Graduate trainee past questions</Link><Link href="/past-questions/civil-service">Civil service past questions</Link><Link href="/blog">Blog</Link></div>
-            <div><h5>About</h5><Link href="/about">About us</Link><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link><a href="https://asiafilm.org/4/0a5a6a17de55851e8353b46ffd35d2e6" target="_blank" rel="sponsored noopener nofollow">Sponsored offers <small>(ad)</small></a></div>
+            <div><h5>About</h5><Link href="/about">About us</Link><Link href="/terms">Terms</Link><Link href="/privacy">Privacy</Link></div>
           </div>
           <div className="wrap" style={{ marginTop: 22, fontSize: 13 }}>© {new Date().getFullYear()} myjobsconnect. Never pay an employer or agent directly to get a job.</div>
         </footer>
