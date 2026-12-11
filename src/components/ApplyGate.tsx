@@ -148,7 +148,7 @@ export default function ApplyGate() {
           <p className="note">We may contact you about jobs that match your profession. See our <Link href="/privacy">privacy policy</Link>.</p>
           {WHATSAPP_CHANNEL && (
             <a className="wa-inline" href={WHATSAPP_CHANNEL} target="_blank" rel="noopener">
-              <span aria-hidden="true">💬</span> Get jobs like this first on WhatsApp. <strong>Follow our channel</strong>
+              Get jobs like this first on WhatsApp. <strong>Follow our channel</strong>
             </a>
           )}
         </form>

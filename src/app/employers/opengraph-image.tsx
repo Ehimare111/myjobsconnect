@@ -16,7 +16,7 @@ export default function Image() {
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.05 }}>Post jobs in Nigeria</div>
           <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.05, color: "#ffc93c" }}>and hire faster</div>
-          <div style={{ fontSize: 32, marginTop: 26, color: "#d3e2f6" }}>Verified employers · CVs by email · Listed on Google for Jobs</div>
+          <div style={{ fontSize: 32, marginTop: 26, color: "#d3e2f6" }}>Verified employers, CVs by email, listed on Google for Jobs</div>
         </div>
         <div style={{ fontSize: 30, color: "#d3e2f6" }}>myjobsconnect.co/employers</div>
       </div>

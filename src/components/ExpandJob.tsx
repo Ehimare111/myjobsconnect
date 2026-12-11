@@ -38,7 +38,7 @@ export default function ExpandJob() {
   return (
     <div className="fld full">
       <button type="button" className="btn ghost small" onClick={run} disabled={busy}>
-        {busy ? "Writing…" : "✨ Expand this job with AI"}
+        {busy ? "Writing…" : "Expand this job with AI"}
       </button>
       <small className="co">Writes a fuller description and requirements from what&apos;s in the form. Nothing is saved until you click save.</small>
       {msg.error && <p className="err" role="alert">{msg.error}</p>}

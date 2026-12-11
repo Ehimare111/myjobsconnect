@@ -32,12 +32,9 @@ export default async function CleanersIbadan() {
       <MetaPixel content={{ name: "Cleaner, Ibadan", category: "Hospitality", id: JOB_ID }} />
       <section className="adhero">
         <div className="wrap">
-          <span className="adbadge">Now hiring</span>
-          <h1>Cleaners in Ibadan</h1>
+          <h1>Cleaners wanted in Ibadan</h1>
           <p className="adsub">{POSITIONS} positions available</p>
-          <div className="adtags">
-            <span>📍 Ibadan, Oyo</span><span>Full-time</span><span>Entry level</span>
-          </div>
+          <p className="adtags">Full-time, entry level, in Ibadan, Oyo State. No experience needed.</p>
           <p className="adpay">{job ? pay(job) : "₦50,000"} <small>/ month</small></p>
           {open && <WhatsAppApply />}
         </div>

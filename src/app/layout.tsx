@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
-import { Archivo } from "next/font/google";
+import { Atkinson_Hyperlegible_Next, Bitter } from "next/font/google";
 import { getUser, isAdmin } from "@/lib/supabase/server";
 import SupportChat from "@/components/SupportChat";
 import SiteMenu from "@/components/SiteMenu";
@@ -12,10 +12,14 @@ import ApplyGate from "@/components/ApplyGate";
 import WhatsAppFollow from "@/components/WhatsAppFollow";
 import "./globals.css";
 
-const archivo = Archivo({ variable: "--font-archivo", subsets: ["latin"], weight: ["400", "500", "600", "800"] });
+/* Body: Atkinson Hyperlegible Next, drawn for people with low vision, so it stays clear on small, cheap phone screens.
+   Headings: Bitter, a slab serif with the feel of a newspaper's vacancies page. Both are variable (one file each),
+   self-hosted by next/font with font-display: swap, and the files are preloaded. */
+const body = Atkinson_Hyperlegible_Next({ variable: "--font-body", subsets: ["latin"], display: "swap" });
+const display = Bitter({ variable: "--font-display", subsets: ["latin"], display: "swap" });
 
 /** The site is designed in light colours only: ask browsers not to switch it to dark mode. */
-export const viewport: Viewport = { colorScheme: "light", themeColor: "#0f4c9c" };
+export const viewport: Viewport = { colorScheme: "light", themeColor: "#ffffff" };
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://myjobsconnect.co"),
@@ -29,7 +33,7 @@ function Logo() {
       <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
         <rect x="2" y="8" width="26" height="19" rx="4" fill="#ffc93c" />
         <path d="M10 8V6a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v2" fill="none" stroke="#ffc93c" strokeWidth="2.5" />
-        <rect x="2" y="14" width="26" height="3" fill="#e0a800" />
+        <rect x="2" y="14" width="26" height="3" fill="#c79500" />
         <circle cx="15" cy="15.5" r="2.6" fill="#0f4c9c" />
       </svg>
       <span>myjobs<b>connect</b></span>
@@ -41,7 +45,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const user = await getUser();
   const admin = user ? await isAdmin() : false;
   return (
-    <html lang="en-NG" className={archivo.variable}>
+    <html lang="en-NG" className={`${body.variable} ${display.variable}`}>
       {GA_ID && (
         <head>
           {/* Google tag, in the page itself so Google can detect it. The owner's browser (marked in Admin) is opted out. */}
@@ -71,7 +75,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                 </Link>
               )}
               {user ? <Link className="l" href="/dashboard">My jobs</Link> : <Link className="l" href="/login">Employer sign in</Link>}
-              <Link className="btn sun" href="/post">Post a job</Link>
+              <Link className="btn outline" href="/post">Post a job</Link>
               <SiteMenu />
             </nav>
           </div>

@@ -65,7 +65,7 @@ export default function CvTailor({ jobId, jobTitle, canApply, mjc = false }: { j
   return (
     <section className="tailor" id="tailor">
       <div className="tailor-head">
-        <h2>Tailor your CV for this job <span className="ai">AI</span></h2>
+        <h2>Tailor your CV for this job</h2>
         <p>Upload your CV and our AI rewrites it to match <strong>{jobTitle}</strong>: the right keywords, your most relevant experience first, and a short cover letter. It only uses what&apos;s already in your CV.</p>
       </div>
 

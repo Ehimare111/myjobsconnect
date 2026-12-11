@@ -13,17 +13,14 @@ export default function PartnerJobs({ jobs }: { jobs: PartnerJob[] }) {
             data-gate={`${j.title}${j.company ? ` · ${j.company}` : ""} (partner)`}>
             <Avatar company={j.company || j.title} />
             <div>
-              <h4>{j.title}</h4>
-              <div className="co">{[j.company, j.location].filter(Boolean).join(" · ")}</div>
+              <h3>{j.title}</h3>
+              <div className="co">{j.company}{j.company && j.location ? " " : ""}{j.location && <span className="where">{j.company ? "in " : ""}{j.location}</span>}</div>
               {j.snippet && <p className="snip">{j.snippet}</p>}
-              <div className="meta">
-                {j.date && isNew(j.date) && <span className="tag new">New</span>}
-                {j.type && <span className="tag">{j.type}</span>}
-              </div>
+              {j.type && <p className="facts">{j.type}</p>}
             </div>
             <div className="side">
-              <div className="pay">{j.salary || "Unspecified"}</div>
-              {j.date && <div className="when">{daysAgo(j.date)}</div>}
+              <div className="salary">{j.salary || "Salary not stated"}</div>
+              {j.date && <div className="when">{isNew(j.date) && <span className="new">New </span>}{daysAgo(j.date)}</div>}
               <div className="when" aria-label="Opens in a new tab">Apply ↗</div>
             </div>
           </a>

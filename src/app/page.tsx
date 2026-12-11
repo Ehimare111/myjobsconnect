@@ -26,10 +26,9 @@ const one = (v: string | string[] | undefined) => list(v)[0] ?? "";
 /** The home page photo (Unsplash License: free for commercial use). Empty shows blue and yellow artwork instead. */
 const HERO_PHOTO = "https://images.unsplash.com/photo-1653669486816-660abac02954";
 const heroUrl = (w: number, q: number) => `${HERO_PHOTO}?fm=jpg&q=${q}&w=${w}&auto=format&fit=crop`;
-const HERO_IMAGE = HERO_PHOTO ? heroUrl(3600, 92) : "";
-// Big screens get the sharpest photo only on high-density displays; phones get a phone-sized copy.
-const HERO_DESKTOP = `image-set(url("${heroUrl(1920, 85)}") 1x, url("${HERO_IMAGE}") 2x)`;
-const HERO_PHONE = `url("${heroUrl(1200, 85)}")`;
+const HERO_IMAGE = HERO_PHOTO ? heroUrl(1000, 80) : "";
+// The photo fills a column about 480px wide on big screens; high-density displays get a sharper copy.
+const HERO_DESKTOP = `image-set(url("${heroUrl(560, 80)}") 1x, url("${HERO_IMAGE}") 2x)`;
 // Photo by The Jopwell Collection: https://unsplash.com/photos/a-woman-standing-in-an-office-holding-a-binder-FbJhad0kwtM
 
 /** Search and filter views are copies of the home page: point Google at the clean URL and keep them out of the index. */
@@ -122,51 +121,43 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: SITE_JSON_LD }} />
       {HERO_IMAGE && <link rel="preconnect" href="https://images.unsplash.com" />}
-      <section className="top heroX">
-        <div className="heroX-bg" aria-hidden="true" style={HERO_IMAGE ? { backgroundImage: HERO_DESKTOP } : undefined} />
-        {!HERO_IMAGE && (
-          <div className="heroX-art" aria-hidden="true">
-            <span className="ring r1" /><span className="ring r2" /><span className="sunball" />
+      <section className="hero2">
+        <div className="wrap hero2-in">
+          <div>
+            <h1>Find your next <span className="circled">job</span> in Nigeria</h1>
+            <p className="hero2-sub">New openings every day, from banking to farming. Search by job title, city or industry.</p>
+            <Form action="/" className="search" role="search">
+              <input name="q" type="search" placeholder="Job title, company or keyword" defaultValue={q} aria-label="Keyword" enterKeyHint="search" />
+              <select name="city" defaultValue={city} aria-label="Location">
+                <option value="">All locations</option>
+                {CITIES.map((c) => <option key={c} value={c}>{cityLabel(c)}</option>)}
+              </select>
+              <select name="industry" defaultValue={industries.length === 1 ? industries[0] : ""} aria-label="Industry">
+                <option value="">All industries</option>
+                {INDUSTRIES.map((c) => <option key={c}>{c}</option>)}
+              </select>
+              <button className="btn primary" type="submit"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2.4" /><path d="m20 20-4-4" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>Search jobs</button>
+            </Form>
+            <nav className="popular" aria-label="Popular searches">
+              Popular:{" "}
+              {Object.entries(LANDINGS).map(([slug, l], i, all) => (
+                <span key={slug}><Link href={`/${slug}`}>{l.label}</Link>{i < all.length - 1 ? ", " : ""}</span>
+              ))}
+            </nav>
+            {stats && (
+              <p className="stats">
+                <strong>{stats.open_jobs.toLocaleString("en-NG")}</strong> open jobs from <strong>{stats.employers.toLocaleString("en-NG")}</strong> employers,
+                {" "}<strong>{stats.added_today.toLocaleString("en-NG")}</strong> of them added in the last day.
+              </p>
+            )}
+            <WhatsAppBanner />
           </div>
-        )}
-        {!HERO_IMAGE && <div className="heroX-chips" aria-hidden="true">
-          <span className="chip"><b>New</b> Graduate Trainee · Lagos</span>
-          <span className="chip">Pharmacist · Abuja</span>
-          <span className="chip">Remote · Customer Support</span>
-        </div>}
-        <div className="wrap hero heroX-in">
-          <div className="heroX-intro" style={HERO_IMAGE ? ({ "--hero": HERO_PHONE } as React.CSSProperties) : undefined}>
-            <p className="eyebrow">Jobs in every industry across Nigeria</p>
-          <h1 className="heroX-h"><span>Find Work.</span> <span>Build Your</span> <span className="hl">Future.</span></h1>
-          <p className="heroX-sub">New openings every day, from banking to farming. Your next job is one search away.</p>
-          </div>
-          <Form action="/" className="search glass" role="search">
-            <input name="q" type="search" placeholder="Job title, company or keyword" defaultValue={q} aria-label="Keyword" />
-            <select name="city" defaultValue={city} aria-label="Location">
-              <option value="">All locations</option>
-              {CITIES.map((c) => <option key={c} value={c}>{cityLabel(c)}</option>)}
-            </select>
-            <select name="industry" defaultValue={industries.length === 1 ? industries[0] : ""} aria-label="Industry">
-              <option value="">All industries</option>
-              {INDUSTRIES.map((c) => <option key={c}>{c}</option>)}
-            </select>
-            <button className="btn sun" type="submit"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2.4" /><path d="m20 20-4-4" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>Search jobs</button>
-          </Form>
-          <nav className="popular" aria-label="Popular searches">
-            <span>Popular:</span>
-            {Object.entries(LANDINGS).map(([slug, l]) => <Link key={slug} href={`/${slug}`}>{l.label}</Link>)}
-          </nav>
-          {stats && (
-            <div className="stats">
-              <span><strong>{stats.open_jobs.toLocaleString("en-NG")}</strong> open jobs</span>
-              <span><strong>{stats.employers.toLocaleString("en-NG")}</strong> employers</span>
-              <span><strong>{stats.added_today.toLocaleString("en-NG")}</strong> added in the last day</span>
-            </div>
-          )}
-          <WhatsAppBanner />
+          {/* The photo is a CSS background shown only on wide screens, so phones on mobile data never download it. */}
+          {HERO_IMAGE && <div className="hero2-photo" aria-hidden="true" style={{ "--hero": HERO_DESKTOP } as React.CSSProperties} />}
         </div>
       </section>
 
+      <div className="paper">
       <div className="wrap">
         <div className="main">
           <AutoForm>
@@ -232,13 +223,13 @@ export default async function Home({ searchParams }: PageProps<"/">) {
 
         <div className="sec" id="industries">
           <h2>Browse by industry</h2>
-          <p className="co" style={{ margin: "0 0 12px" }}>Every sector, one place.</p>
           <div className="cats">
             {INDUSTRIES.map((i) => (
               <Link className="cat" key={i} href={landingFor("industry", i) ?? `/?industry=${encodeURIComponent(i)}`}>{i}</Link>
             ))}
           </div>
         </div>
+      </div>
       </div>
     </>
   );

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import JobCard, { Avatar } from "@/components/JobCard";
+import JobCard, { Avatar, jobFacts } from "@/components/JobCard";
 import SetupNotice from "@/components/SetupNotice";
-import { closingDate, daysAgo, isNew, pay, place, shareSummary, type Job } from "@/lib/jobs";
+import { closingDate, daysAgo, isFeatured, isNew, pay, place, shareSummary, type Job } from "@/lib/jobs";
 import { createClient, supabaseConfigured } from "@/lib/supabase/server";
 import ApplyForm from "./ApplyForm";
 import ApplyLink from "./ApplyLink";
@@ -84,13 +84,11 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
           <Avatar company={job.company} />
           <div><div className="co">{job.company}</div><h1>{job.title}</h1></div>
         </div>
-        <div className="meta">
-          {isNew(job.created_at) && <span className="tag new">New</span>}
-          <span className="tag ind">{job.industry}</span>
-          <span className="tag">{job.city}</span>
-          <span className="tag">{job.job_type}</span>
-          <span className="tag">{job.level}</span>
-        </div>
+        <p className="facts lead-facts">
+          {isFeatured(job) && <span className="tag feat">★ Featured</span>}{" "}
+          {isNew(job.created_at) && <span className="new">New. </span>}
+          {jobFacts(job)}. Based in {place(job)}.
+        </p>
         <h2>About the role</h2>
         <p className="prose">{job.description}</p>
         {job.requirements.length > 0 && (
@@ -113,7 +111,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
           <div id="apply">{!open ? <p className="err">This job is no longer taking applications.</p>
             : job.apply_url ? <ApplyLink jobId={job.id} url={job.apply_url} mjc={isMjcJob(job)} />
             : <ApplyForm jobId={job.id} mjc={isMjcJob(job)} />}</div>
-          {open && <a className="tailor-link" href="#tailor">✨ Tailor your CV for this job with AI</a>}
+          {open && <a className="tailor-link" href="#tailor">Tailor your CV for this job</a>}
           <ShareJob url={`${SITE_URL}/jobs/${job.id}`} title={`${job.title} at ${job.company}, ${job.city}`} summary={share.long} short={share.short} />
           <WhatsAppFollow />
           <p className="note">Never pay an employer or agent directly to get a job. <Link href="/terms">Report a problem</Link>.</p>
@@ -125,7 +123,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
           <h2>{sameIndustry ? `Similar jobs in ${job.industry}` : "More jobs you may like"}</h2>
           <div className="list">{similar.map((j) => <JobCard key={j.id} job={j} />)}</div>
           {related.length > 0 && (
-            <p className="note">See more: {related.map((r, i) => <span key={r.href}>{i > 0 && " · "}<Link href={r.href}>{r.label}</Link></span>)}</p>
+            <p className="note">See more: {related.map((r, i) => <span key={r.href}>{i > 0 && ", "}<Link href={r.href}>{r.label}</Link></span>)}</p>
           )}
         </section>
       )}

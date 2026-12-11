@@ -14,25 +14,25 @@ function summary(text: string, max = 420) {
   return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:.\s-]+$/, "")}…`;
 }
 
+/** Type, industry and level as one plain line: "Full-time in Banking, entry level". */
+export function jobFacts(job: Pick<Job, "job_type" | "industry" | "level">) {
+  return `${job.job_type} in ${job.industry}, ${job.level.toLowerCase()}`;
+}
+
 export default function JobCard({ job }: { job: Job }) {
   return (
     <Link className={isFeatured(job) ? "job featured" : "job"} href={`/jobs/${job.id}`}>
       <Avatar company={job.company} />
       <div>
-        <h4>{job.title}</h4>
-        <div className="co">{job.company} · {place(job)}</div>
+        {isFeatured(job) && <span className="tag feat">★ Featured</span>}
+        <h3>{job.title}</h3>
+        <div className="co">{job.company} <span className="where">in {place(job)}</span></div>
         {job.description && <p className="snip long">{summary(job.description)}</p>}
-        <div className="meta">
-          {isFeatured(job) && <span className="tag feat">★ Featured</span>}
-          {isNew(job.created_at) && <span className="tag new">New</span>}
-          <span className="tag ind">{job.industry}</span>
-          <span className="tag">{job.job_type}</span>
-          <span className="tag">{job.level}</span>
-        </div>
+        <p className="facts">{jobFacts(job)}</p>
       </div>
       <div className="side">
-        <div className="pay">{pay(job)}</div>
-        <div className="when">{daysAgo(job.created_at)}</div>
+        <div className="salary">{pay(job)}</div>
+        <div className="when">{isNew(job.created_at) && <span className="new">New </span>}{daysAgo(job.created_at)}</div>
         <div className="when">Closes {closingDate(job.expires_at)}</div>
       </div>
     </Link>

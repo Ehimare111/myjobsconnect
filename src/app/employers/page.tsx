@@ -141,8 +141,8 @@ export default async function Employers() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON_LD }} />
-      <section className="top">
-        <div className="wrap hero emphero">
+      <section className="hero2">
+        <div className="wrap emphero">
           <nav className="crumbs" aria-label="Breadcrumb"><Link href="/">Home</Link> <span aria-hidden="true">›</span> <span>For employers</span></nav>
           <h1>Post jobs in Nigeria and hire faster</h1>
           <p>
@@ -150,15 +150,14 @@ export default async function Employers() {
             vacancy seen on Google. Every employer is verified, so candidates trust your ad.
           </p>
           <div className="cta">
-            <Link className="btn sun" href="/post">Post a job</Link>
-            <a className="btn ghost light" href={WA} target="_blank" rel="noopener">Send us your advert on WhatsApp</a>
+            <Link className="btn primary" href="/post">Post a job</Link>
+            <a className="btn ghost" href={WA} target="_blank" rel="noopener">Send us your advert on WhatsApp</a>
           </div>
           {stats && (
-            <div className="stats">
-              <span><strong>{stats.open_jobs.toLocaleString("en-NG")}</strong> open jobs</span>
-              <span><strong>{stats.employers.toLocaleString("en-NG")}</strong> employers</span>
-              <span><strong>{stats.added_today.toLocaleString("en-NG")}</strong> added in the last day</span>
-            </div>
+            <p className="stats">
+              <strong>{stats.open_jobs.toLocaleString("en-NG")}</strong> open jobs from <strong>{stats.employers.toLocaleString("en-NG")}</strong> employers,
+              {" "}<strong>{stats.added_today.toLocaleString("en-NG")}</strong> of them added in the last day.
+            </p>
           )}
           <ul className="emptrust">
             <li>Verified employers only</li>
@@ -174,8 +173,8 @@ export default async function Employers() {
           <h2>Why employers post jobs on myjobsconnect</h2>
           <p className="emplead">
             myjobsconnect is a Nigerian job board built for one thing: connecting employers with the right people quickly.
-            Whether you&apos;re hiring a cleaner in Ibadan, a sales team in Lagos or an engineer in Port Harcourt, your job
-            reaches active job seekers across Nigeria.
+            Your job reaches active job seekers across Nigeria, from cleaners in Ibadan to sales teams in Lagos and engineers
+            in Port Harcourt.
           </p>
           <div className="svc">
             {BENEFITS.map((b) => <div key={b.t}><h3>{b.t}</h3><p>{b.d}</p></div>)}
