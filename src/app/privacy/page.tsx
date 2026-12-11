@@ -15,8 +15,7 @@ export default function Privacy() {
         <li><strong>CV tailor:</strong> the CV you upload is read once by our AI provider to create your tailored version and is not saved on our site.</li>
         <li><strong>Visitor statistics:</strong> we use Vercel Web Analytics to count page visits. It doesn&apos;t use cookies and doesn&apos;t identify you personally.</li>
         {process.env.GA_MEASUREMENT_ID && <li><strong>Google Analytics:</strong> we also use Google Analytics to understand how visitors use the site. It sets cookies and Google receives your IP address and browsing activity on our pages. You can opt out with Google&apos;s <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer">opt-out browser add-on</a>.</li>}
-        <li><strong>Advertising:</strong> some pages show adverts from Adsterra, an advertising network. Adsterra and its partners may set cookies and receive your IP address, device and browser details to show and measure ads. No ads appear in the employer or admin areas.</li>
-        <li>We don&apos;t sell the personal details you give us (such as your name, email, phone or CV).</li>
+        <li>We don&apos;t sell personal data, and we don&apos;t show advertising based on it.</li>
         <li>You can ask us to delete your data at any time.</li>
       </ul>
       <p>We handle personal data in line with the Nigeria Data Protection Act 2023.</p>

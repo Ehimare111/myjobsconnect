@@ -4,7 +4,6 @@ import { Archivo } from "next/font/google";
 import { getUser, isAdmin } from "@/lib/supabase/server";
 import SupportChat from "@/components/SupportChat";
 import SiteMenu from "@/components/SiteMenu";
-import { SitewideAds } from "@/components/Ads";
 import SiteAnalytics from "@/components/SiteAnalytics";
 
 /** Google Analytics measurement ID, only if it looks like G-XXXX. */
@@ -94,7 +93,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         </footer>
         <SupportChat />
         <SiteAnalytics />
-        <SitewideAds />
         <ApplyGate />
       </body>
     </html>
