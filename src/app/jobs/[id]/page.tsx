@@ -10,6 +10,7 @@ import ApplyLink from "./ApplyLink";
 import CvTailor from "./CvTailor";
 import { isMjcJob } from "@/lib/mjc";
 import { LANDINGS } from "@/lib/landings";
+import { NativeAd } from "@/components/Ads";
 import ShareJob from "@/components/ShareJob";
 import WhatsAppFollow from "@/components/WhatsAppFollow";
 import { jobPostingJsonLd, SITE_URL } from "@/lib/jobPosting";
@@ -99,6 +100,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
             <ul>{job.requirements.map((r, i) => <li key={i}>{r}</li>)}</ul>
           </>
         )}
+        <NativeAd />
       </div>
       <div>
         <div className="box">

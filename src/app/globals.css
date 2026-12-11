@@ -328,3 +328,4 @@ footer .btn.wa{margin-top:12px;min-height:40px}
 .emptags{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:12px 0 0}
 .emptags a{display:inline-block;padding:7px 12px;border:1.5px solid var(--line);border-radius:999px;text-decoration:none;font-weight:500}
 .emptags a:hover{border-color:var(--blue2)}
+.ad-native{margin:24px 0;min-height:90px}.ad-native>small{display:block;margin-bottom:6px;font-size:12px}

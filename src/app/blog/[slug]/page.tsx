@@ -5,6 +5,7 @@ import Markdown from "@/components/Markdown";
 import PdfDownload from "@/components/PdfDownload";
 import PostViewCounter from "@/components/PostViewCounter";
 import ShareJob from "@/components/ShareJob";
+import { NativeAd } from "@/components/Ads";
 import { SITE_URL } from "@/lib/jobPosting";
 import { CATEGORIES, postDate, postImages, postShareSummary, summary } from "@/lib/posts";
 import { publishedPost } from "@/lib/postsData";
@@ -56,6 +57,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
       <p className="when">{postDate(post)}</p>
       <Markdown source={post.body} />
       {post.pdf_name && post.category !== "blog" && <PdfDownload postId={post.id} fileName={post.pdf_name} />}
+      <NativeAd />
       <ShareJob kind="article" url={`${SITE_URL}/blog/${post.slug}`} title={post.title} summary={share.long} short={share.short} />
       <div className="promo">
         <strong>Looking for a job?</strong>
