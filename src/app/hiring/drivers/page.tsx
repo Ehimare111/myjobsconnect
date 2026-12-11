@@ -15,10 +15,10 @@ const JOBS = [
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Driver jobs in Lagos and Benin City, ₦170,000/month",
-  description: "MJC Recruitment is hiring 10 full-time drivers (5 in Lagos, 5 in Benin City) for company cars and staff buses. ₦170,000 a month. Apply now.",
+  title: "Driver jobs in Lagos and Benin City, ₦200,000/month",
+  description: "MJC Recruitment is hiring 10 full-time drivers (5 in Lagos, 5 in Benin City) for company cars and staff buses. ₦200,000 a month. Apply now.",
   robots: { index: false },
-  openGraph: { title: "Driver jobs in Lagos and Benin City, ₦170,000/month", description: "10 full-time driver jobs: company cars and staff buses. Apply now.", images: ["/logo.png"] },
+  openGraph: { title: "Driver jobs in Lagos and Benin City, ₦200,000/month", description: "10 full-time driver jobs: company cars and staff buses. Apply now.", images: ["/logo.png"] },
 };
 
 export default async function DriversLanding() {
@@ -47,7 +47,7 @@ export default async function DriversLanding() {
           <div className="adtags">
             <span>📍 Lagos</span><span>📍 Benin City, Edo</span><span>Full-time</span><span>Company cars &amp; staff buses</span>
           </div>
-          <p className="adpay">₦170,000 <small>/ month</small></p>
+          <p className="adpay">₦200,000 <small>/ month</small></p>
           {buttons("btn sun")}
         </div>
       </section>
@@ -80,7 +80,7 @@ export default async function DriversLanding() {
         <div>
           <div className="box">
             <dl>
-              <dt>Salary</dt><dd>₦170,000/month</dd>
+              <dt>Salary</dt><dd>₦200,000/month</dd>
               <dt>Locations</dt><dd>Lagos (5) · Benin City (5)</dd>
               <dt>Job type</dt><dd>Full-time</dd>
               <dt>Vehicles</dt><dd>Company cars and staff buses</dd>
