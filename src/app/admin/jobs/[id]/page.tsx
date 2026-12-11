@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import JobForm from "@/components/JobForm";
-import { closingDate, daysAgo, shareSummary, type Job } from "@/lib/jobs";
+import { closingDate, daysAgo, isFeatured, shareSummary, type Job } from "@/lib/jobs";
 import { SITE_URL } from "@/lib/jobPosting";
 import AdminShare from "../../AdminShare";
 import { requireAdmin } from "@/lib/admin";
-import { saveJob } from "../../actions";
+import { featureJob, saveJob } from "../../actions";
 import StatusButtons from "../../StatusButtons";
 import { getIndustries } from "@/lib/industries";
 import { jobApplicants } from "@/lib/jobApplicants";
@@ -50,6 +50,24 @@ export default async function EditJob({ params, searchParams }: PageProps<"/admi
           <AdminShare {...shareProps} />
         </div>
         <StatusButtons job={job} back />
+        <div style={{ borderTop: "1px solid var(--line)", margin: "14px 0", paddingTop: 12 }}>
+          <h2 style={{ fontSize: 18, margin: "0 0 4px" }}>Featured</h2>
+          <p className="co" style={{ margin: "0 0 8px" }}>
+            {isFeatured(job)
+              ? <>★ Pinned to the top of the job lists until {closingDate(job.featured_until!)}.</>
+              : "Pin this job to the top of the home page and matching job pages, with a Featured badge."}
+          </p>
+          <div className="acts" style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            {[7, 14, 30].map((d) => (
+              <form key={d} action={featureJob}><input type="hidden" name="id" value={job.id} /><input type="hidden" name="days" value={d} />
+                <button className="btn ghost small" type="submit">{isFeatured(job) ? `Feature ${d} days from today` : `Feature for ${d} days`}</button></form>
+            ))}
+            {isFeatured(job) && (
+              <form action={featureJob}><input type="hidden" name="id" value={job.id} /><input type="hidden" name="days" value={0} />
+                <button className="btn ghost small" type="submit">Stop featuring</button></form>
+            )}
+          </div>
+        </div>
         <h2 style={{ fontSize: 18, marginBottom: 6 }}>Data submissions ({people.length})</h2>
         <p className="co" style={{ margin: "0 0 6px" }}>
           People who left their details when clicking Apply on this job, newest first ({clickCount ?? 0} click{clickCount === 1 ? "" : "s"} in total).

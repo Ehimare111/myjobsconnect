@@ -77,14 +77,18 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     ip: (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || "0.0.0.0",
     userAgent: h.get("user-agent") || "Mozilla/5.0",
   };
-  const [{ data, count: rangeCount, error: rangeError }, { count: facetCount }, { data: stats }, partners] = await Promise.all([
+  const [{ data, count: rangeCount, error: rangeError }, { count: facetCount }, { data: stats }, partners, { data: featuredRows }] = await Promise.all([
     query.range(from, from + PER_PAGE - 1),
     supabase.from("jobs").select("id", { count: "exact", head: true }).eq("status", "live").gt("expires_at", now),
     // Only published numbers are readable by visitors (row-level security).
     supabase.from("site_stats").select("open_jobs, employers, added_today").eq("id", 1).eq("published", true).maybeSingle(),
     partnersConfigured() ? partnerJobs(partnerQuery(q, city, industries), visitor, 60, { google: !q && !city && !industries.length }).catch((): PartnerJob[] => []) : Promise.resolve([] as PartnerJob[]),
+    // Featured jobs that match the search are pinned above the list on the first page.
+    page === 1 ? filtered(false).gt("featured_until", now).order("featured_until", { ascending: false }).limit(6) : Promise.resolve({ data: [] }),
   ]);
-  const jobs = (data ?? []) as Job[];
+  const featured = (featuredRows ?? []) as Job[];
+  const featuredIds = new Set(featured.map((j) => j.id));
+  const jobs = ((data ?? []) as Job[]).filter((j) => !featuredIds.has(j.id));
   // Pages past our own jobs ask for rows that don't exist (PGRST103), so count them on their own.
   const pastOwn = rangeError?.code === "PGRST103";
   const error = pastOwn ? null : rangeError;
@@ -208,10 +212,11 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             </div>
             {error && <p className="err">Couldn&apos;t load jobs right now. Please refresh.</p>}
             <div className="list">
+              {featured.map((j) => <JobCard key={j.id} job={j} />)}
               {jobs.map((j) => <JobCard key={j.id} job={j} />)}
             </div>
             <PartnerJobs jobs={pagePartners} />
-            {!jobs.length && !pagePartners.length && emptyBox}
+            {!jobs.length && !featured.length && !pagePartners.length && emptyBox}
             {total > PER_PAGE && (
               <div className="pager">
                 {page > 1 && <Link className="btn ghost" href={pageLink(1)}>« First</Link>}

@@ -33,13 +33,16 @@ export default async function Landing({ path, h1, intro, jobFilter, partner, pag
     userAgent: h.get("user-agent") || "Mozilla/5.0",
   };
   const own = () => supabase.from("jobs").select("*", { count: "exact" }).eq("status", "live").gt("expires_at", now).or(jobFilter);
-  const [{ data, count, error }, partners] = await Promise.all([
+  const [{ data, count, error }, partners, { data: featuredRows }] = await Promise.all([
     own().order("created_at", { ascending: false }).range(from, from + PER_PAGE - 1),
     partnersConfigured() ? partnerJobs(partner, visitor, 60, { google: true }).catch((): PartnerJob[] => []) : Promise.resolve([] as PartnerJob[]),
+    // Featured jobs for this page are pinned to the top of the first page.
+    page === 1 ? own().gt("featured_until", now).order("featured_until", { ascending: false }).limit(6) : Promise.resolve({ data: [] }),
   ]);
   const pastOwn = error?.code === "PGRST103";
   const ownTotal = (pastOwn ? (await own().limit(1)).count : count) ?? 0;
-  const jobs = (data ?? []) as Job[];
+  const featured = (featuredRows ?? []) as Job[];
+  const jobs = ((data ?? []) as Job[]).filter((j) => !featured.some((f) => f.id === j.id));
   const start = Math.max(0, from - ownTotal);
   const pagePartners = partners.slice(start, start + PER_PAGE - jobs.length);
   const total = ownTotal + partners.length;
@@ -71,9 +74,9 @@ export default async function Landing({ path, h1, intro, jobFilter, partner, pag
       <section>
         <div className="bar"><h2>Latest openings</h2>{page > 1 && <span className="co">Page {page} of {lastPage}</span>}</div>
         {error && !pastOwn && <p className="err">Couldn&apos;t load jobs right now. Please refresh.</p>}
-        <div className="list">{jobs.map((j) => <JobCard key={j.id} job={j} />)}</div>
+        <div className="list">{[...featured, ...jobs].map((j) => <JobCard key={j.id} job={j} />)}</div>
         <PartnerJobs jobs={pagePartners} />
-        {!jobs.length && !pagePartners.length && (
+        {!jobs.length && !featured.length && !pagePartners.length && (
           <div className="empty">No openings right now. New jobs are added every day, so check back soon.<br /><br /><Link className="btn ghost" href="/">See all jobs</Link></div>
         )}
         {total > PER_PAGE && (

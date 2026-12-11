@@ -84,6 +84,8 @@ export function whatsappNumber(phone: string): string {
 
 export type Job = {
   id: string;
+  /** Pinned to the top of job lists until this time (set by admins). */
+  featured_until?: string | null;
   employer_id: string;
   title: string;
   company: string;
@@ -213,3 +215,7 @@ export function place(j: Pick<Job, "city" | "town" | "state">) {
   if (j.city === "Other in Nigeria" && j.town) return j.state ? `${j.town}, ${j.state}` : j.town;
   return j.city;
 }
+
+/** True while an admin has the job featured. */
+export const isFeatured = (job: Pick<Job, "featured_until">, now = Date.now()) =>
+  !!job.featured_until && new Date(job.featured_until).getTime() > now;

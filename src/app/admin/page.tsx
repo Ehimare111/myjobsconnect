@@ -1,7 +1,7 @@
 import { allRows } from "@/lib/allRows";
 import Link from "next/link";
 import Form from "next/form";
-import { daysAgo, shareSummary, type Job } from "@/lib/jobs";
+import { daysAgo, isFeatured, shareSummary, type Job } from "@/lib/jobs";
 import { requireAdmin } from "@/lib/admin";
 import StatusButtons from "./StatusButtons";
 import AdminShare from "./AdminShare";
@@ -105,7 +105,7 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
               return (
                 <tr key={j.id}>
                   <td data-l="Job"><Link href={`/admin/jobs/${j.id}`}><strong>{j.title}</strong></Link><div className="co">{j.company} · {j.city} · {j.contact_email}</div></td>
-                  <td data-l="Status"><span className={`status ${j.status === "live" && !expired ? "live" : ""}`}>{expired ? "Expired" : j.status[0].toUpperCase() + j.status.slice(1)}</span></td>
+                  <td data-l="Status"><span className={`status ${j.status === "live" && !expired ? "live" : ""}`}>{expired ? "Expired" : j.status[0].toUpperCase() + j.status.slice(1)}</span>{isFeatured(j) && !expired && <> <span className="tag feat">★ Featured</span></>}</td>
                   <td data-l="Applicants">{j.apply_url ? <span className="co" title="Applicants apply on the employer's website">On employer site</span> : j.applications?.[0]?.count ?? 0}</td>
                   <td data-l="Data submissions">{clicks.get(j.id) ?? 0}</td>
                   <td data-l="Posted" style={{ whiteSpace: "nowrap" }}>{daysAgo(j.created_at)}</td>

@@ -28,6 +28,7 @@ export const metadata: Metadata = {
 };
 
 const WA = `https://wa.me/${SUPPORT_PHONE.replace(/\D/g, "")}?text=${encodeURIComponent("Hello myjobsconnect, I'd like to post a job.")}`;
+const FEATURE_WA = `https://wa.me/${SUPPORT_PHONE.replace(/\D/g, "")}?text=${encodeURIComponent("Hello myjobsconnect, I'd like to feature my job at the top of the list.")}`;
 const VERIFY_WA = `https://wa.me/${VERIFY_PHONE.replace(/\D/g, "")}?text=${encodeURIComponent("Hello myjobsconnect, I'd like to verify my employer account so I can post jobs.")}`;
 const MIN_PAY = `₦${MIN_SALARY.toLocaleString("en-NG")}`;
 
@@ -202,6 +203,13 @@ export default async function Employers() {
           <ul className="emptags">
             {REACH.map((s) => <li key={s}><Link href={`/${s}`}>{LANDINGS[s].label}</Link></li>)}
           </ul>
+        </section>
+
+        <section className="promo feature-promo">
+          <h2 style={{ marginTop: 0 }}>★ Feature your job at the top</h2>
+          <p>Featured jobs are pinned above every other job on the home page and on the matching city and industry pages, with a gold Featured badge, for 7, 14 or 30 days. They get seen first, so they get more applicants, faster.</p>
+          <p>Message us on WhatsApp with the job you want to feature and we&apos;ll tell you the price.</p>
+          <a className="btn wa" href={FEATURE_WA} target="_blank" rel="noopener">Feature my job</a>
         </section>
 
         <section className="promo">

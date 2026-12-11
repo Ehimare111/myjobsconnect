@@ -53,6 +53,18 @@ export async function setJobStatus(form: FormData) {
   announceJobToGoogle(id, status === "hidden" ? "URL_DELETED" : "URL_UPDATED");
 }
 
+// Pin a job to the top of the lists for a number of days (0 stops featuring it).
+export async function featureJob(form: FormData) {
+  const { supabase } = await requireAdmin();
+  const id = String(form.get("id"));
+  const days = Number(form.get("days"));
+  if (![0, 7, 14, 30].includes(days)) return;
+  const until = days ? endOfLagosDay(addDays(lagosDay(), days)) : null;
+  await supabase.from("jobs").update({ featured_until: until }).eq("id", id);
+  refresh();
+  revalidatePath(`/admin/jobs/${id}`);
+}
+
 export async function deleteJob(form: FormData) {
   const { supabase } = await requireAdmin();
   const id = String(form.get("id"));
