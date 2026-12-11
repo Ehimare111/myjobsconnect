@@ -10,6 +10,8 @@ import { expandJob, extractJob, type JobDraft, type JobFacts } from "@/lib/jobEx
 import { LinkError, readPage } from "@/lib/pageText";
 import { isCategory, PDF_BUCKET, slugify } from "@/lib/posts";
 import { pingIndexNow } from "@/lib/indexNow";
+import { sendEmail } from "@/lib/email";
+import { offerEmail, offerRecipients, OFFER_REPLY_TO, OFFER_SUBJECT, type OfferAccount } from "@/lib/featuredOffer";
 import { announceJobToGoogle, sendToGoogle } from "@/lib/googleIndexing";
 
 const refresh = () => { revalidatePath("/admin", "layout"); revalidatePath("/"); };
@@ -51,6 +53,20 @@ export async function setJobStatus(form: FormData) {
   refresh();
   pingIndexNow([`/jobs/${id}`]);
   announceJobToGoogle(id, status === "hidden" ? "URL_DELETED" : "URL_UPDATED");
+}
+
+// Email the featured-jobs offer to employer accounts, one at a time.
+export async function sendFeaturedOffer(form: FormData) {
+  const { supabase } = await requireAdmin();
+  const audience = form.get("to") === "posted" ? "posted" : "all";
+  const { data } = await supabase.rpc("admin_list_users");
+  const list = offerRecipients((data ?? []) as OfferAccount[], audience);
+  let sent = 0;
+  for (const a of list) {
+    if (await sendEmail({ to: a.email, subject: OFFER_SUBJECT, html: offerEmail(a), replyTo: OFFER_REPLY_TO })) sent++;
+    await new Promise((r) => setTimeout(r, 600)); // stay under the email provider's rate limit
+  }
+  redirect(`/admin/offer?to=${audience}&sent=${sent}&of=${list.length}`);
 }
 
 // Pin a job to the top of the lists for a number of days (0 stops featuring it).

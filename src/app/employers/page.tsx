@@ -207,8 +207,8 @@ export default async function Employers() {
 
         <section className="promo feature-promo">
           <h2 style={{ marginTop: 0 }}>★ Feature your job at the top</h2>
-          <p>Featured jobs are pinned above every other job on the home page and on the matching city and industry pages, with a gold Featured badge, for 7, 14 or 30 days. They get seen first, so they get more applicants, faster.</p>
-          <p>Message us on WhatsApp with the job you want to feature and we&apos;ll tell you the price.</p>
+          <p>Featured jobs are pinned above every other job on the home page and on the matching city and industry pages, with a gold Featured badge, for a month. They get seen first, so they get more applicants, faster.</p>
+          <p>It costs <strong>₦3,000 to feature one job for a month</strong>. Message us on WhatsApp with the job you want to feature and we&apos;ll set it up.</p>
           <a className="btn wa" href={FEATURE_WA} target="_blank" rel="noopener">Feature my job</a>
         </section>
 
