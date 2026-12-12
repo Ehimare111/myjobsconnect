@@ -166,7 +166,8 @@ export async function savePost(_: FormState, form: FormData): Promise<FormState>
   revalidatePath("/past-questions", "layout");
   revalidatePath("/sitemap.xml");
   if (publish) pingIndexNow([`/blog/${slug}`]);
-  if (!id) redirect(`/admin/posts/${res.data.id}?saved=1`);
+  // New posts, and anything just published, go to the edit page, which shows the share buttons.
+  if (!id || publish) redirect(`/admin/posts/${res.data.id}?saved=1`);
   return { ok: publish ? "Published. It's live on the site." : "Saved as a draft. Only admins can see it." };
 }
 

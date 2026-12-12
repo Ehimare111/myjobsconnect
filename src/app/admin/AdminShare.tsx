@@ -3,8 +3,8 @@ import { useState } from "react";
 import ShareJob from "@/components/ShareJob";
 
 /** A "Share" button that opens the same share options visitors see on the job page. */
-export default function AdminShare(props: { url: string; title: string; summary: string; short: string }) {
-  const [open, setOpen] = useState(false);
+export default function AdminShare({ startOpen = false, ...props }: { url: string; title: string; summary: string; short: string; kind?: "job" | "article"; startOpen?: boolean }) {
+  const [open, setOpen] = useState(startOpen);
   return (
     <>
       <button type="button" className="btn ghost small" aria-expanded={open} onClick={() => setOpen((o) => !o)}>

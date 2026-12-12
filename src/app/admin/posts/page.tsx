@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
-import { CATEGORIES, isWritten, postDate, type Post } from "@/lib/posts";
+import { CATEGORIES, isWritten, postDate, postShareSummary, type Post } from "@/lib/posts";
+import { SITE_URL } from "@/lib/jobPosting";
+import AdminShare from "../AdminShare";
 
 export default async function AdminPosts() {
   const { supabase } = await requireAdmin();
@@ -16,7 +18,7 @@ export default async function AdminPosts() {
           <tbody>
             {posts.map((p) => (
               <tr key={p.id}>
-                <td data-l="Title"><Link href={`/admin/posts/${p.id}`}><strong>{p.title}</strong></Link><div className="co">/blog/{p.slug}</div></td>
+                <td data-l="Title"><Link href={`/admin/posts/${p.id}`}><strong>{p.title}</strong></Link><div className="co">/blog/{p.slug}</div>{p.published && <div className="acts" style={{ marginTop: 6 }}><AdminShare url={`${SITE_URL}/blog/${p.slug}`} title={p.title} summary={postShareSummary(p).long} short={postShareSummary(p).short} kind="article" /></div>}</td>
                 <td data-l="Section">{CATEGORIES[p.category].label}</td>
                 <td data-l="Status"><span className={`status ${p.published ? "live" : ""}`}>{p.published ? "Live" : "Draft"}</span></td>
                 <td data-l="PDF">{isWritten(p.category) ? "—" : p.pdf_name ? <span title={p.pdf_name}>Attached</span> : <Link href={`/admin/posts/${p.id}`}>Add PDF</Link>}</td>
