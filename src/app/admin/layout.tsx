@@ -21,6 +21,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
         <Link href="/admin/verify">Verification{waiting > 0 && <span className="badge">{waiting}</span>}</Link>
         <Link href="/admin/industries">Industries</Link>
         <Link href="/admin/posts">Blog &amp; past questions</Link>
+        <Link href="/admin/scholarship-leads">Scholarship leads</Link>
         <Link href="/admin/downloads">Downloads</Link>
         <Link href="/admin/talent">Applicants list</Link>
         <Link href="/admin/mjc">MJC recruitment list</Link>
