@@ -123,8 +123,8 @@ export default function ApplyGate() {
     // On ad landing pages (where the Meta pixel is loaded) this counts as a lead; elsewhere it does nothing.
     trackPixel("Lead", { content_name: job, content_category: "Job application" });
     setTarget(null);
-    // MJC Recruitment jobs: the VIP offer, once per job per visit. Other jobs: the general offer, once per visit.
-    const key = PROMO_KEY; // VIP offer paused: same once-per-visit offer for every job.
+    // The offer shows for every job applied for (once per job, so it does not repeat on the same job).
+    const key = `${PROMO_KEY}-${el.dataset.job || job}`;
     let seen = true;
     try { seen = !!sessionStorage.getItem(key); sessionStorage.setItem(key, "1"); } catch {}
     if (!seen) return setPromo(el);
