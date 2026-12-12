@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/browser";
 import { IMAGE_BUCKET, slugify, type Post } from "@/lib/posts";
 import { savePost } from "../actions";
 
-export default function PostForm({ post }: { post?: Post }) {
+export default function PostForm({ post, category = "blog" }: { post?: Post; category?: "blog" | "scholarship" }) {
   const [state, run, pending] = useActionState<FormState, FormData>(savePost, {});
   const [title, setTitle] = useState(post?.title ?? "");
   const [slug, setSlug] = useState(post?.slug ?? "");
@@ -44,7 +44,12 @@ export default function PostForm({ post }: { post?: Post }) {
         <div className="fld full"><label htmlFor="title">Title *</label>
           <input id="title" name="title" required maxLength={140} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. 20 GTBank graduate trainee aptitude test questions" />
         </div>
-        <input type="hidden" name="category" value="blog" />
+        <div className="fld"><label htmlFor="category">Section *</label>
+          <select id="category" name="category" defaultValue={post?.category ?? category}>
+            <option value="blog">Blog</option>
+            <option value="scholarship">Scholarships</option>
+          </select>
+        </div>
         <div className="fld"><label htmlFor="slug">Web address</label>
           <input id="slug" name="slug" maxLength={90} value={shownSlug} onChange={(e) => { setSlugTouched(true); setSlug(e.target.value); }} />
           <small className="co">myjobsconnect.co/blog/{slugify(shownSlug) || "…"}</small>

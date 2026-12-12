@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
-import { CATEGORIES, postDate, type Post } from "@/lib/posts";
+import { CATEGORIES, isWritten, postDate, type Post } from "@/lib/posts";
 
 export default async function AdminPosts() {
   const { supabase } = await requireAdmin();
@@ -8,7 +8,7 @@ export default async function AdminPosts() {
   const posts = (data ?? []) as Post[];
   return (
     <>
-      <div className="bar"><h1 style={{ margin: 0 }}>Blog &amp; past questions</h1><div className="acts"><Link className="btn blue small" href="/admin/posts/past-questions">Upload past questions (PDF)</Link><Link className="btn ghost small" href="/admin/posts/new">Write a blog post</Link></div></div>
+      <div className="bar"><h1 style={{ margin: 0 }}>Blog &amp; past questions</h1><div className="acts"><Link className="btn blue small" href="/admin/posts/past-questions">Upload past questions (PDF)</Link><Link className="btn ghost small" href="/admin/posts/new">Write a blog post</Link><Link className="btn ghost small" href="/admin/posts/new?section=scholarship">Add a scholarship</Link></div></div>
       {error && <p className="err">The posts table isn&apos;t set up yet. Run the SQL in supabase/migrations/0004_posts.sql.</p>}
       <div className="scroll">
         <table className="table stack">
@@ -19,7 +19,7 @@ export default async function AdminPosts() {
                 <td data-l="Title"><Link href={`/admin/posts/${p.id}`}><strong>{p.title}</strong></Link><div className="co">/blog/{p.slug}</div></td>
                 <td data-l="Section">{CATEGORIES[p.category].label}</td>
                 <td data-l="Status"><span className={`status ${p.published ? "live" : ""}`}>{p.published ? "Live" : "Draft"}</span></td>
-                <td data-l="PDF">{p.category === "blog" ? "—" : p.pdf_name ? <span title={p.pdf_name}>Attached</span> : <Link href={`/admin/posts/${p.id}`}>Add PDF</Link>}</td>
+                <td data-l="PDF">{isWritten(p.category) ? "—" : p.pdf_name ? <span title={p.pdf_name}>Attached</span> : <Link href={`/admin/posts/${p.id}`}>Add PDF</Link>}</td>
                 <td data-l="Views">{p.published ? (p.views ?? 0).toLocaleString("en-NG") : "—"}</td>
                 <td data-l="Date" style={{ whiteSpace: "nowrap" }}>{postDate(p)}</td>
               </tr>

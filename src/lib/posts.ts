@@ -1,10 +1,13 @@
 export const CATEGORIES = {
   blog: { label: "Blog", path: "/blog" },
+  scholarship: { label: "Scholarships", path: "/scholarships" },
   "graduate-trainee": { label: "Graduate trainee past questions", path: "/past-questions/graduate-trainee" },
   "civil-service": { label: "Civil service past questions", path: "/past-questions/civil-service" },
 } as const;
 export type Category = keyof typeof CATEGORIES;
 export const isCategory = (c: string): c is Category => c in CATEGORIES;
+/** Posts written in the editor (no PDF): the blog and scholarships. */
+export const isWritten = (c: string) => c === "blog" || c === "scholarship";
 
 export type Post = {
   id: string;
@@ -38,7 +41,7 @@ export function summary(p: Pick<Post, "excerpt" | "body">, max = 160) {
 
 /** A short write-up of a post for sharing on WhatsApp, Telegram and other social apps, like jobs have. */
 export function postShareSummary(p: Pick<Post, "title" | "excerpt" | "body" | "category">): { long: string; short: string } {
-  const label = p.category === "blog" ? "MUST READ" : CATEGORIES[p.category].label.toUpperCase();
+  const label = p.category === "blog" ? "MUST READ" : p.category === "scholarship" ? "SCHOLARSHIP" : CATEGORIES[p.category].label.toUpperCase();
   const long = [`${label}: ${p.title}`, "", summary(p, 280), "", "Read the full article here:"].join("\n");
   const short = `${p.title}${/[.!?:]$/.test(p.title) ? "" : ":"} ${summary(p, 120)} Read more:`;
   return { long, short };
