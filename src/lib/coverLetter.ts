@@ -44,7 +44,7 @@ export async function writeCoverLetter(cv: CvInput, job: Job): Promise<string | 
         : [{ type: "text", text: `${intro}\n\nCV:\n"""\n${cv.text.slice(0, 20000)}\n"""` }],
     }],
   });
-  console.log("coverLetter", { finishReason, chars: text.length, out: usage.outputTokens, reasoning: usage.reasoningTokens });
+  console.log("coverLetter", { finishReason, chars: text.length, out: usage.outputTokens, total: usage.totalTokens });
   if (finishReason === "length" && text.length < 600) throw new Error("cover letter cut off");
   const letter = text.replace(/^```[a-z]*\n?|```$/g, "").trim();
   if (letter.includes("NOT_A_CV") || letter.length < 100) return null;
