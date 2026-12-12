@@ -71,7 +71,7 @@ export default function ApplyForm({ jobId, hasLink = false, mjc = false, onAppli
       <div className="fld"><label htmlFor="a-cv">CV (PDF or Word, up to 5 MB)</label><input ref={cvRef} id="a-cv" name="cv" type="file" accept=".pdf,.doc,.docx" required onChange={() => setCover({})} /></div>
       <div className="fld">
         <label htmlFor="a-note">Cover letter (optional)</label>
-        <button type="button" className="btn ghost small cover-ai" onClick={writeLetter} disabled={cover.busy}>{cover.busy ? "Writing your cover letter… (about 20 seconds)" : "✨ Write my cover letter with AI"}</button>
+        <button type="button" className="btn ghost small cover-ai" onClick={writeLetter} disabled={cover.busy}>{cover.busy ? "Writing your cover letter… (about 10 seconds)" : "✨ Write my cover letter with AI"}</button>
         <small className="co">Reads the CV you chose above and writes a letter for this job, using only what&apos;s in your CV. Check and edit it before sending.</small>
         {cover.error && <p className="err" role="alert" style={{ margin: 0 }}>{cover.error}</p>}
         {cover.done && <p className="ok" role="status" style={{ margin: 0 }}>Done. Read it through and change anything that isn&apos;t right.</p>}
