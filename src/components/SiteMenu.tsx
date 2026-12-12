@@ -12,7 +12,7 @@ const ITEMS = [
   { href: "/about", label: "About us", sub: "Who we are and what we stand for" },
 ];
 
-export default function SiteMenu({ signedIn = false }: { signedIn?: boolean }) {
+export default function SiteMenu() {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
@@ -39,10 +39,6 @@ export default function SiteMenu({ signedIn = false }: { signedIn?: boolean }) {
       </button>
       {open && (
         <div className="smenu-list" id="site-menu">
-          <Link className="smenu-acct" href={signedIn ? "/dashboard" : "/login"} onClick={() => setOpen(false)}>
-            <strong>{signedIn ? "My jobs" : "Employer sign in"}</strong>
-            <span>{signedIn ? "Edit, repost or close your jobs and see applicants" : "Post and manage your jobs"}</span>
-          </Link>
           {ITEMS.map((i) => (
             <Link key={i.href} href={i.href} onClick={() => setOpen(false)}>
               <strong>{i.label}</strong>
