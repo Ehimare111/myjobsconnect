@@ -73,23 +73,27 @@ export default function ApplyGate() {
     return (
       <div className="gate-bg">
         <div className="gate" role="dialog" aria-modal="true" aria-labelledby="promo-h">
-          <h2 id="promo-h">{vip ? "Get placed faster with MJC Recruitment" : "Want to stand out from other applicants?"}</h2>
+          <h2 id="promo-h">{vip ? "Get placed faster with MJC Recruitment" : "Wait: will your CV even get read?"}</h2>
           <p className="co" style={{ margin: "6px 0 10px" }}>
-            We are <strong>MJC Recruitment</strong>, a recruitment agency helping job seekers in Nigeria get hired.
-            {vip ? " We recruit for roles like this one, and we offer:" : " We offer two services:"}
+            Hundreds of people apply for jobs like this. Most CVs are skimmed in seconds, and many are filtered out by screening software before a person ever sees them.
+            {" "}<strong>If yours looks like everyone else&apos;s, you could miss this job without ever knowing why.</strong>
+          </p>
+          <p className="co" style={{ margin: "0 0 10px" }}>
+            We are <strong>MJC Recruitment</strong>, a Nigerian recruitment agency. We know what employers look for, and we can fix it for you:
           </p>
           <ul style={{ margin: "0 0 14px", paddingLeft: 20 }}>
             {vip && <li><strong>VIP job placement</strong>: we put you forward directly to employers hiring for roles like this, and support you until you&apos;re placed</li>}
-            <li><strong>CV revamp</strong>: an ATS-compliant CV written to recruitment standards, so it gets past screening software and in front of employers</li>
-            <li><strong>LinkedIn optimisation</strong>: a profile that recruiters find and want to contact</li>
+            <li><strong>CV revamp</strong>: a professional, ATS-friendly CV written to recruitment standards, so it gets past the screening and onto the shortlist</li>
+            <li><strong>LinkedIn optimisation</strong>: recruiters search LinkedIn before they call. We make sure they find you, and like what they see</li>
           </ul>
+          <p className="co" style={{ margin: "0 0 12px", fontWeight: 600 }}>Don&apos;t let a weak CV cost you another opportunity. Fix it before you apply.</p>
           <div style={{ display: "grid", gap: 8 }}>
             {promoClicked ? (
               <button type="button" className="btn blue" onClick={done}>Continue to apply</button>
             ) : (
               <>
-                <a className="btn wa" style={{ justifyContent: "center", textAlign: "center" }} href={vip ? vipWa(promo.dataset.gate || document.title) : PROMO_WA} target="_blank" rel="noopener" onClick={() => setPromoClicked(true)}>I&apos;m interested: chat on WhatsApp</a>
-                <button type="button" className="btn ghost" onClick={done}>No thanks, continue to apply</button>
+                <a className="btn wa" style={{ justifyContent: "center", textAlign: "center" }} href={vip ? vipWa(promo.dataset.gate || document.title) : PROMO_WA} target="_blank" rel="noopener" onClick={() => setPromoClicked(true)}>Yes, fix my CV: chat on WhatsApp</a>
+                <button type="button" className="btn ghost" onClick={done}>No thanks, I&apos;ll take my chances</button>
               </>
             )}
           </div>
