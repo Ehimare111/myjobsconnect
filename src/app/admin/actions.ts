@@ -327,5 +327,6 @@ export async function sendAllJobsToGoogle(): Promise<IndexState> {
   if (!ids.length) return { msg: "No open jobs to send." };
   const r = await sendToGoogle(ids);
   if (r.ok === ids.length) return { msg: `Sent all ${r.ok} open jobs to Google.` };
+  if (r.error?.startsWith("429")) return { error: `Google accepted ${r.ok} of ${ids.length}. Google's daily limit is used up (new jobs you post are sent automatically and count towards it). It resets at 9 AM Nigerian time. Try again after that.` };
   return { error: `Google accepted ${r.ok} of ${ids.length}. ${r.error ?? ""}`.trim() };
 }
