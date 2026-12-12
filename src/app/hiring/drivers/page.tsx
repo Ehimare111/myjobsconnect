@@ -8,8 +8,8 @@ import { createClient, supabaseConfigured } from "@/lib/supabase/server";
 
 /** Landing page for the Facebook/Instagram driver ad: one ad, two cities, each linking to its own job. */
 const JOBS = [
-  { id: "7120a367-68a9-49e2-b413-d657f47b7df8", city: "Lagos", label: "Lagos" },
-  { id: "e6b89fb1-3d1c-406d-90a1-0bcc794c2429", city: "Benin City", label: "Benin City, Edo" },
+  { id: "7120a367-68a9-49e2-b413-d657f47b7df8", city: "Lagos", label: "Lagos", title: "Driver (Company Car and Staff Bus), Lagos" },
+  { id: "e6b89fb1-3d1c-406d-90a1-0bcc794c2429", city: "Benin City", label: "Benin City, Edo", title: "Driver (Company Car and Staff Bus), Benin City" },
 ];
 
 export const dynamic = "force-dynamic";
@@ -28,11 +28,16 @@ export default async function DriversLanding() {
   const byId = new Map(((data ?? []) as Job[]).map((j) => [j.id, j]));
   const isOpen = (j?: Job) => !!j && j.status === "live" && new Date(j.expires_at) > new Date();
   const cities = JOBS.map((c) => ({ ...c, job: byId.get(c.id) }));
+  // Each button opens the details form right here (the site-wide Apply gate), then the VIP offer,
+  // then the city's job page, where sending a CV is optional.
   const buttons = (cls: string) => (
-    <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-      {cities.map((c) => isOpen(c.job)
-        ? <Link key={c.id} className={cls} href={`/jobs/${c.id}#apply`}>Apply in {c.city} →</Link>
-        : <span key={c.id} className="co">{c.city}: no longer taking applications</span>)}
+    <div>
+      <p style={{ margin: "0 0 8px", fontWeight: 700 }}>Where do you live? Tap your city to apply:</p>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
+        {cities.map((c) => isOpen(c.job)
+          ? <Link key={c.id} className={cls} href={`/jobs/${c.id}#apply`} data-gate={c.title} data-job={c.id} data-mjc="1">I live in {c.city}: apply →</Link>
+          : <span key={c.id} className="co">{c.city}: no longer taking applications</span>)}
+      </div>
     </div>
   );
 
@@ -74,7 +79,7 @@ export default async function DriversLanding() {
             <li>You live in or near Lagos or Benin City (no accommodation is provided)</li>
           </ul>
           <h2>How to apply</h2>
-          <p className="prose">Tap <strong>Apply</strong> for your city and fill in your details. Shortlisted drivers will be contacted by MJC Recruitment for the next steps.</p>
+          <p className="prose">Tap your city and fill in your name, phone and email. That&apos;s your application. You can also send your CV on the next page if you have one. Shortlisted drivers will be contacted by MJC Recruitment for the next steps.</p>
           <p className="note">Never pay an employer or agent to get a job. Genuine employers don&apos;t charge for interviews, training or uniforms. <Link href="/terms">Report a problem</Link>.</p>
         </div>
         <div>

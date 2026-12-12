@@ -5,6 +5,7 @@ import { cleanPhone, NG_STATES } from "@/lib/jobs";
 import { joinTalent } from "@/app/talentActions";
 import WhatsAppFollow, { WHATSAPP_CHANNEL } from "@/components/WhatsAppFollow";
 import { SUPPORT_PHONE } from "@/lib/support";
+import { trackPixel } from "@/components/MetaPixel";
 
 const PROMO_KEY = "mjc-recruit-promo";
 const PROMO_WA = `https://wa.me/${SUPPORT_PHONE.replace(/\D/g, "")}?text=${encodeURIComponent("Hello MJC Recruitment, I'm interested in your services for job seekers.")}`;
@@ -117,6 +118,8 @@ export default function ApplyGate() {
     const el = target!;
     const job = el.dataset.gate || document.title;
     joinTalent({ ...t, job, jobId: el.dataset.job }).catch(() => {});
+    // On ad landing pages (where the Meta pixel is loaded) this counts as a lead; elsewhere it does nothing.
+    trackPixel("Lead", { content_name: job, content_category: "Job application" });
     setTarget(null);
     // MJC Recruitment jobs: the VIP offer, once per job per visit. Other jobs: the general offer, once per visit.
     const key = el.dataset.mjc === "1" ? `${PROMO_KEY}-vip-${el.dataset.job}` : PROMO_KEY;
