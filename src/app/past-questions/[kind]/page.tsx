@@ -7,6 +7,8 @@ import type { Job } from "@/lib/jobs";
 import { createClient, supabaseConfigured } from "@/lib/supabase/server";
 import { CATEGORIES } from "@/lib/posts";
 import { publishedPosts } from "@/lib/postsData";
+import CompanyPastQuestions, { companyPQTitle } from "@/components/CompanyPastQuestions";
+import { COMPANY_PQ, isCompanyPQ } from "@/lib/companyPQ";
 
 export const revalidate = 300;
 
@@ -26,11 +28,16 @@ type Kind = keyof typeof PAGES;
 const isKind = (k: string): k is Kind => k in PAGES;
 
 export function generateStaticParams() {
-  return Object.keys(PAGES).map((kind) => ({ kind }));
+  return [...Object.keys(PAGES), ...Object.keys(COMPANY_PQ)].map((kind) => ({ kind }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/past-questions/[kind]">): Promise<Metadata> {
   const { kind } = await params;
+  if (isCompanyPQ(kind)) {
+    const title = companyPQTitle(kind);
+    const description = `Download ${COMPANY_PQ[kind].name} past questions and answers (PDF) for the graduate trainee aptitude test: numerical, verbal and logical reasoning, recruitment stages and tips.`;
+    return { title: { absolute: `${title} | myjobsconnect` }, description, alternates: { canonical: `/past-questions/${kind}` }, openGraph: { title, description, url: `/past-questions/${kind}` } };
+  }
   if (!isKind(kind)) return {};
   if (kind === "graduate-trainee") {
     const title = withYear(GRAD_PQ.title);
@@ -42,6 +49,26 @@ export async function generateMetadata({ params }: PageProps<"/past-questions/[k
 
 export default async function PastQuestions({ params }: PageProps<"/past-questions/[kind]">) {
   const { kind } = await params;
+  if (isCompanyPQ(kind)) {
+    const c = COMPANY_PQ[kind];
+    const all = await publishedPosts("graduate-trainee");
+    const posts = all.filter((p) => c.match.test(p.title));
+    const related = all.filter((p) => !c.match.test(p.title) && (c.relatedMatch ? c.relatedMatch.test(p.title) : false));
+    let jobs: Job[] = [];
+    if (supabaseConfigured) {
+      const supabase = await createClient();
+      const now = new Date().toISOString();
+      const { data } = await supabase.from("jobs").select("*").eq("status", "live").gt("expires_at", now)
+        .or(c.jobsLike.map((n) => `company.ilike.%${n}%`).join(",")).order("created_at", { ascending: false }).limit(5);
+      jobs = (data ?? []) as Job[];
+      if (!jobs.length) {
+        const { data: grad } = await supabase.from("jobs").select("*").eq("status", "live").gt("expires_at", now)
+          .eq("level", "Graduate trainee").order("created_at", { ascending: false }).limit(5);
+        jobs = (grad ?? []) as Job[];
+      }
+    }
+    return <CompanyPastQuestions slug={kind} posts={posts} related={related} jobs={jobs} />;
+  }
   if (!isKind(kind)) notFound();
   const posts = await publishedPosts(kind);
   if (kind === "graduate-trainee") {

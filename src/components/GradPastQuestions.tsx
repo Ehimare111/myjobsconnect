@@ -5,6 +5,7 @@ import { SITE_URL } from "@/lib/jobPosting";
 import type { Job } from "@/lib/jobs";
 import { withYear } from "@/lib/landings";
 import type { Post } from "@/lib/posts";
+import { COMPANY_PQ } from "@/lib/companyPQ";
 
 export const GRAD_PQ = {
   h1: "Graduate Trainee Past Questions and Answers {year} (PDF)",
@@ -60,6 +61,13 @@ export default function GradPastQuestions({ posts, jobs }: { posts: Post[]; jobs
         <a className="btn sun" href="#downloads">Download past questions</a>
         <Link className="btn ghost" href="/graduate-trainee-jobs">See graduate trainee jobs</Link>
       </div>
+
+      <section>
+        <h2>Past questions by company</h2>
+        <div className="cats">
+          {Object.entries(COMPANY_PQ).map(([slug, c]) => <Link className="cat" key={slug} href={`/past-questions/${slug}`}>{c.name} past questions</Link>)}
+        </div>
+      </section>
 
       <section id="downloads">
         <h2>Past questions and answers (PDF)</h2>

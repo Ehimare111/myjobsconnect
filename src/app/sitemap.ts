@@ -1,3 +1,4 @@
+import { COMPANY_PQ } from "@/lib/companyPQ";
 import type { MetadataRoute } from "next";
 import { createClient as createSupabase } from "@supabase/supabase-js";
 import { SITE_URL } from "@/lib/jobPosting";
@@ -18,6 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/scholarships`, changeFrequency: "daily", priority: 0.7 },
     { url: `${SITE_URL}/past-questions/graduate-trainee`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE_URL}/past-questions/civil-service`, changeFrequency: "weekly", priority: 0.7 },
+    ...Object.keys(COMPANY_PQ).map((s) => ({ url: `${SITE_URL}/past-questions/${s}`, changeFrequency: "weekly" as const, priority: 0.7 })),
     { url: `${SITE_URL}/terms`, changeFrequency: "yearly", priority: 0.2 },
     { url: `${SITE_URL}/privacy`, changeFrequency: "yearly", priority: 0.2 },
   ];
