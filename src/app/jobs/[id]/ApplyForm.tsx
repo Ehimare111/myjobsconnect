@@ -1,25 +1,29 @@
 "use client";
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { whatsappNumber } from "@/lib/jobs";
-import { apply, type ApplyState } from "./actions";
-import { TAILORED_EVENT, type TailoredDetail } from "./CvTailor";
+import { apply, coverLetter, type ApplyState } from "./actions";
 import { savedTalent } from "@/components/ApplyGate";
 import WhatsAppFollow from "@/components/WhatsAppFollow";
 
 export default function ApplyForm({ jobId, hasLink = false, mjc = false, onApplied }: { jobId: string; hasLink?: boolean; mjc?: boolean; onApplied?: () => void }) {
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState<ApplyState, FormData>(apply, {});
-  const [tailored, setTailored] = useState<TailoredDetail | null>(null);
-  // "Apply with this CV" from the CV tailor opens the form with the tailored PDF and cover letter.
-  useEffect(() => {
-    const on = (e: Event) => { setTailored((e as CustomEvent<TailoredDetail>).detail); setOpen(true); };
-    window.addEventListener(TAILORED_EVENT, on);
-    return () => window.removeEventListener(TAILORED_EVENT, on);
-  }, []);
-  function send(fd: FormData) {
-    const f = fd.get("cv");
-    if (tailored && !(f instanceof File && f.size > 0)) fd.set("cv", tailored.file);
-    action(fd);
+  const cvRef = useRef<HTMLInputElement>(null);
+  const noteRef = useRef<HTMLTextAreaElement>(null);
+  const [cover, setCover] = useState<{ busy?: boolean; error?: string; done?: boolean }>({});
+  // AI cover letter from the CV chosen above. The applicant can edit it before sending.
+  async function writeLetter() {
+    const file = cvRef.current?.files?.[0];
+    if (!file) return setCover({ error: "Choose your CV first, then click the button." });
+    if (noteRef.current?.value.trim() && !window.confirm("Replace what you've written with an AI cover letter?")) return;
+    setCover({ busy: true });
+    const fd = new FormData();
+    fd.set("job_id", jobId);
+    fd.set("cv", file);
+    const res = await coverLetter(fd);
+    if (res.error || !res.letter) return setCover({ error: res.error ?? "Couldn't write the letter. Please try again." });
+    if (noteRef.current) noteRef.current.value = res.letter;
+    setCover({ done: true });
   }
   // Lets a page record the application, e.g. as a Meta pixel Lead on an ad landing page.
   useEffect(() => { if (state.ok) onApplied?.(); }, [state.ok]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -56,23 +60,20 @@ export default function ApplyForm({ jobId, hasLink = false, mjc = false, onAppli
     </>
   );
   return (
-    <form action={send} className="applyf" key={tailored ? tailored.file.name + tailored.note.length : "plain"}>
+    <form action={action} className="applyf">
       <input type="hidden" name="job_id" value={jobId} />
       <input type="text" name="website" tabIndex={-1} autoComplete="off" style={{ display: "none" }} aria-hidden="true" />
       <div className="fld"><label htmlFor="a-name">Full name</label><input id="a-name" name="name" autoComplete="name" required autoFocus defaultValue={me?.name} /></div>
       <div className="fld"><label htmlFor="a-email">Email</label><input id="a-email" name="email" type="email" autoComplete="email" required defaultValue={me?.email} /></div>
       <div className="fld"><label htmlFor="a-phone">Phone (optional)</label><input id="a-phone" name="phone" type="tel" autoComplete="tel" maxLength={20} defaultValue={me?.phone} /></div>
-      {tailored ? (
-        <div className="fld">
-          <label>CV</label>
-          <p className="tailored-cv">✓ Your tailored CV: <strong>{tailored.file.name}</strong> <button type="button" className="linkbtn" onClick={() => setTailored(null)}>Use a different file</button></p>
-        </div>
-      ) : (
-        <div className="fld"><label htmlFor="a-cv">CV (PDF or Word, up to 5 MB)</label><input id="a-cv" name="cv" type="file" accept=".pdf,.doc,.docx" required /></div>
-      )}
+      <div className="fld"><label htmlFor="a-cv">CV (PDF or Word, up to 5 MB)</label><input ref={cvRef} id="a-cv" name="cv" type="file" accept=".pdf,.doc,.docx" required onChange={() => setCover({})} /></div>
       <div className="fld">
-        <label htmlFor="a-note">{tailored?.note ? "Cover letter (optional, you can edit it)" : "Cover letter (optional)"}</label>
-        <textarea id="a-note" name="note" maxLength={5000} defaultValue={tailored?.note ?? ""} rows={8} placeholder="Dear Hiring Manager, …" />
+        <label htmlFor="a-note">Cover letter (optional)</label>
+        <button type="button" className="btn ghost small cover-ai" onClick={writeLetter} disabled={cover.busy}>{cover.busy ? "Writing your cover letter… (about 20 seconds)" : "✨ Write my cover letter with AI"}</button>
+        <small className="co">Reads the CV you chose above and writes a letter for this job, using only what&apos;s in your CV. Check and edit it before sending.</small>
+        {cover.error && <p className="err" role="alert" style={{ margin: 0 }}>{cover.error}</p>}
+        {cover.done && <p className="ok" role="status" style={{ margin: 0 }}>Done. Read it through and change anything that isn&apos;t right.</p>}
+        <textarea ref={noteRef} id="a-note" name="note" maxLength={5000} rows={10} placeholder="Dear Hiring Manager, …" />
       </div>
       {state.error && <p className="err" role="alert">{state.error}</p>}
       <button className="btn blue" type="submit" disabled={pending}>{pending ? "Sending…" : "Send application"}</button>

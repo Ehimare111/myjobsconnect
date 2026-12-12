@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createHash } from "node:crypto";
 import { headers } from "next/headers";
 import { esc, layout, sendEmail } from "@/lib/email";
-import { tailorCv, type TailoredCv } from "@/lib/cvTailor";
+import { writeCoverLetter, type CvInput } from "@/lib/coverLetter";
 import type { Job } from "@/lib/jobs";
 
 // phone is the employer's contact number, revealed only after a successful application.
@@ -68,30 +68,28 @@ ${note ? `<p><strong>Cover letter:</strong></p><p style="white-space:pre-line;bo
   return { ok: true, name, phone: job?.contact_phone || undefined, applyUrl: job?.apply_url || undefined };
 }
 
-export type TailorResult = { cv?: TailoredCv; error?: string };
+export type CoverResult = { letter?: string; error?: string };
 
 const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
-/** AI CV tailor: reads the applicant's CV and rewrites it for this job. Nothing is stored except a usage count. */
-export async function tailor(form: FormData): Promise<TailorResult> {
-  // The CV tailor has been switched off.
-  if (process.env.CV_TAILOR_ON !== "1") return { error: "The CV tailor is no longer available." };
+/** AI cover letter: reads the CV the applicant chose in the apply form and writes a letter for this job. Nothing is stored except a usage count. */
+export async function coverLetter(form: FormData): Promise<CoverResult> {
   const jobId = String(form.get("job_id") ?? "");
   const cv = form.get("cv");
   if (!/^[0-9a-f-]{36}$/i.test(jobId)) return { error: "This job could not be found." };
-  if (!(cv instanceof File) || cv.size === 0) return { error: "Please choose your CV." };
+  if (!(cv instanceof File) || cv.size === 0) return { error: "Choose your CV above first, then click the button." };
   if (cv.size > MAX) return { error: "Your CV must be 5 MB or smaller." };
   const isPdf = cv.type === "application/pdf" || /\.pdf$/i.test(cv.name);
   const isDocx = cv.type === DOCX || /\.docx$/i.test(cv.name);
   if (!isPdf && !isDocx) return { error: cv.type === "application/msword" || /\.doc$/i.test(cv.name)
-    ? "Old .doc files can't be read. Please save your CV as PDF or .docx and try again."
-    : "Please upload your CV as a PDF or Word (.docx) file." };
+    ? "Old .doc files can't be read. Save your CV as PDF or .docx to use the cover letter writer."
+    : "The cover letter writer reads PDF or Word (.docx) CVs." };
 
   const supabase = await createClient();
   const { data: job } = await supabase.from("jobs").select("*").eq("id", jobId).maybeSingle();
   if (!job) return { error: "This job could not be found." };
 
-  let input: { pdf: Uint8Array } | { text: string };
+  let input: CvInput;
   const bytes = new Uint8Array(await cv.arrayBuffer());
   if (isPdf) {
     if (String.fromCharCode(...bytes.slice(0, 5)) !== "%PDF-") return { error: "That file doesn't look like a PDF. Please try another copy of your CV." };
@@ -112,17 +110,17 @@ export async function tailor(form: FormData): Promise<TailorResult> {
   const ip = (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || "unknown";
   const who = createHash("sha256").update(`myjobsconnect-tailor:${ip}`).digest("hex").slice(0, 32);
   const { data: allowed, error: limitError } = await supabase.rpc("use_tailor", { p_who: who, p_job: jobId });
-  if (limitError) console.error("use_tailor:", limitError.message); // table not set up yet: allow, but log
-  else if (allowed === "person") return { error: "You've used the CV tailor 5 times today. Please come back tomorrow." };
-  else if (allowed === "site") return { error: "The CV tailor is very busy today. Please try again tomorrow." };
+  if (limitError) console.error("use_tailor:", limitError.message);
+  else if (allowed === "person") return { error: "You've used the cover letter writer 5 times today. Please come back tomorrow." };
+  else if (allowed === "site") return { error: "The cover letter writer is very busy today. Please write your own or try again tomorrow." };
 
   try {
-    const result = await tailorCv(input, job as Job);
-    if (!result) return { error: "That file doesn't look like a CV. Please upload your CV as a PDF or Word file." };
-    return { cv: result };
+    const letter = await writeCoverLetter(input, job as Job);
+    if (!letter) return { error: "That file doesn't look like a CV. Please choose your CV as a PDF or Word file." };
+    return { letter };
   } catch (e) {
-    console.error("tailor:", e);
-    return { error: "The CV tailor couldn't finish just now. Please try again in a minute." };
+    console.error("coverLetter:", e);
+    return { error: "The cover letter writer couldn't finish just now. Please try again in a minute." };
   }
 }
 
