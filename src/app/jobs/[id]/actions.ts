@@ -126,7 +126,7 @@ export async function coverLetter(form: FormData): Promise<CoverResult> {
 
   try {
     const letter = await writeCoverLetter(input, job as Job);
-    if (!letter) return { error: "That file doesn't look like a CV. Please choose your CV as a PDF or Word file." };
+    if (!letter) return { error: "We couldn't read enough from that file. If your CV is a scan or photo, please upload a PDF or Word version with selectable text." };
     return { letter };
   } catch (e) {
     console.error("coverLetter:", e);
