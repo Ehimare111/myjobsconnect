@@ -67,7 +67,9 @@ export default function ApplyGate() {
   if (promo) {
     const done = () => { const el = promo; setPromo(null); setPromoClicked(false); proceed(el); };
     // Jobs in MJC Recruitment's niche get a special offer that adds VIP job placement.
-    const vip = promo.dataset.mjc === "1";
+    // VIP job placement is paused for now: MJC jobs get the same offer as every other job.
+    const VIP_ON = false;
+    const vip = VIP_ON && promo.dataset.mjc === "1";
     return (
       <div className="gate-bg">
         <div className="gate" role="dialog" aria-modal="true" aria-labelledby="promo-h">
@@ -122,7 +124,7 @@ export default function ApplyGate() {
     trackPixel("Lead", { content_name: job, content_category: "Job application" });
     setTarget(null);
     // MJC Recruitment jobs: the VIP offer, once per job per visit. Other jobs: the general offer, once per visit.
-    const key = el.dataset.mjc === "1" ? `${PROMO_KEY}-vip-${el.dataset.job}` : PROMO_KEY;
+    const key = PROMO_KEY; // VIP offer paused: same once-per-visit offer for every job.
     let seen = true;
     try { seen = !!sessionStorage.getItem(key); sessionStorage.setItem(key, "1"); } catch {}
     if (!seen) return setPromo(el);
