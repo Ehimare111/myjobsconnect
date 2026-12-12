@@ -26,11 +26,16 @@ export async function writeCoverLetter(cv: CvInput, job: Job): Promise<string | 
     job.requirements.length ? `Requirements:\n- ${job.requirements.join("\n- ")}` : "",
   ].filter(Boolean).join("\n");
   const intro = `Job advert:\n"""\n${advert}\n"""\n\nWrite the applicant's cover letter for this job.`;
-  // Plain text (no JSON) and no "thinking" keeps it fast and stops long letters being cut off.
-  const { text } = await generateText({
+  // Plain text (no JSON). Gemini 2.5 "thinks" before writing and that counts towards the token limit,
+  // so keep thinking off and leave plenty of room, or the letter gets cut off.
+  const { text, finishReason, usage } = await generateText({
     model: COVER_MODEL,
-    providerOptions: { gateway: { models: FALLBACKS }, google: { thinkingConfig: { thinkingBudget: 0 } } },
-    maxOutputTokens: 1200,
+    providerOptions: {
+      gateway: { models: FALLBACKS },
+      google: { thinkingConfig: { thinkingBudget: 0 } },
+      vertex: { thinkingConfig: { thinkingBudget: 0 } },
+    },
+    maxOutputTokens: 6000,
     instructions: INSTRUCTIONS,
     messages: [{
       role: "user",
@@ -39,6 +44,8 @@ export async function writeCoverLetter(cv: CvInput, job: Job): Promise<string | 
         : [{ type: "text", text: `${intro}\n\nCV:\n"""\n${cv.text.slice(0, 20000)}\n"""` }],
     }],
   });
+  console.log("coverLetter", { finishReason, chars: text.length, out: usage.outputTokens, reasoning: usage.reasoningTokens });
+  if (finishReason === "length" && text.length < 600) throw new Error("cover letter cut off");
   const letter = text.replace(/^```[a-z]*\n?|```$/g, "").trim();
   if (letter.includes("NOT_A_CV") || letter.length < 100) return null;
   return letter.slice(0, 4800);
