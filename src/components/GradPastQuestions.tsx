@@ -65,7 +65,7 @@ export default function GradPastQuestions({ posts, jobs }: { posts: Post[]; jobs
       <section>
         <h2>Past questions by company</h2>
         <div className="cats">
-          {Object.entries(COMPANY_PQ).map(([slug, c]) => <Link className="cat" key={slug} href={`/past-questions/${slug}`}>{c.name} past questions</Link>)}
+          {Object.entries(COMPANY_PQ).map(([slug, c]) => <Link className="cat" key={slug} href={`/past-questions/${slug}`}>{c.linkLabel ?? `${c.name} past questions`}</Link>)}
         </div>
       </section>
 

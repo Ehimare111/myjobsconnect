@@ -2,6 +2,8 @@
 export type CompanyPQ = {
   name: string; match: RegExp; jobsLike: string[]; industryHref: { href: string; label: string };
   intro: string; about: string; stages: { h: string; p: string }[]; faqs: { q: string; a: string }[]; relatedMatch?: RegExp; note?: string;
+  /** Overrides for pages that aren't about one company. */
+  title?: string; aboutHeading?: string; stagesHeading?: string; downloadsHeading?: string; linkLabel?: string; tips?: { s: string; t: string }[];
 };
 
 const DOWNLOAD_FAQ = { q: "How do I download the past questions?", a: "Open any past question set on this page, enter your name, email address and phone number, and the PDF downloads straight away." };
@@ -84,4 +86,35 @@ export const COMPANY_PQ: Record<string, CompanyPQ> = {
     ],
   },
 };
+COMPANY_PQ["study-packs"] = {
+  name: "Study packs", match: /gmat|dragnet|work ?force/i, jobsLike: ["workforce"], industryHref: { href: "/graduate-trainee-jobs", label: "Graduate trainee jobs" },
+  title: "Interview Study Packs {year}: GMAT, Dragnet and Workforce Past Questions (PDF)",
+  linkLabel: "GMAT, Dragnet and Workforce study packs",
+  downloadsHeading: "GMAT, Dragnet and Workforce study packs (PDF)",
+  intro: "Download GMAT, Dragnet and Workforce past questions in one place. These study packs cover the numerical, verbal and logical reasoning questions used in most Nigerian graduate trainee aptitude tests, so you can study and prepare properly before your test and interview.",
+  aboutHeading: "How to study and prepare before an interview",
+  about: "Most graduate trainee and entry-level jobs in Nigeria start with an aptitude test, then one or more interviews. The candidates who succeed rarely rely on talent alone: they study the question types, practise under time pressure and prepare their interview answers well before the day. Study packs like GMAT, Dragnet and Workforce past questions give you hundreds of realistic practice questions, so the real test feels familiar. Start at least two to four weeks before your test, study a little every day, and mix timed practice with reviewing every question you got wrong. As the interview gets closer, switch from practice questions to researching the employer and rehearsing your answers out loud.",
+  stagesHeading: "What's in each study pack",
+  stages: [
+    { h: "GMAT questions", p: "GMAT-style quantitative and verbal questions: arithmetic, algebra, data sufficiency, reading comprehension and critical reasoning. Many employers and test providers use similar questions to test graduates." },
+    { h: "Dragnet past questions", p: "Practice sets in the style of tests run by Dragnet Solutions, a Nigerian recruitment testing firm used by many banks and companies: numerical, verbal and abstract reasoning." },
+    { h: "Workforce past questions", p: "Practice sets in the style of Workforce Group assessments, used by many Nigerian employers for graduate and experienced-hire recruitment: numerical, verbal and logical reasoning." },
+  ],
+  tips: [
+    { s: "Start early.", t: "Give yourself two to four weeks. Short daily study sessions beat one long session the night before." },
+    { s: "Practise under real time limits.", t: "Most aptitude tests allow under a minute per question. Time every practice set." },
+    { s: "Review every mistake.", t: "Work out why each wrong answer was wrong. The same traps come up again and again." },
+    { s: "Master the basics.", t: "Percentages, ratios, averages and percentage change appear in almost every numerical section." },
+    { s: "Research the employer.", t: "Learn its products, values, competitors and recent news. Interviewers often ask why you want to work there." },
+    { s: "Prepare and rehearse your stories.", t: "Have 5 to 6 examples from school, NYSC or work, each told as Situation, Task, Action and Result, and practise saying them out loud." },
+    { s: "Get the logistics right.", t: "Confirm the venue or link, test your internet and device for online tests, sleep well and arrive early." },
+  ],
+  faqs: [
+    { q: "What are Dragnet and Workforce tests?", a: "Dragnet and Workforce are Nigerian recruitment and assessment firms that run aptitude tests for many banks and companies. Their tests usually cover numerical, verbal and logical or abstract reasoning under time limits." },
+    { q: "Why practise GMAT questions for a job test?", a: "GMAT quantitative and verbal questions are similar to the numerical and verbal reasoning in many Nigerian aptitude tests, and they are good practice for speed and accuracy." },
+    { q: "How long should I study before an aptitude test or interview?", a: "Two to four weeks of regular, timed practice is enough for most candidates. Spend the last few days researching the employer and rehearsing interview answers." },
+    DOWNLOAD_FAQ,
+  ],
+};
+
 export const isCompanyPQ = (s: string) => s in COMPANY_PQ;

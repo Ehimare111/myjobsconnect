@@ -35,7 +35,9 @@ export async function generateMetadata({ params }: PageProps<"/past-questions/[k
   const { kind } = await params;
   if (isCompanyPQ(kind)) {
     const title = companyPQTitle(kind);
-    const description = `Download ${COMPANY_PQ[kind].name} past questions and answers (PDF) for the graduate trainee aptitude test: numerical, verbal and logical reasoning, recruitment stages and tips.`;
+    const description = kind === "study-packs"
+      ? "Download GMAT, Dragnet and Workforce past questions (PDF) and learn how to study and prepare before your aptitude test and job interview in Nigeria."
+      : `Download ${COMPANY_PQ[kind].name} past questions and answers (PDF) for the graduate trainee aptitude test: numerical, verbal and logical reasoning, recruitment stages and tips.`;
     return { title: { absolute: `${title} | myjobsconnect` }, description, alternates: { canonical: `/past-questions/${kind}` }, openGraph: { title, description, url: `/past-questions/${kind}` } };
   }
   if (!isKind(kind)) return {};
