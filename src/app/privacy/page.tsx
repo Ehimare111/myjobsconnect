@@ -12,7 +12,6 @@ export default function Privacy() {
         <li><strong>Candidates:</strong> the name, email, phone number, cover letter and CV you send with an application. These are shared only with the employer for that job.</li>
         <li><strong>Job seekers:</strong> when you click Apply, we ask for your name, email, phone number, profession and state of residence. We keep these to contact you about jobs that match your profession.</li>
         <li><strong>Past question downloads:</strong> the name, email and phone number you enter to download a file.</li>
-        <li><strong>CV tailor:</strong> the CV you upload is read once by our AI provider to create your tailored version and is not saved on our site.</li>
         <li><strong>Visitor statistics:</strong> we use Vercel Web Analytics to count page visits. It doesn&apos;t use cookies and doesn&apos;t identify you personally.</li>
         {process.env.GA_MEASUREMENT_ID && <li><strong>Google Analytics:</strong> we also use Google Analytics to understand how visitors use the site. It sets cookies and Google receives your IP address and browsing activity on our pages. You can opt out with Google&apos;s <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer">opt-out browser add-on</a>.</li>}
         <li>We don&apos;t sell personal data, and we don&apos;t show advertising based on it.</li>

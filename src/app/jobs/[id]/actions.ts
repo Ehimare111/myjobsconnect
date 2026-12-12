@@ -74,6 +74,8 @@ const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.doc
 
 /** AI CV tailor: reads the applicant's CV and rewrites it for this job. Nothing is stored except a usage count. */
 export async function tailor(form: FormData): Promise<TailorResult> {
+  // The CV tailor has been switched off.
+  if (process.env.CV_TAILOR_ON !== "1") return { error: "The CV tailor is no longer available." };
   const jobId = String(form.get("job_id") ?? "");
   const cv = form.get("cv");
   if (!/^[0-9a-f-]{36}$/i.test(jobId)) return { error: "This job could not be found." };

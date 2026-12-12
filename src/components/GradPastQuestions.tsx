@@ -28,7 +28,7 @@ const TIPS = [
   { s: "Read verbal questions literally.", t: "Answer only from the passage, not from what you know. “Cannot say” is correct more often than candidates expect." },
   { s: "Research the employer.", t: "Learn the company's products, values and recent news. Many tests and most interviews include questions about them." },
   { s: "Prepare STAR stories for interviews.", t: "Have 5 to 6 examples from school, NYSC, internships or volunteering, each told as Situation, Task, Action and Result." },
-  { s: "Tailor your CV for each application.", t: "Every graduate job on myjobsconnect has a free AI CV tailor that rewrites your CV for that job.", link: { href: "/graduate-trainee-jobs", label: "Find graduate trainee jobs" } },
+  { s: "Tailor your CV for each application.", t: "Match your CV to the job description, keep it to one or two pages, and lead with relevant skills.", link: { href: "/graduate-trainee-jobs", label: "Find graduate trainee jobs" } },
 ];
 
 const FAQS = [
