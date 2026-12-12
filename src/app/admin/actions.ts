@@ -1,4 +1,5 @@
 "use server";
+import { extractScholarship } from "@/lib/scholarshipExtract";
 import { addDays, endOfLagosDay, lagosDay } from "@/lib/jobs";
 import { redirect } from "next/navigation";
 import { revalidatePath, updateTag } from "next/cache";
@@ -226,6 +227,17 @@ export async function expandJobText(f: JobFacts): Promise<{ description?: string
   } catch (e) {
     console.error("expandJobText failed", e);
     return { error: "Couldn't write the description right now. Please try again." };
+  }
+}
+
+export async function scholarshipFromText(text: string): Promise<{ title?: string; excerpt?: string; body?: string; error?: string }> {
+  await requireAdmin();
+  if (text.trim().length < 80) return { error: "Paste the full scholarship details first." };
+  try {
+    return await extractScholarship(text);
+  } catch (e) {
+    console.error("scholarshipFromText failed", e);
+    return { error: "Couldn't sort the text right now. Please try again." };
   }
 }
 

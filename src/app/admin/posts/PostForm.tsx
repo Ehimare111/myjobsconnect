@@ -3,7 +3,7 @@ import { useActionState, useRef, useState } from "react";
 import type { FormState } from "@/components/JobForm";
 import { createClient } from "@/lib/supabase/browser";
 import { IMAGE_BUCKET, slugify, type Post } from "@/lib/posts";
-import { savePost } from "../actions";
+import { savePost, scholarshipFromText } from "../actions";
 
 export default function PostForm({ post, category = "blog" }: { post?: Post; category?: "blog" | "scholarship" }) {
   const [state, run, pending] = useActionState<FormState, FormData>(savePost, {});
@@ -14,6 +14,22 @@ export default function PostForm({ post, category = "blog" }: { post?: Post; cat
   const bodyRef = useRef<HTMLTextAreaElement>(null);
   const picRef = useRef<HTMLInputElement>(null);
   const [pic, setPic] = useState<{ busy?: boolean; error?: string }>({});
+  const [section, setSection] = useState<string>(post?.category ?? category);
+  const pasteRef = useRef<HTMLTextAreaElement>(null);
+  const excerptRef = useRef<HTMLTextAreaElement>(null);
+  const [sort, setSort] = useState<{ busy?: boolean; error?: string; ok?: string }>({});
+
+  // Sorts pasted scholarship text into the title, summary and write-up sections.
+  async function sortScholarship() {
+    const text = pasteRef.current?.value ?? "";
+    setSort({ busy: true });
+    const res = await scholarshipFromText(text);
+    if (res.error || !res.body) return setSort({ error: res.error ?? "Couldn't sort the text. Please try again." });
+    if (res.title) { setTitle(res.title); setSlugTouched(false); }
+    if (excerptRef.current) excerptRef.current.value = res.excerpt ?? "";
+    if (bodyRef.current) bodyRef.current.value = res.body;
+    setSort({ ok: "Done. Check every detail against the official website, then save or publish." });
+  }
 
   // Uploads a picture to storage and puts a line for it in the write-up where the cursor is.
   async function addPicture(file: File | undefined) {
@@ -45,7 +61,7 @@ export default function PostForm({ post, category = "blog" }: { post?: Post; cat
           <input id="title" name="title" required maxLength={140} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. 20 GTBank graduate trainee aptitude test questions" />
         </div>
         <div className="fld"><label htmlFor="category">Section *</label>
-          <select id="category" name="category" defaultValue={post?.category ?? category}>
+          <select id="category" name="category" value={section} onChange={(e) => setSection(e.target.value)}>
             <option value="blog">Blog</option>
             <option value="scholarship">Scholarships</option>
           </select>
@@ -54,8 +70,19 @@ export default function PostForm({ post, category = "blog" }: { post?: Post; cat
           <input id="slug" name="slug" maxLength={90} value={shownSlug} onChange={(e) => { setSlugTouched(true); setSlug(e.target.value); }} />
           <small className="co">myjobsconnect.co/blog/{slugify(shownSlug) || "…"}</small>
         </div>
+        {section === "scholarship" && (
+          <div className="fld full"><label htmlFor="paste">Paste the scholarship details</label>
+            <textarea ref={pasteRef} id="paste" style={{ minHeight: 160 }} placeholder="Paste the whole scholarship announcement here (from the official website, an email or WhatsApp), then click Sort into sections." />
+            <div className="acts" style={{ marginTop: 8 }}>
+              <button type="button" className="btn blue small" onClick={sortScholarship} disabled={sort.busy}>{sort.busy ? "Sorting…" : "✨ Sort into sections"}</button>
+            </div>
+            <small className="co">Fills in the title, summary and write-up below with headings: what it covers, who can apply, documents, how to apply, closing date and the official link. Nothing is saved until you click save.</small>
+            {sort.error && <p className="err" role="alert">{sort.error}</p>}
+            {sort.ok && <p className="ok" role="status">{sort.ok}</p>}
+          </div>
+        )}
         <div className="fld full"><label htmlFor="excerpt">Summary for Google (optional)</label>
-          <textarea id="excerpt" name="excerpt" maxLength={300} style={{ minHeight: 70 }} defaultValue={post?.excerpt} placeholder="One or two sentences. Shown under the title in Google search results." />
+          <textarea ref={excerptRef} id="excerpt" name="excerpt" maxLength={300} style={{ minHeight: 70 }} defaultValue={post?.excerpt} placeholder="One or two sentences. Shown under the title in Google search results." />
         </div>
         <div className="fld full"><label htmlFor="body">Write-up *</label>
           <textarea ref={bodyRef} id="body" name="body" maxLength={100000} style={{ minHeight: 420, fontFamily: "inherit" }} defaultValue={post?.body} />
