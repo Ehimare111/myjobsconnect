@@ -48,8 +48,9 @@ export default async function Dashboard() {
                 <h3><Link href={`/jobs/${j.id}`}>{j.title}</Link></h3>
                 <div className="co">{j.city} · posted {daysAgo(j.created_at).toLowerCase()} · {mine.length} {mine.length === 1 ? "applicant" : "applicants"}</div>
               </div>
-              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+              <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                 <span className={`status ${label === "Live" ? "live" : ""}`}>{label}</span>
+                {j.status !== "hidden" && <Link className="btn blue small" href={`/dashboard/jobs/${j.id}`}>Edit / repost</Link>}
                 {j.status !== "hidden" && (
                   <form action={setStatus}>
                     <input type="hidden" name="id" value={j.id} />
