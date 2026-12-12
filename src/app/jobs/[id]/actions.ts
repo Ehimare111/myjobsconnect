@@ -94,7 +94,16 @@ export async function coverLetter(form: FormData): Promise<CoverResult> {
   const bytes = new Uint8Array(await cv.arrayBuffer());
   if (isPdf) {
     if (String.fromCharCode(...bytes.slice(0, 5)) !== "%PDF-") return { error: "That file doesn't look like a PDF. Please try another copy of your CV." };
-    input = { pdf: bytes };
+    // Read the text ourselves; send the PDF itself only for scanned CVs with no text layer.
+    let text = "";
+    try {
+      const { extractText, getDocumentProxy } = await import("unpdf");
+      const pdf = await getDocumentProxy(new Uint8Array(bytes));
+      text = (await extractText(pdf, { mergePages: true })).text as string;
+    } catch (e) {
+      console.error("coverLetter pdf text:", e);
+    }
+    input = text.replace(/\s+/g, " ").trim().length >= 150 ? { text } : { pdf: bytes };
   } else {
     try {
       const mammoth = await import("mammoth");
