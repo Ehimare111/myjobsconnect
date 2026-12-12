@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import CvRevamp from "@/components/CvRevamp";
 import { notFound } from "next/navigation";
 import PostList from "@/components/PostList";
 import GradPastQuestions, { GRAD_PQ } from "@/components/GradPastQuestions";
@@ -88,6 +89,7 @@ export default async function PastQuestions({ params }: PageProps<"/past-questio
       <h1>{PAGES[kind].title}</h1>
       <p className="lead">{PAGES[kind].intro}</p>
       <PostList posts={posts} empty="New past questions are coming soon. Check back shortly." />
+      <CvRevamp />
     </div>
   );
 }

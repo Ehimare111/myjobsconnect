@@ -1,4 +1,5 @@
 import Link from "next/link";
+import CvRevamp from "@/components/CvRevamp";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import JobCard, { Avatar } from "@/components/JobCard";
@@ -112,6 +113,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
           <div id="apply">{!open ? <p className="err">This job is no longer taking applications.</p>
             : job.apply_url ? <ApplyLink jobId={job.id} url={job.apply_url} mjc={isMjcJob(job)} />
             : <ApplyForm jobId={job.id} mjc={isMjcJob(job)} />}</div>
+          {open && <CvRevamp />}
           <ShareJob url={`${SITE_URL}/jobs/${job.id}`} title={`${job.title} at ${job.company}, ${job.city}`} summary={share.long} short={share.short} />
           <WhatsAppFollow />
           <p className="note">Never pay an employer or agent directly to get a job. <Link href="/terms">Report a problem</Link>.</p>

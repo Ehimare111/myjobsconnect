@@ -1,4 +1,5 @@
 "use client";
+import CvRevamp from "@/components/CvRevamp";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { whatsappNumber } from "@/lib/jobs";
 import { apply, coverLetter, type ApplyState } from "./actions";
@@ -49,6 +50,7 @@ export default function ApplyForm({ jobId, hasLink = false, mjc = false, onAppli
           <a href={`tel:${state.phone.replace(/[^\d+]/g, "")}`}>Call</a> · <a href={`https://wa.me/${whatsappNumber(state.phone)}`} target="_blank" rel="noopener nofollow">WhatsApp</a>
         </p>
       )}
+      <CvRevamp compact text="Not hearing back from employers? Our team revamps CVs so yours gets past screening and gets you interviews." />
       <WhatsAppFollow card text="Want more jobs like this? Follow myjobsconnect on WhatsApp and get new jobs the moment they're posted." />
     </div>
   );
@@ -74,6 +76,7 @@ export default function ApplyForm({ jobId, hasLink = false, mjc = false, onAppli
         {cover.error && <p className="err" role="alert" style={{ margin: 0 }}>{cover.error}</p>}
         {cover.done && <p className="ok" role="status" style={{ margin: 0 }}>Done. Read it through and change anything that isn&apos;t right.</p>}
         <textarea ref={noteRef} id="a-note" name="note" maxLength={5000} rows={10} placeholder="Dear Hiring Manager, …" />
+        <CvRevamp compact />
       </div>
       {state.error && <p className="err" role="alert">{state.error}</p>}
       <button className="btn blue" type="submit" disabled={pending}>{pending ? "Sending…" : "Send application"}</button>

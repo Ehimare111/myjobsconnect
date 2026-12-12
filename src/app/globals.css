@@ -332,3 +332,6 @@ footer .btn.wa{margin-top:12px;min-height:40px}
 .tag.schol{background:#efe7ff;color:#4b2a9a;font-weight:700}
 nav a.l.acct{border:1.5px solid rgba(255,255,255,.55);border-radius:999px;padding:8px 14px;font-weight:600}@media(max-width:600px){nav a.l.acct{display:inline-flex;padding:8px 12px;font-size:14px}}
 .cover-ai{justify-self:start;margin:2px 0}
+.cvr{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-top:14px;padding:14px 16px;border:1.5px solid #bfe3cb;border-radius:12px;background:#effaf3}
+.cvr p{margin:4px 0 0;font-size:14px;color:var(--soft)}.cvr div{flex:1 1 220px}
+.cvr-compact{padding:10px 12px;margin-top:8px}.cvr-compact p{font-size:13px}
