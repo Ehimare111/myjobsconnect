@@ -8,7 +8,8 @@ import JobCard from "@/components/JobCard";
 import ScholarshipCard from "@/components/ScholarshipCard";
 import { publishedPosts } from "@/lib/postsData";
 import SetupNotice from "@/components/SetupNotice";
-import PartnerJobs from "@/components/PartnerJobs";
+import { PartnerCard } from "@/components/PartnerJobs";
+import { interleave, mixPage } from "@/lib/mixPages";
 import { partnerJobs, partnerQuery, partnersConfigured, type PartnerJob } from "@/lib/partners";
 import { CITIES, cityLabel, JOB_TYPES, LEVELS, type Job } from "@/lib/jobs";
 import { getIndustries } from "@/lib/industries";
@@ -73,15 +74,14 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   query = sort === "pay"
     ? query.order("salary_max", { ascending: false, nullsFirst: false })
     : query.order("created_at", { ascending: false });
-  const from = (page - 1) * PER_PAGE;
   const h = await headers();
   const visitor = {
     ip: (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || "0.0.0.0",
     userAgent: h.get("user-agent") || "Mozilla/5.0",
   };
   const searching = Boolean(q || city || industries.length || types.length || level);
-  const [{ data, count: rangeCount, error: rangeError }, { count: facetCount }, { data: stats }, partners, { data: featuredRows }, scholarships] = await Promise.all([
-    query.range(from, from + PER_PAGE - 1),
+  const [{ count: ownCount, error: countError }, { count: facetCount }, { data: stats }, partners, { data: featuredRows }, scholarships] = await Promise.all([
+    filtered(true),
     supabase.from("jobs").select("id", { count: "exact", head: true }).eq("status", "live").gt("expires_at", now),
     // Only published numbers are readable by visitors (row-level security).
     supabase.from("site_stats").select("open_jobs, employers, added_today").eq("id", 1).eq("published", true).maybeSingle(),
@@ -91,16 +91,17 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     // The newest scholarships are mixed into the first page of jobs when nobody is searching.
     page === 1 && !searching ? publishedPosts("scholarship", 3).catch(() => []) : Promise.resolve([]),
   ]);
+  const ownTotal = ownCount ?? 0;
+  // Each page mixes a few partner jobs in with our own, so partner jobs aren't all left on the last pages.
+  const slice = mixPage(page, PER_PAGE, ownTotal, partners.length);
+  const { data, error: rangeError } = slice.ownCount
+    ? await query.range(slice.ownFrom, slice.ownFrom + slice.ownCount - 1)
+    : { data: [], error: null };
+  const error = countError ?? rangeError;
   const featured = (featuredRows ?? []) as Job[];
   const featuredIds = new Set(featured.map((j) => j.id));
   const jobs = ((data ?? []) as Job[]).filter((j) => !featuredIds.has(j.id));
-  // Pages past our own jobs ask for rows that don't exist (PGRST103), so count them on their own.
-  const pastOwn = rangeError?.code === "PGRST103";
-  const error = pastOwn ? null : rangeError;
-  const ownTotal = (pastOwn ? (await filtered(true)).count : rangeCount) ?? 0;
-  // Own jobs come first, then partner jobs, PER_PAGE to a page across both.
-  const partnerStart = Math.max(0, from - ownTotal);
-  const pagePartners = partners.slice(partnerStart, partnerStart + PER_PAGE - jobs.length);
+  const pagePartners = partners.slice(slice.partnerFrom, slice.partnerFrom + slice.partnerCount);
   const total = ownTotal + partners.length;
   const lastPage = Math.max(1, Math.ceil(total / PER_PAGE));
   const anyJobs = (facetCount ?? 0) > 0;
@@ -218,12 +219,11 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             {error && <p className="err">Couldn&apos;t load jobs right now. Please refresh.</p>}
             <div className="list">
               {featured.map((j) => <JobCard key={j.id} job={j} />)}
-              {jobs.map((j, i) => {
+              {interleave(jobs.map((j, i) => {
                 const s = (i + 1) % 4 === 0 ? scholarships[(i + 1) / 4 - 1] : undefined;
                 return s ? [<JobCard key={j.id} job={j} />, <ScholarshipCard key={s.id} post={s} />] : <JobCard key={j.id} job={j} />;
-              })}
+              }), pagePartners.map((j) => <PartnerCard key={j.id} job={j} />))}
             </div>
-            <PartnerJobs jobs={pagePartners} />
             {!jobs.length && !featured.length && !pagePartners.length && emptyBox}
             {total > PER_PAGE && (
               <div className="pager">
