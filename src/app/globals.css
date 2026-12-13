@@ -169,7 +169,7 @@ footer a:hover{color:#fff}
 .article h2{margin:28px 0 8px;font-size:24px;line-height:1.25}.article h3{margin:22px 0 6px;font-size:19px}
 .article blockquote{margin:16px 0;padding:4px 16px;border-left:4px solid var(--blue2);color:var(--soft)}
 .promo{margin-top:32px;border:1.5px solid var(--line);border-radius:12px;padding:16px;background:var(--tint)}
-@media(max-width:600px){.svc{grid-template-columns:minmax(0,1fr)}.smenu-btn{padding:0 12px}}
+@media(max-width:600px){.svc{grid-template-columns:minmax(0,1fr)}}
 /* Phones: the Resources button can wrap to the left of the header, so pin the menu to the full header width instead of the button's right edge */
 @media(max-width:600px){nav{position:relative}.smenu{position:static}.smenu-list{left:0;right:0;width:auto;top:calc(100% - 6px)}.smenu-list strong,.smenu-list span{overflow-wrap:anywhere}}
 /* Block format for write-ups: justified paragraphs, no indents, a space between paragraphs */
@@ -330,7 +330,15 @@ footer .btn.wa{margin-top:12px;min-height:40px}
 .emptags a:hover{border-color:var(--blue2)}
 .job.featured{border-color:#e0a800;background:#fffaeb;box-shadow:0 0 0 1px #ffc93c inset}.tag.feat{background:#ffc93c;color:#4a3500;font-weight:700}
 .tag.schol{background:#efe7ff;color:#4b2a9a;font-weight:700}
-nav a.l.acct{border:1.5px solid rgba(255,255,255,.55);border-radius:999px;padding:8px 14px;font-weight:600}@media(max-width:600px){nav a.l.acct{display:inline-flex;padding:8px 12px;font-size:14px}}
+/* Header buttons (My jobs / Employer sign in, Post a job, Resources): same height, width, padding and font size; each keeps its own colour */
+.navbtns{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;align-items:stretch}
+.navbtns .smenu{display:flex}
+.btn.navbtn{width:100%;min-height:44px;padding:0 16px;font-size:15px;font-weight:600;line-height:1.2;border-radius:8px;border:1.5px solid transparent;white-space:nowrap}
+.btn.navbtn.acct{background:transparent;color:#fff;border-color:rgb(255 255 255/.55)}
+.btn.navbtn.acct:hover{background:rgb(255 255 255/.12)}
+.btn.navbtn.sun{border-color:var(--sun)}.btn.navbtn.sun:hover{border-color:#ffd866}
+.btn.navbtn.smenu-btn{border-color:rgb(255 255 255/.45)}
+@media(max-width:600px){.navbtns{flex:1 1 100%;gap:8px}.btn.navbtn{padding:4px 6px;font-size:14px;white-space:normal;text-align:center}}
 .cover-ai{justify-self:start;margin:2px 0}
 .cvr{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-top:14px;padding:14px 16px;border:1.5px solid #bfe3cb;border-radius:12px;background:#effaf3}
 .cvr p{margin:4px 0 0;font-size:14px;color:var(--soft)}.cvr div{flex:1 1 220px}
