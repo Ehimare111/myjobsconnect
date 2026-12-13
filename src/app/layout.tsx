@@ -70,9 +70,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                   <span>Admin</span>
                 </Link>
               )}
-              {user ? <Link className="l acct" href="/dashboard">My jobs</Link> : <Link className="l acct" href="/login">Employer sign in</Link>}
-              <Link className="btn sun" href="/post">Post a job</Link>
-              <SiteMenu />
+              <div className="navbtns">
+                {user ? <Link className="btn navbtn acct" href="/dashboard">My jobs</Link> : <Link className="btn navbtn acct" href="/login">Employer sign in</Link>}
+                <Link className="btn sun navbtn" href="/post">Post a job</Link>
+                <SiteMenu />
+              </div>
             </nav>
           </div>
         </header>

@@ -33,7 +33,7 @@ export default function SiteMenu() {
 
   return (
     <div className="smenu" ref={ref}>
-      <button type="button" className="btn smenu-btn" aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen((o) => !o)}>
+      <button type="button" className="btn smenu-btn navbtn" aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen((o) => !o)}>
         Resources
         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
       </button>
