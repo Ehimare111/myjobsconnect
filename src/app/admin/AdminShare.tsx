@@ -10,7 +10,7 @@ export default function AdminShare({ startOpen = false, ...props }: { url: strin
       <button type="button" className="btn ghost small" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         {open ? "Hide share" : "Share"}
       </button>
-      {open && <div style={{ flexBasis: "100%", marginTop: 8 }}><ShareJob {...props} /></div>}
+      {open && <div style={{ flexBasis: "100%", marginTop: 8 }}><ShareJob {...props} by="admin" /></div>}
     </>
   );
 }

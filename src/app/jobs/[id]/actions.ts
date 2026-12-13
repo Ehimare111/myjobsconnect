@@ -56,7 +56,7 @@ export async function apply(_: ApplyState, form: FormData): Promise<ApplyState> 
         html: layout(`<p><strong>${esc(name)}</strong> has applied for <strong>${esc(job.title)}</strong>.</p>
 <p>Email: <a href="mailto:${esc(email)}">${esc(email)}</a>${phone ? `<br>Phone: ${esc(phone)}` : ""}</p>
 ${note ? `<p><strong>Cover letter:</strong></p><p style="white-space:pre-line;border-left:3px solid #ffc93c;padding-left:10px">${esc(note)}</p>` : ""}
-<p>Their CV is attached. Reply to this email to contact them directly, or see all applicants on <a href="${site}/dashboard">My jobs</a>.</p>`),
+<p>Their CV is attached. Reply to this email to contact them directly, or see all applicants on <a href="${site}/dashboard?utm_source=email&utm_medium=email&utm_campaign=new_applicant">My jobs</a>.</p>`),
         attachments: [{ filename: `CV-${safeName}.${ext}`, content }],
       }),
       sendEmail({
