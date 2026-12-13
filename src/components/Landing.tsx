@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { headers } from "next/headers";
 import JobCard from "@/components/JobCard";
-import PartnerJobs from "@/components/PartnerJobs";
+import { PartnerCard } from "@/components/PartnerJobs";
+import { interleave, mixPage } from "@/lib/mixPages";
 import { type Job } from "@/lib/jobs";
 import { SITE_URL } from "@/lib/jobPosting";
 import { partnerJobs, partnersConfigured, type PartnerJob, type PartnerQuery } from "@/lib/partners";
@@ -26,25 +27,28 @@ export type LandingProps = {
 export default async function Landing({ path, h1, intro, jobFilter, partner, page, faqs = [], related = [], children }: LandingProps) {
   const supabase = await createClient();
   const now = new Date().toISOString();
-  const from = (page - 1) * PER_PAGE;
   const h = await headers();
   const visitor = {
     ip: (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || "0.0.0.0",
     userAgent: h.get("user-agent") || "Mozilla/5.0",
   };
   const own = () => supabase.from("jobs").select("*", { count: "exact" }).eq("status", "live").gt("expires_at", now).or(jobFilter);
-  const [{ data, count, error }, partners, { data: featuredRows }] = await Promise.all([
-    own().order("created_at", { ascending: false }).range(from, from + PER_PAGE - 1),
+  const [{ count, error: countError }, partners, { data: featuredRows }] = await Promise.all([
+    supabase.from("jobs").select("id", { count: "exact", head: true }).eq("status", "live").gt("expires_at", now).or(jobFilter),
     partnersConfigured() ? partnerJobs(partner, visitor, 60, { google: true }).catch((): PartnerJob[] => []) : Promise.resolve([] as PartnerJob[]),
     // Featured jobs for this page are pinned to the top of the first page.
     page === 1 ? own().gt("featured_until", now).order("featured_until", { ascending: false }).limit(6) : Promise.resolve({ data: [] }),
   ]);
-  const pastOwn = error?.code === "PGRST103";
-  const ownTotal = (pastOwn ? (await own().limit(1)).count : count) ?? 0;
+  const ownTotal = count ?? 0;
+  // Each page mixes a few partner jobs in with our own, so partner jobs aren't all left on the last pages.
+  const slice = mixPage(page, PER_PAGE, ownTotal, partners.length);
+  const { data, error: rangeError } = slice.ownCount
+    ? await own().order("created_at", { ascending: false }).range(slice.ownFrom, slice.ownFrom + slice.ownCount - 1)
+    : { data: [], error: null };
+  const error = countError ?? rangeError;
   const featured = (featuredRows ?? []) as Job[];
   const jobs = ((data ?? []) as Job[]).filter((j) => !featured.some((f) => f.id === j.id));
-  const start = Math.max(0, from - ownTotal);
-  const pagePartners = partners.slice(start, start + PER_PAGE - jobs.length);
+  const pagePartners = partners.slice(slice.partnerFrom, slice.partnerFrom + slice.partnerCount);
   const total = ownTotal + partners.length;
   const lastPage = Math.max(1, Math.ceil(total / PER_PAGE));
   const href = (p: number) => (p > 1 ? `${path}?page=${p}` : path);
@@ -73,9 +77,11 @@ export default async function Landing({ path, h1, intro, jobFilter, partner, pag
 
       <section>
         <div className="bar"><h2>Latest openings</h2>{page > 1 && <span className="co">Page {page} of {lastPage}</span>}</div>
-        {error && !pastOwn && <p className="err">Couldn&apos;t load jobs right now. Please refresh.</p>}
-        <div className="list">{[...featured, ...jobs].map((j) => <JobCard key={j.id} job={j} />)}</div>
-        <PartnerJobs jobs={pagePartners} />
+        {error && <p className="err">Couldn&apos;t load jobs right now. Please refresh.</p>}
+        <div className="list">
+          {featured.map((j) => <JobCard key={j.id} job={j} />)}
+          {interleave(jobs.map((j) => <JobCard key={j.id} job={j} />), pagePartners.map((j) => <PartnerCard key={j.id} job={j} />))}
+        </div>
         {!jobs.length && !featured.length && !pagePartners.length && (
           <div className="empty">No openings right now. New jobs are added every day, so check back soon.<br /><br /><Link className="btn ghost" href="/">See all jobs</Link></div>
         )}
