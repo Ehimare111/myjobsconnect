@@ -4,12 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { cleanPhone, NG_STATES } from "@/lib/jobs";
 import { joinTalent } from "@/app/talentActions";
 import WhatsAppFollow, { WHATSAPP_CHANNEL } from "@/components/WhatsAppFollow";
-import { SUPPORT_PHONE } from "@/lib/support";
 import { trackPixel } from "@/components/MetaPixel";
 
 const PROMO_KEY = "mjc-recruit-promo";
-const PROMO_WA = `https://wa.me/${SUPPORT_PHONE.replace(/\D/g, "")}?text=${encodeURIComponent("Hello MJC Recruitment, I'm interested in your services for job seekers.")}`;
-const vipWa = (job: string) => `https://wa.me/${SUPPORT_PHONE.replace(/\D/g, "")}?text=${encodeURIComponent(`Hello MJC Recruitment, I'm interested in your services, including VIP job placement. I just applied for: ${job}`)}`;
 
 export const TALENT_KEY = "mjc-talent";
 export type Talent = { name: string; email: string; phone: string; profession: string; state?: string };
@@ -56,44 +53,38 @@ export default function ApplyGate() {
     return () => document.removeEventListener("keydown", onKey);
   }, [target]);
 
-  function proceed(el: HTMLElement) {
-    if (WHATSAPP_CHANNEL && el.matches("a[target=_blank]")) setToast(true);
+  function proceed(el: HTMLElement, joined = false) {
+    if (!joined && WHATSAPP_CHANNEL && el.matches("a[target=_blank]")) setToast(true);
     // Carry on with the original click while the browser still counts it as the visitor's own,
     // so a link that opens in a new tab isn't blocked as a popup.
     passing.current = true;
     try { el.click(); } finally { passing.current = false; }
   }
 
+  // After the details form, once per job per browser session, invite the visitor to follow the WhatsApp channel.
   if (promo) {
-    const done = () => { const el = promo; setPromo(null); setPromoClicked(false); proceed(el); };
-    // Jobs in MJC Recruitment's niche get a special offer that adds VIP job placement.
-    // VIP job placement is paused for now: MJC jobs get the same offer as every other job.
-    const VIP_ON = false;
-    const vip = VIP_ON && promo.dataset.mjc === "1";
+    const done = () => { const el = promo; const joined = promoClicked; setPromo(null); setPromoClicked(false); proceed(el, joined); };
     return (
       <div className="gate-bg">
         <div className="gate" role="dialog" aria-modal="true" aria-labelledby="promo-h">
-          <h2 id="promo-h">{vip ? "Get placed faster with MJC Recruitment" : "Wait: will your CV even get read?"}</h2>
+          <h2 id="promo-h">Don&apos;t miss the next job like this</h2>
           <p className="co" style={{ margin: "6px 0 10px" }}>
-            Hundreds of people apply for jobs like this. Most CVs are skimmed in seconds, and many are filtered out by screening software before a person ever sees them.
-            {" "}<strong>If yours looks like everyone else&apos;s, you could miss this job without ever knowing why.</strong>
+            Good jobs get hundreds of applicants, and the people who apply in the first day or two are the ones most likely to be seen.
+            {" "}<strong>Hearing about a job a week late can cost you the chance.</strong>
           </p>
-          <p className="co" style={{ margin: "0 0 10px" }}>
-            We are <strong>MJC Recruitment</strong>, a Nigerian recruitment agency. We know what employers look for, and we can fix it for you:
-          </p>
+          <p className="co" style={{ margin: "0 0 10px" }}>Follow the <strong>myjobsconnect WhatsApp channel</strong> and get:</p>
           <ul style={{ margin: "0 0 14px", paddingLeft: 20 }}>
-            {vip && <li><strong>VIP job placement</strong>: we put you forward directly to employers hiring for roles like this, and support you until you&apos;re placed</li>}
-            <li><strong>CV revamp</strong>: a professional, ATS-friendly CV written to recruitment standards, so it gets past the screening and onto the shortlist</li>
-            <li><strong>LinkedIn optimisation</strong>: recruiters search LinkedIn before they call. We make sure they find you, and like what they see</li>
+            <li><strong>New jobs the moment they&apos;re posted</strong>, straight to your WhatsApp</li>
+            <li><strong>Graduate trainee programmes, scholarships and recruitment exercises</strong> as soon as they open</li>
           </ul>
-          <p className="co" style={{ margin: "0 0 12px", fontWeight: 600 }}>Don&apos;t let a weak CV cost you another opportunity. Fix it before you apply.</p>
+          <p className="co" style={{ margin: "0 0 12px", fontWeight: 600 }}>It&apos;s free, takes one tap, and no one sees your phone number.</p>
           <div style={{ display: "grid", gap: 8 }}>
             {promoClicked ? (
               <button type="button" className="btn blue" onClick={done}>Continue to apply</button>
             ) : (
               <>
-                <a className="btn wa" style={{ justifyContent: "center", textAlign: "center" }} href={vip ? vipWa(promo.dataset.gate || document.title) : PROMO_WA} target="_blank" rel="noopener" onClick={() => setPromoClicked(true)}>Yes, fix my CV: chat on WhatsApp</a>
-                <button type="button" className="btn ghost" onClick={done}>No thanks, I&apos;ll take my chances</button>
+                <a className="btn wa" style={{ justifyContent: "center", textAlign: "center" }} href={WHATSAPP_CHANNEL} target="_blank" rel="noopener" onClick={() => setPromoClicked(true)}>Join our WhatsApp channel</a>
+                <button type="button" className="btn ghost" onClick={done}>No thanks, continue to apply</button>
               </>
             )}
           </div>
