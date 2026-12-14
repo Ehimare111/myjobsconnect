@@ -17,6 +17,8 @@ export type PartnerJob = {
   salary: string;
   type: string;
   date: string | null;
+  /** When the listing closes, if the partner says so or the advert names a closing date. */
+  expires?: string | null;
   url: string;
   source: "Jooble" | "Careerjet" | "JSearch" | "ActiveJobs";
 };
@@ -51,6 +53,50 @@ const isoOrNull = (d: unknown) => {
   return Number.isFinite(t) ? new Date(t).toISOString() : null;
 };
 
+// Partner listings with no closing date are treated as closed this long after they were posted or updated.
+const MAX_AGE_DAYS = 30;
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+// "Deadline: 10th December, 2026", "Closing date: 10/12/2026", "Applications close on Dec 10", "Apply before 2026-12-10"…
+const DEADLINE_RE = /\b(?:deadline|closing date|closes|close on|closing on|applications? (?:close|end)s?(?: on)?|apply (?:before|by)|last date|expires?|expiry date)\b(?: (?:date|for applications?|of applications?|is|on|by))*[\s:\-–—,]*([^.;|]{0,40})/gi;
+
+/** The end of the closing day (Lagos time) named in an advert's text, or null if it names none. */
+export function deadlineIn(text: string, postedIso: string | null): string | null {
+  const posted = postedIso ? new Date(postedIso) : new Date();
+  const lagosEnd = (y: number, m: number, d: number) => {
+    if (m < 0 || m > 11 || d < 1 || d > 31) return null;
+    const t = new Date(Date.UTC(y, m, d, 22, 59, 59)); // 23:59:59 WAT
+    return t.getUTCDate() === d ? t : null;
+  };
+  // Without a year, the closing day is the first such day on or after the posting date.
+  const noYear = (m: number, d: number) => {
+    const t = lagosEnd(posted.getUTCFullYear(), m, d);
+    return t && t.getTime() < posted.getTime() - 86_400_000 ? lagosEnd(posted.getUTCFullYear() + 1, m, d) : t;
+  };
+  const year = (y: string) => (y.length === 2 ? 2000 + +y : +y);
+  const month = (w: string) => MONTHS.indexOf(w.slice(0, 3).toLowerCase());
+  for (const m of text.matchAll(DEADLINE_RE)) {
+    const s = m[1].replace(/(\d)(st|nd|rd|th)\b/gi, "$1");
+    let t: Date | null = null;
+    let x: RegExpMatchArray | null;
+    if ((x = s.match(/^(?:[a-z]+day,?\s*)?(\d{4})-(\d{1,2})-(\d{1,2})/i))) t = lagosEnd(+x[1], +x[2] - 1, +x[3]);
+    else if ((x = s.match(/^(?:[a-z]+day,?\s*)?(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})\b/i))) t = lagosEnd(year(x[3]), +x[2] - 1, +x[1]); // DD/MM/YYYY
+    else if ((x = s.match(/^(?:[a-z]+day,?\s*)?(\d{1,2})(?:\s+of)?\s+([a-z]{3,9})\.?,?\s*(\d{4})?\b/i)) && month(x[2]) >= 0)
+      t = x[3] ? lagosEnd(+x[3], month(x[2]), +x[1]) : noYear(month(x[2]), +x[1]);
+    else if ((x = s.match(/^(?:[a-z]+day,?\s*)?([a-z]{3,9})\.?\s+(\d{1,2})\b,?\s*(\d{4})?/i)) && month(x[1]) >= 0)
+      t = x[3] ? lagosEnd(+x[3], month(x[1]), +x[2]) : noYear(month(x[1]), +x[2]);
+    if (t) return t.toISOString();
+  }
+  return null;
+}
+
+/** True when a partner listing has closed: its closing date has passed, or it is too old to still be open. */
+export function partnerExpired(j: Pick<PartnerJob, "date" | "expires">, now = Date.now()) {
+  if (j.expires && new Date(j.expires).getTime() < now) return true;
+  return !!j.date && now - new Date(j.date).getTime() > MAX_AGE_DAYS * 86_400_000;
+}
+
+const expiresFrom = (explicit: unknown, text: string, date: string | null) => isoOrNull(explicit || null) ?? deadlineIn(text, date);
+
 // Jooble's free plan allows 100 requests a day, so results are cached for 6 hours per search.
 const joobleSearch = unstable_cache(
   async (keywords: string, location: string): Promise<PartnerJob[]> => {
@@ -73,20 +119,25 @@ const joobleSearch = unstable_cache(
     }
     if (!res?.ok) throw new Error(`Jooble ${errors.join(" | ")}`);
     const data = await res.json();
-    return (Array.isArray(data?.jobs) ? data.jobs : []).map((j: Record<string, unknown>) => ({
-      id: `jooble-${j.id}`,
-      title: clean(j.title),
-      company: clean(j.company),
-      location: clean(j.location),
-      snippet: clean(j.snippet).slice(0, 220),
-      salary: clean(j.salary),
-      type: clean(j.type),
-      date: isoOrNull(j.updated),
-      url: safeUrl(j.link),
-      source: "Jooble" as const,
-    }));
+    return (Array.isArray(data?.jobs) ? data.jobs : []).map((j: Record<string, unknown>) => {
+      const date = isoOrNull(j.updated);
+      const text = `${clean(j.title)} . ${clean(j.snippet)}`;
+      return {
+        id: `jooble-${j.id}`,
+        title: clean(j.title),
+        company: clean(j.company),
+        location: clean(j.location),
+        snippet: clean(j.snippet).slice(0, 220),
+        salary: clean(j.salary),
+        type: clean(j.type),
+        date,
+        expires: deadlineIn(text, date),
+        url: safeUrl(j.link),
+        source: "Jooble" as const,
+      };
+    });
   },
-  ["partner-jooble-v2"],
+  ["partner-jooble-v3"],
   { revalidate: 6 * 60 * 60 },
 );
 
@@ -131,18 +182,22 @@ async function careerjetSearch({ keywords, location }: PartnerQuery, v: Visitor)
 
 function mapCareerjet(jobs: unknown): PartnerJob[] {
   if (!Array.isArray(jobs)) return [];
-  return jobs.map((j: Record<string, unknown>, i: number) => ({
-    id: `careerjet-${i}-${safeUrl(j.url)}`,
-    title: clean(j.title),
-    company: clean(j.company),
-    location: clean(j.locations),
-    snippet: clean(j.description).slice(0, 220),
-    salary: clean(j.salary),
-    type: "",
-    date: isoOrNull(j.date),
-    url: safeUrl(j.url),
-    source: "Careerjet" as const,
-  }));
+  return jobs.map((j: Record<string, unknown>, i: number) => {
+    const date = isoOrNull(j.date);
+    return {
+      id: `careerjet-${i}-${safeUrl(j.url)}`,
+      title: clean(j.title),
+      company: clean(j.company),
+      location: clean(j.locations),
+      snippet: clean(j.description).slice(0, 220),
+      salary: clean(j.salary),
+      type: "",
+      date,
+      expires: deadlineIn(`${clean(j.title)} . ${clean(j.description)}`, date),
+      url: safeUrl(j.url),
+      source: "Careerjet" as const,
+    };
+  });
 }
 
 // JSearch's free plan allows only 200 requests a month, so it is used only for a fixed set of
@@ -169,6 +224,7 @@ const jsearchSearch = unstable_cache(
       const per = clean(j.job_salary_period).toLowerCase();
       const salary = min || max ? `${cur}${[min, max].filter(Boolean).map((n) => n.toLocaleString("en-NG")).join(" to ")}${per ? ` per ${per}` : ""}` : "";
       const typ = clean(j.job_employment_type).toLowerCase().replace(/_/g, "-");
+      const date = isoOrNull(j.job_posted_at_datetime_utc);
       return {
         id: `jsearch-${clean(j.job_id).slice(0, 80)}`,
         title: clean(j.job_title),
@@ -177,7 +233,8 @@ const jsearchSearch = unstable_cache(
         snippet: clean(j.job_description).slice(0, 220),
         salary,
         type: typ ? typ[0].toUpperCase() + typ.slice(1) : "",
-        date: isoOrNull(j.job_posted_at_datetime_utc),
+        date,
+        expires: expiresFrom(j.job_offer_expiration_datetime_utc, `${clean(j.job_title)} . ${clean(j.job_description)}`, date),
         url: safeUrl(j.job_apply_link),
         source: "JSearch" as const,
       };
@@ -211,6 +268,7 @@ const activeJobsAll = unstable_cache(
       const locs = Array.isArray(j.locations_derived) ? (j.locations_derived as unknown[]).map(clean).filter(Boolean) : [];
       const types = Array.isArray(j.employment_type) ? (j.employment_type as unknown[]).map(clean) : [clean(j.employment_type)];
       const typ = (types.find(Boolean) ?? "").toLowerCase().replace(/_/g, "-");
+      const date = isoOrNull(j.date_posted);
       return {
         id: `activejobs-${clean(j.id).slice(0, 60)}`,
         title: clean(j.title),
@@ -219,7 +277,8 @@ const activeJobsAll = unstable_cache(
         snippet: clean(j.description_text).slice(0, 220),
         salary: "",
         type: typ ? typ[0].toUpperCase() + typ.slice(1) : "",
-        date: isoOrNull(j.date_posted),
+        date,
+        expires: expiresFrom(j.date_validthrough, `${clean(j.title)} . ${clean(j.description_text)}`, date),
         url: safeUrl(j.url),
         source: "ActiveJobs" as const,
         _where: locs.join(" ").toLowerCase(),
@@ -257,7 +316,9 @@ export async function partnerJobs(q: PartnerQuery, v: Visitor, limit = 60, { goo
     activeJobsSearch(keywords, location),
   ]);
   for (const r of results) if (r.status === "rejected") console.error("Partner jobs:", r.reason?.message ?? r.reason);
-  const lists = results.map((r) => (r.status === "fulfilled" ? r.value.filter((j) => j.url && j.title) : []));
+  // Closed listings are dropped here, not in the cached searches, so a job drops off the day it closes.
+  const now = Date.now();
+  const lists = results.map((r) => (r.status === "fulfilled" ? r.value.filter((j) => j.url && j.title && !partnerExpired(j, now)) : []));
   // Interleave the two sources and drop duplicates by title + company.
   const seen = new Set<string>();
   const out: PartnerJob[] = [];
