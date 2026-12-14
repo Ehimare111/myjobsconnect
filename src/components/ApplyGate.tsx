@@ -5,6 +5,7 @@ import { cleanPhone, NG_STATES } from "@/lib/jobs";
 import { joinTalent } from "@/app/talentActions";
 import WhatsAppFollow, { WHATSAPP_CHANNEL } from "@/components/WhatsAppFollow";
 import { trackPixel } from "@/components/MetaPixel";
+import { visitSource } from "@/lib/visitSource";
 
 const PROMO_KEY = "mjc-recruit-promo";
 
@@ -114,7 +115,7 @@ export default function ApplyGate() {
     try { localStorage.setItem(TALENT_KEY, JSON.stringify(t)); } catch {}
     const el = target!;
     const job = el.dataset.gate || document.title;
-    joinTalent({ ...t, job, jobId: el.dataset.job }).catch(() => {});
+    joinTalent({ ...t, job, jobId: el.dataset.job, source: visitSource() }).catch(() => {});
     // On ad landing pages (where the Meta pixel is loaded) this counts as a lead; elsewhere it does nothing.
     trackPixel("Lead", { content_name: job, content_category: "Job application" });
     setTarget(null);

@@ -31,7 +31,7 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
   const industry = typeof sp.industry === "string" ? sp.industry.trim().slice(0, 60) : "";
   if (industry) query = query.eq("industry", industry);
   const now = new Date().toISOString();
-  const [{ data, count }, live, apps, users, stats, facets, clicksTotal] = await Promise.all([
+  const [{ data, count }, live, apps, users, stats, facets, clicksTotal, bySource] = await Promise.all([
     query.range((page - 1) * PER, page * PER - 1),
     supabase.from("jobs").select("id", { count: "exact", head: true }).eq("status", "live"),
     supabase.from("applications").select("id", { count: "exact", head: true }),
@@ -39,7 +39,10 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
     supabase.from("site_stats").select("*").eq("id", 1).maybeSingle(),
     supabase.from("jobs").select("company, created_at").eq("status", "live").gt("expires_at", now),
     supabase.from("talent_applies").select("id", { count: "exact", head: true }),
+    supabase.rpc("admin_applies_by_source"),
   ]);
+  // Apply clicks and CV applications by where the visitor came from (empty until the 0023 SQL is run).
+  const sources = (bySource.data ?? []) as { source: string | null; clicks: number; applications: number }[];
   const liveJobs = facets.data ?? [];
   const dayAgo = new Date(now).getTime() - 86_400_000;
   const actual = {
@@ -74,6 +77,21 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
       </div>
       {page === 1 && !q && !status && !employer && !industry && <SiteStatsForm stats={stats.data} actual={actual} />}
       {page === 1 && !q && !status && !employer && !industry && <GoogleIndexButton ready={googleIndexingReady()} />}
+      {page === 1 && !q && !status && !employer && !industry && !bySource.error && (
+        <section style={{ margin: "20px 0" }}>
+          <h2 style={{ fontSize: 20, marginBottom: 4 }}>Where applicants come from</h2>
+          <p className="co" style={{ marginTop: 0 }}>The site or link each visitor arrived from. A later direct visit keeps their earlier source. &ldquo;Before tracking&rdquo; is everything recorded before source tracking began.</p>
+          {sources.length ? (
+            <table className="table stack">
+              <thead><tr><th>Source</th><th>Data submissions (Apply clicks)</th><th>Email applications</th></tr></thead>
+              <tbody>{sources.map((r) => {
+                const name = r.source === null ? "Before tracking" : r.source === "x" ? "X (Twitter)" : r.source[0].toUpperCase() + r.source.slice(1);
+                return <tr key={r.source ?? ""}><td data-l="Source">{name}</td><td data-l="Data submissions">{r.clicks}</td><td data-l="Email applications">{r.applications}</td></tr>;
+              })}</tbody>
+            </table>
+          ) : <p className="co">No applications yet.</p>}
+        </section>
+      )}
       {employer && (
         <div className="ok" style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", justifyContent: "space-between" }}>
           <span>Showing only the jobs posted by <strong>{who || "this employer"}</strong>.</span>
