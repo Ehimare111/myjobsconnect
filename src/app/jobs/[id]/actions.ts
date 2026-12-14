@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 import { esc, layout, sendEmail } from "@/lib/email";
 import { writeCoverLetter, type CvInput } from "@/lib/coverLetter";
 import type { Job } from "@/lib/jobs";
+import { cleanSource } from "@/lib/visitSource";
 
 // phone is the employer's contact number, revealed only after a successful application.
 export type ApplyState = { ok?: boolean; error?: string; name?: string; phone?: string; applyUrl?: string };
@@ -39,7 +40,10 @@ export async function apply(_: ApplyState, form: FormData): Promise<ApplyState> 
   const up = await supabase.storage.from("cvs").upload(path, cv, { contentType: cv.type });
   if (up.error) return { error: "This job is no longer taking applications, or the upload failed. Please try again." };
 
-  const { error } = await supabase.from("applications").insert({ job_id: jobId, name, email, phone, note, cv_path: path });
+  const row = { job_id: jobId, name, email, phone, note, cv_path: path };
+  let { error } = await supabase.from("applications").insert({ ...row, source: cleanSource(form.get("source")) });
+  // Before the 0023 SQL is run there is no source column: save the application without it.
+  if (error?.code === "PGRST204") ({ error } = await supabase.from("applications").insert(row));
   if (error) return { error: "Something went wrong sending your application. Please try again." };
 
   // Tell the employer (with the CV attached) and confirm to the applicant. Failures here don't block the application.

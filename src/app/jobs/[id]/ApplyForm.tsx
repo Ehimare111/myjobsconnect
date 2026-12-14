@@ -5,6 +5,7 @@ import { whatsappNumber } from "@/lib/jobs";
 import { apply, coverLetter, type ApplyState } from "./actions";
 import { savedTalent } from "@/components/ApplyGate";
 import WhatsAppFollow from "@/components/WhatsAppFollow";
+import { visitSource } from "@/lib/visitSource";
 
 export default function ApplyForm({ jobId, hasLink = false, mjc = false, onApplied }: { jobId: string; hasLink?: boolean; mjc?: boolean; onApplied?: () => void }) {
   const [open, setOpen] = useState(false);
@@ -64,6 +65,7 @@ export default function ApplyForm({ jobId, hasLink = false, mjc = false, onAppli
   return (
     <form action={action} className="applyf">
       <input type="hidden" name="job_id" value={jobId} />
+      <input type="hidden" name="source" value={visitSource()} />
       <input type="text" name="website" tabIndex={-1} autoComplete="off" style={{ display: "none" }} aria-hidden="true" />
       <div className="fld"><label htmlFor="a-name">Full name</label><input id="a-name" name="name" autoComplete="name" required autoFocus defaultValue={me?.name} /></div>
       <div className="fld"><label htmlFor="a-email">Email</label><input id="a-email" name="email" type="email" autoComplete="email" required defaultValue={me?.email} /></div>
