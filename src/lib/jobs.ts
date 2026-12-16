@@ -112,15 +112,19 @@ export type Job = {
 const naira = (n: number) =>
   n >= 1_000_000 ? `₦${+(n / 1_000_000).toFixed(1)}m` : `₦${Math.round(n / 1000)}k`;
 
-export function pay(j: Pick<Job, "salary_min" | "salary_max">) {
+/** The words for "Today", "Unspecified"… in the visitor's language; English when not given. */
+type When = { today: string; yesterday: string; daysAgo: (n: number) => string; unspecified: string };
+
+export function pay(j: Pick<Job, "salary_min" | "salary_max">, t?: Pick<When, "unspecified">) {
   const { salary_min: a, salary_max: b } = j;
   if (a && b && a !== b) return `${naira(a)} to ${naira(b)}`;
   if (a || b) return naira((a || b)!);
-  return "Unspecified";
+  return t?.unspecified ?? "Unspecified";
 }
 
-export function daysAgo(iso: string) {
+export function daysAgo(iso: string, t?: When) {
   const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
+  if (t) return d <= 0 ? t.today : d === 1 ? t.yesterday : t.daysAgo(d);
   return d <= 0 ? "Today" : d === 1 ? "Yesterday" : `${d} days ago`;
 }
 

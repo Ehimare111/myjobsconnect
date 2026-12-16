@@ -3,16 +3,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-const ITEMS = [
-  { href: "/cv-writing", label: "CV & resume writing", sub: "Get a CV that gets interviews" },
-  { href: "/past-questions/graduate-trainee", label: "Graduate trainee past questions", sub: "Aptitude tests and interviews" },
-  { href: "/past-questions/civil-service", label: "Civil service past questions", sub: "Federal and state recruitment exams" },
-  { href: "/blog", label: "Blog", sub: "Career tips and job news" },
-  { href: "/scholarships", label: "Scholarships", sub: "Scholarships for Nigerian students" },
-  { href: "/about", label: "About us", sub: "Who we are and what we stand for" },
-];
+export type MenuItem = { href: string; label: string; sub: string };
 
-export default function SiteMenu() {
+
+/** The Resources menu. Its words come from the layout, in the visitor's language. */
+export default function SiteMenu({ label, items }: { label: string; items: MenuItem[] }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
@@ -34,12 +29,12 @@ export default function SiteMenu() {
   return (
     <div className="smenu" ref={ref}>
       <button type="button" className="btn smenu-btn navbtn" aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen((o) => !o)}>
-        Resources
+        {label}
         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" /></svg>
       </button>
       {open && (
         <div className="smenu-list" id="site-menu">
-          {ITEMS.map((i) => (
+          {items.map((i) => (
             <Link key={i.href} href={i.href} onClick={() => setOpen(false)}>
               <strong>{i.label}</strong>
               <span>{i.sub}</span>

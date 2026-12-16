@@ -7,6 +7,7 @@ import { type Job } from "@/lib/jobs";
 import { SITE_URL } from "@/lib/jobPosting";
 import { partnerJobs, partnersConfigured, type PartnerJob, type PartnerQuery } from "@/lib/partners";
 import { createClient } from "@/lib/supabase/server";
+import { getT } from "@/lib/lang";
 
 const PER_PAGE = 15;
 
@@ -21,10 +22,15 @@ export type LandingProps = {
   faqs?: { q: string; a: string }[];
   related?: { href: string; label: string }[];
   children?: React.ReactNode;
+  /** Where the breadcrumb's first link goes: the home page in the page's language. */
+  home?: string;
+  /** Links to this page in other languages. */
+  langLinks?: { href: string; label: string; hrefLang: string }[];
 };
 
 /** A search-friendly page for one kind of job ("graduate trainee jobs", "jobs in Lagos"…). */
-export default async function Landing({ path, h1, intro, jobFilter, partner, page, faqs = [], related = [], children }: LandingProps) {
+export default async function Landing({ path, h1, intro, jobFilter, partner, page, faqs = [], related = [], children, home = "/", langLinks = [] }: LandingProps) {
+  const t = await getT();
   const supabase = await createClient();
   const now = new Date().toISOString();
   const h = await headers();
@@ -62,7 +68,7 @@ export default async function Landing({ path, h1, intro, jobFilter, partner, pag
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Jobs", item: `${SITE_URL}/` },
+      { "@type": "ListItem", position: 1, name: t.jobs, item: `${SITE_URL}${home}` },
       { "@type": "ListItem", position: 2, name: h1, item: `${SITE_URL}${path}` },
     ],
   });
@@ -71,27 +77,30 @@ export default async function Landing({ path, h1, intro, jobFilter, partner, pag
     <div className="wrap landing">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: crumbs }} />
       {faqLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faqLd }} />}
-      <nav className="crumbs" aria-label="Breadcrumb"><Link href="/">Jobs</Link> › <span>{h1}</span></nav>
+      <nav className="crumbs" aria-label="Breadcrumb"><Link href={home}>{t.jobs}</Link> › <span>{h1}</span></nav>
       <h1>{h1}</h1>
       <p className="lead">{intro}</p>
+      {langLinks.length > 0 && (
+        <p className="langlinks"><span>{t.alsoIn}</span>{langLinks.map((l) => <Link key={l.href} href={l.href} hrefLang={l.hrefLang}>{l.label}</Link>)}</p>
+      )}
 
       <section>
-        <div className="bar"><h2>Latest openings</h2>{page > 1 && <span className="co">Page {page} of {lastPage}</span>}</div>
-        {error && <p className="err">Couldn&apos;t load jobs right now. Please refresh.</p>}
+        <div className="bar"><h2>{t.latestOpenings}</h2>{page > 1 && <span className="co">{t.pageOf(page, lastPage)}</span>}</div>
+        {error && <p className="err">{t.loadError}</p>}
         <div className="list">
           {featured.map((j) => <JobCard key={j.id} job={j} />)}
           {interleave(jobs.map((j) => <JobCard key={j.id} job={j} />), pagePartners.map((j) => <PartnerCard key={j.id} job={j} />))}
         </div>
         {!jobs.length && !featured.length && !pagePartners.length && (
-          <div className="empty">No openings right now. New jobs are added every day, so check back soon.<br /><br /><Link className="btn ghost" href="/">See all jobs</Link></div>
+          <div className="empty">{t.noOpenings}<br /><br /><Link className="btn ghost" href={home}>{t.seeAllJobs}</Link></div>
         )}
         {total > PER_PAGE && (
           <div className="pager">
-            {page > 1 && <Link className="btn ghost" href={href(1)}>« First</Link>}
-            {page > 1 && <Link className="btn ghost" href={href(page - 1)}>Previous</Link>}
-            <span style={{ alignSelf: "center" }}>Page {page} of {lastPage}</span>
-            {page < lastPage && <Link className="btn ghost" href={href(page + 1)}>Next</Link>}
-            {page < lastPage && <Link className="btn ghost" href={href(lastPage)}>Last »</Link>}
+            {page > 1 && <Link className="btn ghost" href={href(1)}>{t.first}</Link>}
+            {page > 1 && <Link className="btn ghost" href={href(page - 1)}>{t.previous}</Link>}
+            <span style={{ alignSelf: "center" }}>{t.pageOf(page, lastPage)}</span>
+            {page < lastPage && <Link className="btn ghost" href={href(page + 1)}>{t.next}</Link>}
+            {page < lastPage && <Link className="btn ghost" href={href(lastPage)}>{t.last}</Link>}
           </div>
         )}
       </section>
@@ -100,14 +109,14 @@ export default async function Landing({ path, h1, intro, jobFilter, partner, pag
 
       {page === 1 && faqs.length > 0 && (
         <section className="faq">
-          <h2>Frequently asked questions</h2>
+          <h2>{t.faqTitle}</h2>
           {faqs.map((f) => <details key={f.q}><summary>{f.q}</summary><p>{f.a}</p></details>)}
         </section>
       )}
 
       {related.length > 0 && (
         <section>
-          <h2>Related searches</h2>
+          <h2>{t.relatedSearches}</h2>
           <div className="cats">{related.map((r) => <Link className="cat" key={r.href} href={r.href}>{r.label}</Link>)}</div>
         </section>
       )}
