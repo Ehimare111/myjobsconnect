@@ -16,6 +16,8 @@ import { getIndustries } from "@/lib/industries";
 import { LANDINGS, landingFor } from "@/lib/landings";
 import { createClient, supabaseConfigured } from "@/lib/supabase/server";
 import { SITE_URL } from "@/lib/jobPosting";
+import { getT } from "@/lib/lang";
+import { hreflangs } from "@/lib/langLandings";
 
 const SITE_JSON_LD = JSON.stringify([
   { "@context": "https://schema.org", "@type": "Organization", name: "myjobsconnect", alternateName: "MJC", url: SITE_URL, logo: `${SITE_URL}/logo.png` },
@@ -41,12 +43,14 @@ export async function generateMetadata({ searchParams }: PageProps<"/">): Promis
   const filtered = ["q", "city", "industry", "type", "level", "sort"].some((k) => list(sp[k]).length > 0);
   const page = Math.max(1, parseInt(one(sp.page)) || 1);
   if (filtered) return { alternates: { canonical: "/" }, robots: { index: false, follow: true } };
-  return { alternates: { canonical: page > 1 ? `/?page=${page}` : "/" } };
+  // The home page in Pidgin, Yoruba, Hausa and Igbo lives at /pcm, /yo, /ha and /ig.
+  return { alternates: { canonical: page > 1 ? `/?page=${page}` : "/", languages: page > 1 ? undefined : hreflangs("/", (_, slug) => slug === "") } };
 }
 
 export default async function Home({ searchParams }: PageProps<"/">) {
   if (!supabaseConfigured) return <SetupNotice />;
   const sp = await searchParams;
+  const t = await getT();
   const q = one(sp.q).slice(0, 80);
   const city = one(sp.city);
   const INDUSTRIES = await getIndustries();
@@ -118,9 +122,9 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   const pageLink = (p: number) => link({ page: p });
   const emptyBox = (
     <div className="empty">
-      <strong>{anyJobs ? "No jobs match these filters." : "No jobs posted yet."}</strong><br />
-      {anyJobs ? "Try a different keyword or clear a filter." : "Be the first employer to post a job."}<br /><br />
-      <Link className="btn ghost" href={anyJobs ? "/" : "/post"}>{anyJobs ? "Clear filters" : "Post a job"}</Link>
+      <strong>{anyJobs ? t.noMatch : t.noJobs}</strong><br />
+      {anyJobs ? t.tryDifferent : t.beFirst}<br /><br />
+      <Link className="btn ghost" href={anyJobs ? "/" : "/post"}>{anyJobs ? t.clearFilters : t.postJob}</Link>
     </div>
   );
 
@@ -142,31 +146,31 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         </div>}
         <div className="wrap hero heroX-in">
           <div className="heroX-intro" style={HERO_IMAGE ? ({ "--hero": HERO_PHONE } as React.CSSProperties) : undefined}>
-            <p className="eyebrow">Jobs in every industry across Nigeria</p>
-          <h1 className="heroX-h"><span>Find Work.</span> <span>Build Your</span> <span className="hl">Future.</span></h1>
-          <p className="heroX-sub">New openings every day, from banking to farming. Your next job is one search away.</p>
+            <p className="eyebrow">{t.eyebrow}</p>
+          <h1 className="heroX-h"><span>{t.hero1}</span> <span>{t.hero2}</span> <span className="hl">{t.hero3}</span></h1>
+          <p className="heroX-sub">{t.heroSub}</p>
           </div>
           <Form action="/" className="search glass" role="search">
-            <input name="q" type="search" placeholder="Job title, company or keyword" defaultValue={q} aria-label="Keyword" />
-            <select name="city" defaultValue={city} aria-label="Location">
-              <option value="">All locations</option>
+            <input name="q" type="search" placeholder={t.searchPlaceholder} defaultValue={q} aria-label={t.keyword} />
+            <select name="city" defaultValue={city} aria-label={t.location}>
+              <option value="">{t.allLocations}</option>
               {CITIES.map((c) => <option key={c} value={c}>{cityLabel(c)}</option>)}
             </select>
-            <select name="industry" defaultValue={industries.length === 1 ? industries[0] : ""} aria-label="Industry">
-              <option value="">All industries</option>
+            <select name="industry" defaultValue={industries.length === 1 ? industries[0] : ""} aria-label={t.industry}>
+              <option value="">{t.allIndustries}</option>
               {INDUSTRIES.map((c) => <option key={c}>{c}</option>)}
             </select>
-            <button className="btn sun" type="submit"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2.4" /><path d="m20 20-4-4" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>Search jobs</button>
+            <button className="btn sun" type="submit"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2.4" /><path d="m20 20-4-4" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /></svg>{t.searchJobs}</button>
           </Form>
-          <nav className="popular" aria-label="Popular searches">
-            <span>Popular:</span>
+          <nav className="popular" aria-label={t.popular}>
+            <span>{t.popular}</span>
             {Object.entries(LANDINGS).map(([slug, l]) => <Link key={slug} href={`/${slug}`}>{l.label}</Link>)}
           </nav>
           {stats && (
             <div className="stats">
-              <span><strong>{stats.open_jobs.toLocaleString("en-NG")}</strong> open jobs</span>
-              <span><strong>{stats.employers.toLocaleString("en-NG")}</strong> employers</span>
-              <span><strong>{stats.added_today.toLocaleString("en-NG")}</strong> added in the last day</span>
+              <span><strong>{stats.open_jobs.toLocaleString("en-NG")}</strong> {t.openJobs}</span>
+              <span><strong>{stats.employers.toLocaleString("en-NG")}</strong> {t.employersStat}</span>
+              <span><strong>{stats.added_today.toLocaleString("en-NG")}</strong> {t.addedToday}</span>
             </div>
           )}
           <WhatsAppBanner />
@@ -177,46 +181,46 @@ export default async function Home({ searchParams }: PageProps<"/">) {
         <div className="main">
           <AutoForm>
             <details className="filters" open={nFilters > 0 ? true : undefined}>
-              <summary>Filters{nFilters ? ` (${nFilters})` : ""}</summary>
+              <summary>{t.filters}{nFilters ? ` (${nFilters})` : ""}</summary>
               <aside>
                 {q && <input type="hidden" name="q" value={q} />}
                 {city && <input type="hidden" name="city" value={city} />}
                 {sort !== "new" && <input type="hidden" name="sort" value={sort} />}
-                <h3>Industry</h3>
+                <h3>{t.industry}</h3>
                 {INDUSTRIES.map((i) => (
                   <label className="opt" key={i}>
                     <input type="checkbox" name="industry" value={i} defaultChecked={industries.includes(i)} />
                     <span>{i}</span>
                   </label>
                 ))}
-                <h3>Job type</h3>
+                <h3>{t.jobType}</h3>
                 {JOB_TYPES.map((t) => (
                   <label className="opt" key={t}>
                     <input type="checkbox" name="type" value={t} defaultChecked={types.includes(t)} />
                     <span>{t}</span>
                   </label>
                 ))}
-                <h3><label htmlFor="lvl">Experience</label></h3>
+                <h3><label htmlFor="lvl">{t.experience}</label></h3>
                 <select id="lvl" name="level" defaultValue={level}>
-                  <option value="">Any level</option>
+                  <option value="">{t.anyLevel}</option>
                   {LEVELS.map((l) => <option key={l}>{l}</option>)}
                 </select>
-                <noscript><button className="btn blue" type="submit" style={{ marginTop: 12 }}>Apply filters</button></noscript>
-                <p><Link className="btn ghost" href="/" style={{ width: "100%", marginTop: 14 }}>Clear all filters</Link></p>
+                <noscript><button className="btn blue" type="submit" style={{ marginTop: 12 }}>{t.applyFilters}</button></noscript>
+                <p><Link className="btn ghost" href="/" style={{ width: "100%", marginTop: 14 }}>{t.clearAllFilters}</Link></p>
               </aside>
             </details>
           </AutoForm>
 
           <section>
             <div className="bar">
-              <h2>Jobs{city ? ` in ${city}` : ""}{q ? ` for “${q}”` : ""}</h2>
+              <h2>{city ? t.jobsIn(city) : t.jobs}{q ? t.jobsFor(q) : ""}</h2>
               <div style={{ display: "flex", gap: 8 }}>
                 <Link className="btn ghost small" href={link({ sort: sort === "pay" ? "new" : "pay" })}>
-                  {sort === "pay" ? "Sort: highest pay" : "Sort: newest"}
+                  {sort === "pay" ? t.sortPay : t.sortNew}
                 </Link>
               </div>
             </div>
-            {error && <p className="err">Couldn&apos;t load jobs right now. Please refresh.</p>}
+            {error && <p className="err">{t.loadError}</p>}
             <div className="list">
               {featured.map((j) => <JobCard key={j.id} job={j} />)}
               {interleave(jobs.map((j, i) => {
@@ -227,20 +231,20 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             {!jobs.length && !featured.length && !pagePartners.length && emptyBox}
             {total > PER_PAGE && (
               <div className="pager">
-                {page > 1 && <Link className="btn ghost" href={pageLink(1)}>« First</Link>}
-                {page > 1 && <Link className="btn ghost" href={pageLink(page - 1)}>Previous</Link>}
-                <span style={{ alignSelf: "center" }}>Page {page} of {lastPage}</span>
-                {page < lastPage && <Link className="btn ghost" href={pageLink(page + 1)}>Next</Link>}
-                {page < lastPage && <Link className="btn ghost" href={pageLink(lastPage)}>Last »</Link>}
+                {page > 1 && <Link className="btn ghost" href={pageLink(1)}>{t.first}</Link>}
+                {page > 1 && <Link className="btn ghost" href={pageLink(page - 1)}>{t.previous}</Link>}
+                <span style={{ alignSelf: "center" }}>{t.pageOf(page, lastPage)}</span>
+                {page < lastPage && <Link className="btn ghost" href={pageLink(page + 1)}>{t.next}</Link>}
+                {page < lastPage && <Link className="btn ghost" href={pageLink(lastPage)}>{t.last}</Link>}
               </div>
             )}
-            <p className="note">Salaries are monthly, in naira, as stated by the employer.</p>
+            <p className="note">{t.salaryNote}</p>
           </section>
         </div>
 
         <div className="sec" id="industries">
-          <h2>Browse by industry</h2>
-          <p className="co" style={{ margin: "0 0 12px" }}>Every sector, one place.</p>
+          <h2>{t.browseByIndustry}</h2>
+          <p className="co" style={{ margin: "0 0 12px" }}>{t.everySector}</p>
           <div className="cats">
             {INDUSTRIES.map((i) => (
               <Link className="cat" key={i} href={landingFor("industry", i) ?? `/?industry=${encodeURIComponent(i)}`}>{i}</Link>

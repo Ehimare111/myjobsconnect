@@ -3,37 +3,42 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Landing from "@/components/Landing";
 import { LANDINGS, withYear } from "@/lib/landings";
+import { isOtherLang, OTHER_LANGS } from "@/lib/langLandings";
+import { englishAlternates, LangPage, langPageMetadata } from "@/lib/langPage";
 
-// Only the pages listed in LANDINGS exist; any other top-level address is a 404.
+// Only the pages listed in LANDINGS and the language home pages (/pcm, /yo, /ha, /ig) exist; any other top-level address is a 404.
 export const dynamicParams = false;
 export function generateStaticParams() {
-  return Object.keys(LANDINGS).map((landing) => ({ landing }));
+  return [...Object.keys(LANDINGS), ...OTHER_LANGS].map((landing) => ({ landing }));
 }
 
 const pageNumber = (v: string | string[] | undefined) => Math.max(1, Number(Array.isArray(v) ? v[0] : v) || 1);
 
 export async function generateMetadata({ params, searchParams }: PageProps<"/[landing]">): Promise<Metadata> {
   const { landing } = await params;
+  const page = pageNumber((await searchParams).page);
+  if (isOtherLang(landing)) return langPageMetadata(landing, "", page);
   const l = LANDINGS[landing];
   if (!l) return {};
-  const page = pageNumber((await searchParams).page);
   const path = `/${landing}`;
   return {
     title: withYear(l.h1) + (page > 1 ? ` (page ${page})` : ""),
     description: withYear(l.description),
-    alternates: { canonical: page > 1 ? `${path}?page=${page}` : path },
+    alternates: { canonical: page > 1 ? `${path}?page=${page}` : path, languages: page > 1 ? undefined : englishAlternates(landing).languages },
     openGraph: { title: withYear(l.h1), description: withYear(l.description), url: path, images: ["/logo.png"] },
   };
 }
 
 export default async function LandingPage({ params, searchParams }: PageProps<"/[landing]">) {
   const { landing } = await params;
+  const page = pageNumber((await searchParams).page);
+  if (isOtherLang(landing)) return <LangPage lang={landing} slug="" page={page} />;
   const l = LANDINGS[landing];
   if (!l) notFound();
-  const page = pageNumber((await searchParams).page);
   return (
     <Landing
       path={`/${landing}`}
+      langLinks={englishAlternates(landing).links}
       page={page}
       h1={withYear(l.h1)}
       intro={withYear(l.intro)}

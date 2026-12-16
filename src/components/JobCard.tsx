@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { avatar, closingDate, daysAgo, isFeatured, isNew, pay, place, type Job } from "@/lib/jobs";
+import { getT } from "@/lib/lang";
 
 export function Avatar({ company }: { company: string }) {
   const a = avatar(company);
@@ -14,7 +15,8 @@ function summary(text: string, max = 420) {
   return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:.\s-]+$/, "")}…`;
 }
 
-export default function JobCard({ job }: { job: Job }) {
+export default async function JobCard({ job }: { job: Job }) {
+  const t = await getT();
   return (
     <Link className={isFeatured(job) ? "job featured" : "job"} href={`/jobs/${job.id}`}>
       <Avatar company={job.company} />
@@ -23,17 +25,17 @@ export default function JobCard({ job }: { job: Job }) {
         <div className="co">{job.company} · {place(job)}</div>
         {job.description && <p className="snip long">{summary(job.description)}</p>}
         <div className="meta">
-          {isFeatured(job) && <span className="tag feat">★ Featured</span>}
-          {isNew(job.created_at) && <span className="tag new">New</span>}
+          {isFeatured(job) && <span className="tag feat">{t.featured}</span>}
+          {isNew(job.created_at) && <span className="tag new">{t.isNew}</span>}
           <span className="tag ind">{job.industry}</span>
           <span className="tag">{job.job_type}</span>
           <span className="tag">{job.level}</span>
         </div>
       </div>
       <div className="side">
-        <div className="pay">{pay(job)}</div>
-        <div className="when">{daysAgo(job.created_at)}</div>
-        <div className="when">Closes {closingDate(job.expires_at)}</div>
+        <div className="pay">{pay(job, t)}</div>
+        <div className="when">{daysAgo(job.created_at, t)}</div>
+        <div className="when">{t.closes(closingDate(job.expires_at))}</div>
       </div>
     </Link>
   );

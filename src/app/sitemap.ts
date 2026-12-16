@@ -3,6 +3,7 @@ import type { MetadataRoute } from "next";
 import { createClient as createSupabase } from "@supabase/supabase-js";
 import { SITE_URL } from "@/lib/jobPosting";
 import { LANDINGS } from "@/lib/landings";
+import { LANG_LANDINGS, langPath, OTHER_LANGS } from "@/lib/langLandings";
 import { supabaseConfigured } from "@/lib/supabase/server";
 
 export const revalidate = 3600;
@@ -11,6 +12,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/`, changeFrequency: "hourly", priority: 1 },
     ...Object.keys(LANDINGS).map((s) => ({ url: `${SITE_URL}/${s}`, changeFrequency: "daily" as const, priority: 0.9 })),
+    // Job pages in Pidgin, Yoruba, Hausa and Igbo.
+    ...OTHER_LANGS.flatMap((l) => Object.keys(LANG_LANDINGS[l]).map((s) => ({ url: `${SITE_URL}${langPath(l, s)}`, changeFrequency: "daily" as const, priority: 0.8 }))),
     { url: `${SITE_URL}/employers`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${SITE_URL}/post`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE_URL}/cv-writing`, changeFrequency: "monthly", priority: 0.6 },

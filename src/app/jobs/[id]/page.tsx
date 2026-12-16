@@ -13,6 +13,7 @@ import { LANDINGS } from "@/lib/landings";
 import ShareJob from "@/components/ShareJob";
 import WhatsAppFollow from "@/components/WhatsAppFollow";
 import { jobPostingJsonLd, SITE_URL } from "@/lib/jobPosting";
+import { getT } from "@/lib/lang";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
@@ -54,6 +55,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
   if (!job) notFound();
   const open = job.status === "live" && new Date(job.expires_at) > new Date();
   const share = shareSummary(job);
+  const t = await getT();
 
   const supabase = await createClient();
   // Similar jobs: same industry and city first, then same industry, then same city, then the newest jobs.
@@ -79,23 +81,23 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
     <div className="wrap detail">
       {open && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jobPostingJsonLd(job) }} />}
       <div>
-        <Link className="back" href="/">← All jobs</Link>
+        <Link className="back" href="/">{t.allJobs}</Link>
         <div className="dhead">
           <Avatar company={job.company} />
           <div><div className="co">{job.company}</div><h1>{job.title}</h1></div>
         </div>
         <div className="meta">
-          {isNew(job.created_at) && <span className="tag new">New</span>}
+          {isNew(job.created_at) && <span className="tag new">{t.isNew}</span>}
           <span className="tag ind">{job.industry}</span>
           <span className="tag">{job.city}</span>
           <span className="tag">{job.job_type}</span>
           <span className="tag">{job.level}</span>
         </div>
-        <h2>About the role</h2>
+        <h2>{t.aboutRole}</h2>
         <p className="prose">{job.description}</p>
         {job.requirements.length > 0 && (
           <>
-            <h2>What you&apos;ll need</h2>
+            <h2>{t.youllNeed}</h2>
             <ul>{job.requirements.map((r, i) => <li key={i}>{r}</li>)}</ul>
           </>
         )}
@@ -103,28 +105,28 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
       <div>
         <div className="box">
           <dl>
-            <dt>Salary</dt><dd>{pay(job)}</dd>
-            <dt>Location</dt><dd>{place(job)}</dd>
-            <dt>Job type</dt><dd>{job.job_type}</dd>
-            <dt>Experience</dt><dd>{job.level}</dd>
-            <dt>Posted</dt><dd>{daysAgo(job.created_at)}</dd>
-            <dt>Closing date</dt><dd><strong>{closingDate(job.expires_at)}</strong></dd>
+            <dt>{t.salary}</dt><dd>{pay(job, t)}</dd>
+            <dt>{t.location}</dt><dd>{place(job)}</dd>
+            <dt>{t.jobType}</dt><dd>{job.job_type}</dd>
+            <dt>{t.experience}</dt><dd>{job.level}</dd>
+            <dt>{t.posted}</dt><dd>{daysAgo(job.created_at, t)}</dd>
+            <dt>{t.closingDate}</dt><dd><strong>{closingDate(job.expires_at)}</strong></dd>
           </dl>
-          <div id="apply">{!open ? <p className="err">This job is no longer taking applications.</p>
+          <div id="apply">{!open ? <p className="err">{t.noLongerOpen}</p>
             : job.apply_url ? <ApplyLink jobId={job.id} url={job.apply_url} mjc={isMjcJob(job)} />
             : <ApplyForm jobId={job.id} mjc={isMjcJob(job)} />}</div>
           {open && <CvRevamp />}
           <ShareJob url={`${SITE_URL}/jobs/${job.id}`} title={`${job.title} at ${job.company}, ${job.city}`} summary={share.long} short={share.short} />
           <WhatsAppFollow />
-          <p className="note">Never pay an employer or agent directly to get a job. <Link href="/terms">Report a problem</Link>.</p>
+          <p className="note">{t.neverPay} <Link href="/terms">{t.reportProblem}</Link>.</p>
         </div>
       </div>
       {similar.length > 0 && (
         <section className="similar">
-          <h2>{sameIndustry ? `Similar jobs in ${job.industry}` : "More jobs you may like"}</h2>
+          <h2>{sameIndustry ? t.similarIn(job.industry) : t.moreJobs}</h2>
           <div className="list">{similar.map((j) => <JobCard key={j.id} job={j} />)}</div>
           {related.length > 0 && (
-            <p className="note">See more: {related.map((r, i) => <span key={r.href}>{i > 0 && " · "}<Link href={r.href}>{r.label}</Link></span>)}</p>
+            <p className="note">{t.seeMore} {related.map((r, i) => <span key={r.href}>{i > 0 && " · "}<Link href={r.href}>{r.label}</Link></span>)}</p>
           )}
         </section>
       )}
