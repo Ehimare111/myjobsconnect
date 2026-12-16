@@ -76,7 +76,6 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                   <span>Admin</span>
                 </Link>
               )}
-              <LangPicker lang={lang} label={t.language} />
               <div className="navbtns">
                 {user ? <Link className="btn navbtn acct" href="/dashboard">{t.myJobs}</Link> : <Link className="btn navbtn acct" href="/login">{t.employerSignIn}</Link>}
                 <Link className="btn sun navbtn" href="/post">{t.postJob}</Link>
@@ -88,6 +87,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                   { href: "/scholarships", label: t.menuSch, sub: t.menuSchSub },
                   { href: "/about", label: t.menuAbout, sub: t.menuAboutSub },
                 ]} />
+                <LangPicker lang={lang} label={t.language} />
               </div>
             </nav>
           </div>
