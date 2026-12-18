@@ -37,4 +37,4 @@ Limits:
 }
 
 /** WhatsApp number employers message to get their account verified. */
-export const VERIFY_PHONE = "+234 812 357 6183";
+export const VERIFY_PHONE = "+234 805 888 7621";
