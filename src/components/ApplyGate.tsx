@@ -8,7 +8,6 @@ import { trackPixel } from "@/components/MetaPixel";
 import { visitSource } from "@/lib/visitSource";
 import { SUPPORT_PHONE } from "@/lib/support";
 
-const PROMO_KEY = "mjc-recruit-promo";
 const PROMO_WA = `https://wa.me/${SUPPORT_PHONE.replace(/\D/g, "")}?text=${encodeURIComponent("Hello MJC Recruitment, I want my CV revamped into a professional, ATS-friendly CV.")}`;
 
 export const TALENT_KEY = "mjc-talent";
@@ -31,7 +30,7 @@ export default function ApplyGate() {
   const passing = useRef(false);
   // After someone continues to a job on another site, offer the WhatsApp channel when they come back.
   const [toast, setToast] = useState(false);
-  // After the details form, once per browser session, offer MJC Recruitment's services before carrying on.
+  // After the details form, offer MJC Recruitment's CV revamp before carrying on.
   const [promo, setPromo] = useState<HTMLElement | null>(null);
   const [promoClicked, setPromoClicked] = useState(false);
 
@@ -64,7 +63,7 @@ export default function ApplyGate() {
     try { el.click(); } finally { passing.current = false; }
   }
 
-  // After the details form, once per job per browser session, offer MJC Recruitment's CV revamp before carrying on.
+  // After the details form, every time, offer MJC Recruitment's CV revamp before carrying on.
   if (promo) {
     const done = () => { const el = promo; setPromo(null); setPromoClicked(false); proceed(el); };
     return (
@@ -126,12 +125,8 @@ export default function ApplyGate() {
     // On ad landing pages (where the Meta pixel is loaded) this counts as a lead; elsewhere it does nothing.
     trackPixel("Lead", { content_name: job, content_category: "Job application" });
     setTarget(null);
-    // The offer shows for every job applied for (once per job, so it does not repeat on the same job).
-    const key = `${PROMO_KEY}-${el.dataset.job || job}`;
-    let seen = true;
-    try { seen = !!sessionStorage.getItem(key); sessionStorage.setItem(key, "1"); } catch {}
-    if (!seen) return setPromo(el);
-    proceed(el);
+    // The CV revamp offer shows every time someone submits their details.
+    setPromo(el);
   }
 
   return (
