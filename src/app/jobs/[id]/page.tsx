@@ -115,7 +115,7 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
           <div id="apply">{!open ? <p className="err">{t.noLongerOpen}</p>
             : job.apply_url ? <ApplyLink jobId={job.id} url={job.apply_url} mjc={isMjcJob(job)} />
             : <ApplyForm jobId={job.id} mjc={isMjcJob(job)} />}</div>
-          {open && <CvRevamp />}
+          {open && <CvRevamp place="job-page" />}
           <ShareJob url={`${SITE_URL}/jobs/${job.id}`} title={`${job.title} at ${job.company}, ${job.city}`} summary={share.long} short={share.short} />
           <WhatsAppFollow />
           <p className="note">{t.neverPay} <Link href="/terms">{t.reportProblem}</Link>.</p>

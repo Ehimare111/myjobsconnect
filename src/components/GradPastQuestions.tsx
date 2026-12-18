@@ -73,7 +73,7 @@ export default function GradPastQuestions({ posts, jobs }: { posts: Post[]; jobs
       <section id="downloads">
         <h2>Past questions and answers (PDF)</h2>
         <PostList posts={posts} empty="New past questions are coming soon. Check back shortly." />
-        <CvRevamp text="Passing the test is half the battle. Our team revamps CVs so yours gets you shortlisted in the first place." />
+        <CvRevamp place="past-questions" text="Passing the test is half the battle. Our team revamps CVs so yours gets you shortlisted in the first place." />
       </section>
 
       <section>

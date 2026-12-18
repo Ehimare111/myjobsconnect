@@ -89,7 +89,7 @@ export default async function PastQuestions({ params }: PageProps<"/past-questio
       <h1>{PAGES[kind].title}</h1>
       <p className="lead">{PAGES[kind].intro}</p>
       <PostList posts={posts} empty="New past questions are coming soon. Check back shortly." />
-      <CvRevamp />
+      <CvRevamp place="past-questions" />
     </div>
   );
 }
