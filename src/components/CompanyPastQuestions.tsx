@@ -39,7 +39,7 @@ export default function CompanyPastQuestions({ slug, posts, related, jobs }: { s
       <section id="downloads">
         <h2>{c.downloadsHeading ?? `${c.name} past questions and answers (PDF)`}</h2>
         <PostList posts={posts} empty={`New ${c.name} past questions are coming soon. Meanwhile, practise with the related sets below.`} />
-        <CvRevamp text="Passing the test is half the battle. Our team revamps CVs so yours gets you shortlisted in the first place." />
+        <CvRevamp place="past-questions" text="Passing the test is half the battle. Our team revamps CVs so yours gets you shortlisted in the first place." />
       </section>
 
       {related.length > 0 && (

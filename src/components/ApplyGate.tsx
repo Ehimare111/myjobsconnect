@@ -7,8 +7,10 @@ import WhatsAppFollow, { WHATSAPP_CHANNEL } from "@/components/WhatsAppFollow";
 import { trackPixel } from "@/components/MetaPixel";
 import { visitSource } from "@/lib/visitSource";
 import { SUPPORT_PHONE } from "@/lib/support";
+import { CV_REVAMP_PRICE } from "@/components/CvRevamp";
+import { logCvOffer } from "@/lib/cvOffer";
 
-const PROMO_WA = `https://wa.me/${SUPPORT_PHONE.replace(/\D/g, "")}?text=${encodeURIComponent("Hello MJC Recruitment, I want my CV revamped into a professional, ATS-friendly CV.")}`;
+const PROMO_WA = `https://wa.me/${SUPPORT_PHONE.replace(/\D/g, "")}?text=${encodeURIComponent(`Hello MJC Recruitment, I want my CV revamped into a professional, ATS-friendly CV for ${CV_REVAMP_PRICE}.`)}`;
 
 export const TALENT_KEY = "mjc-talent";
 export type Talent = { name: string; email: string; phone: string; profession: string; state?: string };
@@ -55,6 +57,9 @@ export default function ApplyGate() {
     return () => document.removeEventListener("keydown", onKey);
   }, [target]);
 
+  // Count each time the CV revamp offer is seen, so the admin page can show its tap rate.
+  useEffect(() => { if (promo) logCvOffer("shown", "apply-popup"); }, [promo]);
+
   function proceed(el: HTMLElement) {
     if (WHATSAPP_CHANNEL && el.matches("a[target=_blank]")) setToast(true);
     // Carry on with the original click while the browser still counts it as the visitor's own,
@@ -78,19 +83,21 @@ export default function ApplyGate() {
             The good news: an <strong>ATS-compliant CV</strong> gets past the screening and onto the shortlist, and gives you a real shot at the interview.
           </p>
           <p className="co" style={{ margin: "0 0 8px" }}>
-            <strong>MJC Recruitment</strong>, a Nigerian recruitment agency, will revamp your CV:
+            <strong>MJC Recruitment</strong>, a Nigerian recruitment agency, will revamp your CV for just <strong>{CV_REVAMP_PRICE}</strong>:
           </p>
           <ul style={{ margin: "0 0 10px", paddingLeft: 20 }}>
             <li><strong>ATS-friendly</strong>: clean layout and the keywords screening software checks for</li>
             <li><strong>Written to recruitment standards</strong>, so your strengths stand out at a glance</li>
           </ul>
-          <p className="co" style={{ margin: "0 0 12px", fontWeight: 600 }}>Don&apos;t let a weak CV cost you this job. Fix it before you apply.</p>
+          <p className="co" style={{ margin: "0 0 12px", fontWeight: 600, color: "#b42318" }}>
+            Employers often shortlist the first good CVs they get, and once you&apos;ve applied you can&apos;t send a better one. Fix your CV now, before you apply for this job.
+          </p>
           <div style={{ display: "grid", gap: 8 }}>
             {promoClicked ? (
               <button type="button" className="btn blue" onClick={done}>Continue to apply</button>
             ) : (
               <>
-                <a className="btn wa" style={{ justifyContent: "center", textAlign: "center" }} href={PROMO_WA} target="_blank" rel="noopener" onClick={() => setPromoClicked(true)}>Yes, revamp my CV: chat on WhatsApp</a>
+                <a className="btn wa" style={{ justifyContent: "center", textAlign: "center" }} href={PROMO_WA} target="_blank" rel="noopener" onClick={() => { setPromoClicked(true); logCvOffer("tap", "apply-popup"); }}>Yes, revamp my CV for {CV_REVAMP_PRICE}</a>
                 <button type="button" className="btn ghost" onClick={done}>No thanks, I&apos;ll take my chances</button>
               </>
             )}

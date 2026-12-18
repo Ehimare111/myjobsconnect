@@ -31,7 +31,7 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
   const industry = typeof sp.industry === "string" ? sp.industry.trim().slice(0, 60) : "";
   if (industry) query = query.eq("industry", industry);
   const now = new Date().toISOString();
-  const [{ data, count }, live, apps, users, stats, facets, clicksTotal, bySource] = await Promise.all([
+  const [{ data, count }, live, apps, users, stats, facets, clicksTotal, bySource, cvOffer] = await Promise.all([
     query.range((page - 1) * PER, page * PER - 1),
     supabase.from("jobs").select("id", { count: "exact", head: true }).eq("status", "live"),
     supabase.from("applications").select("id", { count: "exact", head: true }),
@@ -40,9 +40,13 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
     supabase.from("jobs").select("company, created_at").eq("status", "live").gt("expires_at", now),
     supabase.from("talent_applies").select("id", { count: "exact", head: true }),
     supabase.rpc("admin_applies_by_source"),
+    supabase.rpc("admin_cv_offer_stats"),
   ]);
   // Apply clicks and CV applications by where the visitor came from (empty until the 0023 SQL is run).
   const sources = (bySource.data ?? []) as { source: string | null; clicks: number; applications: number }[];
+  // CV revamp offer: times seen and WhatsApp button taps per placement (empty until the 0024 SQL is run).
+  const cvRows = (cvOffer.data ?? []) as { place: string; shown: number; taps: number; shown_7d: number; taps_7d: number }[];
+  const CV_PLACES: Record<string, string> = { "apply-popup": "Popup after the Apply details form", "job-page": "Job page card", "apply-form": "Email apply form", "past-questions": "Past questions pages" };
   const liveJobs = facets.data ?? [];
   const dayAgo = new Date(now).getTime() - 86_400_000;
   const actual = {
@@ -90,6 +94,26 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
               })}</tbody>
             </table>
           ) : <p className="co">No applications yet.</p>}
+        </section>
+      )}
+      {page === 1 && !q && !status && !employer && !industry && !cvOffer.error && (
+        <section style={{ margin: "20px 0" }}>
+          <h2 style={{ fontSize: 20, marginBottom: 4 }}>CV revamp offer taps</h2>
+          <p className="co" style={{ marginTop: 0 }}>How many people tapped the WhatsApp button on the CV revamp offer. Only the popup counts how often it was seen, so only it has a tap rate. Your own browser isn&apos;t counted.</p>
+          {cvRows.length ? (
+            <table className="table stack">
+              <thead><tr><th>Where</th><th>Taps, last 7 days</th><th>Taps, all time</th><th>Seen, all time</th><th>Tap rate</th></tr></thead>
+              <tbody>{cvRows.map((r) => (
+                <tr key={r.place}>
+                  <td data-l="Where">{CV_PLACES[r.place] ?? r.place}</td>
+                  <td data-l="Taps, last 7 days">{r.taps_7d}</td>
+                  <td data-l="Taps, all time">{r.taps}</td>
+                  <td data-l="Seen, all time">{r.shown || "–"}</td>
+                  <td data-l="Tap rate">{r.shown ? `${Math.round((r.taps / r.shown) * 100)}%` : "–"}</td>
+                </tr>
+              ))}</tbody>
+            </table>
+          ) : <p className="co">No taps yet.</p>}
         </section>
       )}
       {employer && (

@@ -342,6 +342,7 @@ footer .btn.wa{margin-top:12px;min-height:40px}
 .cover-ai{justify-self:start;margin:2px 0}
 .cvr{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-top:14px;padding:14px 16px;border:1.5px solid #bfe3cb;border-radius:12px;background:#effaf3}
 .cvr p{margin:4px 0 0;font-size:14px;color:var(--soft)}.cvr div{flex:1 1 220px}
+.cvr .cvr-urgent{color:#b42318;font-weight:600;font-size:13px}
 .cvr-compact{padding:10px 12px;margin-top:8px}.cvr-compact p{font-size:13px}
 /* Language picker in the header */
 .langpick{position:relative;display:inline-flex;align-items:center;gap:6px;color:#fff;border:1.5px solid rgb(255 255 255/.45);border-radius:8px;padding:0 4px 0 10px;min-height:40px;cursor:pointer}
