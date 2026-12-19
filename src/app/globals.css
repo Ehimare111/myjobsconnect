@@ -368,3 +368,19 @@ footer .btn.wa{margin-top:12px;min-height:40px}
 .cvr .btn.wa{background:#fff;color:#c81e1e}.cvr .btn.wa:hover{background:#fde8e8}
 .cv-inline{background:#c81e1e;border-color:#9b1c1c;color:#fff}.cv-inline strong{color:#fff}
 .cv-inline:hover{background:#a51818}
+/* CV revamp bar: slides up from the bottom 2 seconds after arrival. */
+.cvbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;gap:12px;padding:12px max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:linear-gradient(90deg,#b91c1c,#e02424 55%,#f05252);color:#fff;border-top:3px solid #fde047;box-shadow:0 -8px 28px rgb(185 28 28/.45);animation:cvbar-in .45s cubic-bezier(.2,.9,.3,1.2)}
+.cvbar-icon{font-size:30px;line-height:1;animation:cvbar-wiggle 1.6s ease-in-out infinite}
+.cvbar-text{flex:1;min-width:0;display:grid;gap:2px}
+.cvbar-text strong{font-size:18px;line-height:1.2;text-transform:uppercase;letter-spacing:.02em}
+.cvbar-text span{font-size:14px;color:#fee2e2}.cvbar-text b{color:#fde047;font-size:16px}
+.cvbar-btn{flex:none;display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;background:#fde047;color:#7f1d1d;font-weight:800;text-decoration:none;white-space:nowrap;box-shadow:0 0 0 0 rgb(253 224 71/.7);animation:cvbar-pulse 1.8s infinite}
+.cvbar-btn:hover{background:#fff}
+.cvbar-x{flex:none;align-self:flex-start;border:0;background:rgb(0 0 0/.2);color:#fff;width:30px;height:30px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer}
+.has-cvbar{padding-bottom:96px}.has-cvbar .chat-fab{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 96px)}.has-cvbar .chat{bottom:170px}
+@keyframes cvbar-in{from{transform:translateY(110%)}to{transform:none}}
+@keyframes cvbar-pulse{0%{box-shadow:0 0 0 0 rgb(253 224 71/.7)}70%{box-shadow:0 0 0 14px rgb(253 224 71/0)}100%{box-shadow:0 0 0 0 rgb(253 224 71/0)}}
+@keyframes cvbar-wiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg) scale(1.1)}40%{transform:rotate(10deg)}}
+@media(max-width:640px){.cvbar{flex-wrap:wrap;gap:8px 10px;padding-top:10px}.cvbar-icon{font-size:24px}.cvbar-text{flex:1 1 calc(100% - 80px)}.cvbar-text strong{font-size:15px}.cvbar-text span{font-size:13px}.cvbar-btn{flex:1 1 100%;justify-content:center;min-height:44px}.cvbar{padding-right:46px}.cvbar-x{position:absolute;top:8px;right:8px}.has-cvbar{padding-bottom:180px}.has-cvbar .chat-fab{bottom:200px}.has-cvbar .chat{bottom:264px;height:min(480px,calc(100svh - 290px))}}
+@media(prefers-reduced-motion:reduce){.cvbar,.cvbar-icon,.cvbar-btn{animation:none}}
+@media print{.cvbar{display:none}}

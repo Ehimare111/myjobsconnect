@@ -5,7 +5,7 @@ import { visitSource } from "@/lib/visitSource";
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|headless|lighthouse|pingdom/i;
 
 /** Where the offer appears, as shown in the admin page. */
-export type CvOfferPlace = "apply-popup" | "job-page" | "apply-form" | "past-questions" | "apply-gate" | "home" | "download";
+export type CvOfferPlace = "apply-popup" | "job-page" | "apply-form" | "past-questions" | "apply-gate" | "home" | "download" | "banner";
 /** Where the WhatsApp Channel popup appears. Stored in the same table, with a "channel-" prefix. */
 export type ChannelPlace = "channel-apply" | "channel-application" | "channel-download";
 
