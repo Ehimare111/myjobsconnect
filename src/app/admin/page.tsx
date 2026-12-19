@@ -45,8 +45,12 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
   // Apply clicks and CV applications by where the visitor came from (empty until the 0023 SQL is run).
   const sources = (bySource.data ?? []) as { source: string | null; clicks: number; applications: number }[];
   // CV revamp offer: times seen and WhatsApp button taps per placement (empty until the 0024 SQL is run).
-  const cvRows = (cvOffer.data ?? []) as { place: string; shown: number; taps: number; shown_7d: number; taps_7d: number }[];
-  const CV_PLACES: Record<string, string> = { "apply-popup": "Popup after the Apply details form", "job-page": "Job page card", "apply-form": "Email apply form", "past-questions": "Past questions pages" };
+  // The WhatsApp Channel popup is counted in the same table, under places starting "channel-".
+  const offerRows = (cvOffer.data ?? []) as { place: string; shown: number; taps: number; shown_7d: number; taps_7d: number }[];
+  const cvRows = offerRows.filter((r) => !r.place.startsWith("channel-"));
+  const channelRows = offerRows.filter((r) => r.place.startsWith("channel-"));
+  const CV_PLACES: Record<string, string> = { "apply-popup": "Popup after the Apply details form (old)", "apply-gate": "Link in the Apply details form", "job-page": "Job page card", "apply-form": "Email apply form", "past-questions": "Past questions pages", home: "Home page", download: "After a PDF download" };
+  const CHANNEL_PLACES: Record<string, string> = { "channel-apply": "After the Apply details form", "channel-application": "After sending a CV application", "channel-download": "After a PDF download" };
   const liveJobs = facets.data ?? [];
   const dayAgo = new Date(now).getTime() - 86_400_000;
   const actual = {
@@ -96,26 +100,18 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
           ) : <p className="co">No applications yet.</p>}
         </section>
       )}
-      {page === 1 && !q && !status && !employer && !industry && !cvOffer.error && (
+      {page === 1 && !q && !status && !employer && !industry && !cvOffer.error && (<>
+        <section style={{ margin: "20px 0" }}>
+          <h2 style={{ fontSize: 20, marginBottom: 4 }}>WhatsApp Channel popup</h2>
+          <p className="co" style={{ marginTop: 0 }}>How often the &quot;join our WhatsApp Channel&quot; popup was seen after a form, and how many people tapped Join. Your own browser isn&apos;t counted.</p>
+          <OfferTable rows={channelRows} names={CHANNEL_PLACES} empty="No views yet." />
+        </section>
         <section style={{ margin: "20px 0" }}>
           <h2 style={{ fontSize: 20, marginBottom: 4 }}>CV revamp offer taps</h2>
-          <p className="co" style={{ marginTop: 0 }}>How many people tapped the WhatsApp button on the CV revamp offer. Only the popup counts how often it was seen, so only it has a tap rate. Your own browser isn&apos;t counted.</p>
-          {cvRows.length ? (
-            <table className="table stack">
-              <thead><tr><th>Where</th><th>Taps, last 7 days</th><th>Taps, all time</th><th>Seen, all time</th><th>Tap rate</th></tr></thead>
-              <tbody>{cvRows.map((r) => (
-                <tr key={r.place}>
-                  <td data-l="Where">{CV_PLACES[r.place] ?? r.place}</td>
-                  <td data-l="Taps, last 7 days">{r.taps_7d}</td>
-                  <td data-l="Taps, all time">{r.taps}</td>
-                  <td data-l="Seen, all time">{r.shown || "–"}</td>
-                  <td data-l="Tap rate">{r.shown ? `${Math.round((r.taps / r.shown) * 100)}%` : "–"}</td>
-                </tr>
-              ))}</tbody>
-            </table>
-          ) : <p className="co">No taps yet.</p>}
+          <p className="co" style={{ marginTop: 0 }}>How many people tapped the WhatsApp button on a CV revamp offer. Only popups count how often they were seen, so only they have a tap rate. Your own browser isn&apos;t counted.</p>
+          <OfferTable rows={cvRows} names={CV_PLACES} empty="No taps yet." />
         </section>
-      )}
+      </>)}
       {employer && (
         <div className="ok" style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", justifyContent: "space-between" }}>
           <span>Showing only the jobs posted by <strong>{who || "this employer"}</strong>.</span>
@@ -179,5 +175,24 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
         </div>
       )}
     </>
+  );
+}
+
+/** Views and taps per placement, for the CV revamp offer and the WhatsApp Channel popup. */
+function OfferTable({ rows, names, empty }: { rows: { place: string; shown: number; taps: number; taps_7d: number }[]; names: Record<string, string>; empty: string }) {
+  if (!rows.length) return <p className="co">{empty}</p>;
+  return (
+    <table className="table stack">
+      <thead><tr><th>Where</th><th>Taps, last 7 days</th><th>Taps, all time</th><th>Seen, all time</th><th>Tap rate</th></tr></thead>
+      <tbody>{rows.map((r) => (
+        <tr key={r.place}>
+          <td data-l="Where">{names[r.place] ?? r.place}</td>
+          <td data-l="Taps, last 7 days">{r.taps_7d}</td>
+          <td data-l="Taps, all time">{r.taps}</td>
+          <td data-l="Seen, all time">{r.shown || "–"}</td>
+          <td data-l="Tap rate">{r.shown ? `${Math.round((r.taps / r.shown) * 100)}%` : "–"}</td>
+        </tr>
+      ))}</tbody>
+    </table>
   );
 }

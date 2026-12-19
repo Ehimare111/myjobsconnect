@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import WhatsAppBanner from "@/components/WhatsAppBanner";
+import CvRevamp from "@/components/CvRevamp";
 import Link from "next/link";
 import { headers } from "next/headers";
 import Form from "next/form";
@@ -174,6 +175,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             </div>
           )}
           <WhatsAppBanner />
+          <CvRevamp compact place="home" />
         </div>
       </section>
 

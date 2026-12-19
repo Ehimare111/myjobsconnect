@@ -353,3 +353,10 @@ footer .btn.wa{margin-top:12px;min-height:40px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .langlinks{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 14px;font-size:14px}
 @media(max-width:600px){.langpick{margin-left:auto;min-height:36px}}
+.ch-pop h2{font-size:21px;line-height:1.25}
+.ch-badge{display:inline-block;margin-bottom:8px;padding:3px 10px;border-radius:999px;background:#e9fbf0;color:#0d6b35;font-size:13px;font-weight:700}
+.ch-list{margin:0 0 10px;padding:0;list-style:none;display:grid;gap:6px;font-size:14px}
+.ch-proof{margin:0 0 12px;font-size:13px;font-weight:600;color:#0d6b35}
+.ch-join{justify-content:center;text-align:center;min-height:48px;font-weight:700}
+.cv-inline{display:block;margin-top:4px;padding:10px 12px;border-radius:8px;background:#fff7e6;border:1px solid #f5d9a3;color:#5a3b00;text-decoration:none;font-size:14px}
+.cv-inline:hover{background:#ffefcc}
