@@ -69,6 +69,36 @@ export const COMPANY_PQ: Record<string, CompanyPQ> = {
       DOWNLOAD_FAQ,
     ],
   },
+  uba: {
+    name: "UBA", match: /\buba\b|united bank for africa/i, jobsLike: ["uba", "united bank for africa"], industryHref: { href: "/bank-jobs-in-nigeria", label: "Bank jobs" },
+    intro: "Preparing for the UBA (United Bank for Africa) graduate trainee aptitude test? Download UBA past questions and answers as PDFs, see what each stage of the recruitment usually covers, and practise under time pressure.",
+    about: "United Bank for Africa (UBA) is one of Nigeria's largest banks, with operations across Africa and beyond. It recruits graduates through its Graduate Management Accelerated Programme (GMAP) and other entry-level roles, with an online aptitude test, interviews and training at the UBA Academy.",
+    stages: [
+      { h: "Online application", p: "Apply on UBA's official careers website. Graduate roles usually ask for a good first degree and completed NYSC or an exemption letter." },
+      { h: "Aptitude test", p: "Usually timed numerical, verbal and logical reasoning, sometimes with general knowledge and banking questions." },
+      { h: "Interviews and training", p: "Shortlisted candidates attend interviews. Successful candidates usually train at the UBA Academy before placement." },
+    ],
+    faqs: [
+      { q: "What is in the UBA aptitude test?", a: "Candidates report timed numerical, verbal and logical reasoning sections, sometimes with general knowledge and questions about banking and UBA." },
+      { q: "What is the UBA GMAP?", a: "The Graduate Management Accelerated Programme is UBA's entry-level programme for fresh graduates. It includes training at the UBA Academy before placement in the bank." },
+      DOWNLOAD_FAQ,
+    ],
+  },
+  "zenith-bank": {
+    name: "Zenith Bank", match: /zenith/i, jobsLike: ["zenith"], industryHref: { href: "/bank-jobs-in-nigeria", label: "Bank jobs" },
+    intro: "Get ready for the Zenith Bank graduate trainee and entry-level aptitude test. Download Zenith Bank past questions and answers as PDFs, learn the recruitment stages and how to prepare.",
+    about: "Zenith Bank is one of Nigeria's largest commercial banks by assets and profit. It recruits graduates into entry-level and trainee roles, with an aptitude test, interviews and training before placement.",
+    stages: [
+      { h: "Online application", p: "Apply on Zenith Bank's official careers website. Most entry-level roles ask for a good first degree and completed NYSC." },
+      { h: "Aptitude test", p: "Usually numerical, verbal and logical reasoning, sometimes with general knowledge, current affairs and banking questions." },
+      { h: "Interviews and training", p: "Shortlisted candidates attend one or more interviews. Successful candidates usually go through training before placement." },
+    ],
+    faqs: [
+      { q: "What is in the Zenith Bank aptitude test?", a: "Candidates report numerical, verbal and logical reasoning sections, sometimes with general knowledge, current affairs and banking questions." },
+      { q: "Can I apply to Zenith Bank during NYSC?", a: "Most entry-level roles ask for your NYSC discharge or exemption certificate. Check the requirements in each advert." },
+      DOWNLOAD_FAQ,
+    ],
+  },
   "diamond-bank": {
     name: "Diamond Bank", match: /diamond ?bank/i, relatedMatch: /access ?bank/i, jobsLike: ["access bank"], industryHref: { href: "/bank-jobs-in-nigeria", label: "Bank jobs" },
     note: "Diamond Bank merged with Access Bank in 2019. Its past questions are still useful practice for Access Bank and other Nigerian bank aptitude tests, which use similar formats.",
