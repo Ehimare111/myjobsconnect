@@ -38,3 +38,9 @@ Limits:
 
 /** WhatsApp number employers message to get their account verified. */
 export const VERIFY_PHONE = "+234 805 888 7621";
+
+/** Shared rule for AI that formats pasted jobs and scholarships: rewrite in fresh words so the site never republishes someone else's text. */
+export const PARAPHRASE_RULE =
+  "Paraphrase everything: write every sentence and list item in your own fresh words and sentence structure, never copying sentences or long phrases from the source. " +
+  "Keep every fact exactly (names, amounts, dates, places, qualifications, links, emails, phone numbers), only change the wording. " +
+  "Names of companies, scholarships, job titles, courses, documents and official terms stay as written.";
