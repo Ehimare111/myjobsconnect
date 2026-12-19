@@ -8,16 +8,18 @@ import { logCvOffer } from "@/lib/cvOffer";
 const BANNER_PHONE = "2348123576183"; // 0812 357 6183
 const BANNER_WA = `https://wa.me/${BANNER_PHONE}?text=${encodeURIComponent(`Hello, I'd like my CV revamped for ${CV_REVAMP_PRICE}.`)}`;
 const CLOSED_KEY = "mjc-cvbar-closed";
+/** Only on a single job, blog post (which includes scholarships), or past questions page. */
+const SHOW_ON = /^\/(jobs|blog|past-questions)\/[^/]+/;
 
 /**
  * A red CV revamp bar that slides up from the bottom of the screen 2 seconds after a visitor
- * arrives. It's a bar, not a full-screen popup, so it doesn't hide the page (Google penalises
- * intrusive mobile popups). Closing it hides it for the rest of the visit. Not shown on admin pages.
+ * opens a job, a blog post or scholarship, or a past questions page (never on the home page or lists). It's a bar, not a full-screen popup, so it doesn't hide the page (Google penalises
+ * intrusive mobile popups). Closing it hides it for the rest of the visit.
  */
 export default function CvBanner() {
   const path = usePathname();
   const [show, setShow] = useState(false);
-  const skip = path.startsWith("/admin") || path.startsWith("/dashboard");
+  const skip = !SHOW_ON.test(path);
 
   useEffect(() => {
     if (skip) return;

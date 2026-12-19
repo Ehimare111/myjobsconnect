@@ -360,14 +360,8 @@ footer .btn.wa{margin-top:12px;min-height:40px}
 .ch-join{justify-content:center;text-align:center;min-height:48px;font-weight:700}
 .cv-inline{display:block;margin-top:4px;padding:10px 12px;border-radius:8px;background:#fff7e6;border:1px solid #f5d9a3;color:#5a3b00;text-decoration:none;font-size:14px}
 .cv-inline:hover{background:#ffefcc}
-/* CV revamp offers are red everywhere on the site. */
-.cvr{background:#c81e1e;border-color:#9b1c1c;color:#fff}
-.cvr strong{color:#fff}
-.cvr p,.cvr-compact p{color:#fde8e8}
-.cvr .cvr-urgent{color:#fff3c4}
-.cvr .btn.wa{background:#fff;color:#c81e1e}.cvr .btn.wa:hover{background:#fde8e8}
-.cv-inline{background:#c81e1e;border-color:#9b1c1c;color:#fff}.cv-inline strong{color:#fff}
-.cv-inline:hover{background:#a51818}
+/* The CV revamp offer's headline ("Get your CV rewritten professionally…") is red everywhere on the site. */
+.cvr strong,.cv-inline strong{color:#c81e1e}
 /* CV revamp bar: slides up from the bottom 2 seconds after arrival. */
 .cvbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;gap:12px;padding:12px max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:linear-gradient(90deg,#b91c1c,#e02424 55%,#f05252);color:#fff;border-top:3px solid #fde047;box-shadow:0 -8px 28px rgb(185 28 28/.45);animation:cvbar-in .45s cubic-bezier(.2,.9,.3,1.2)}
 .cvbar-icon{font-size:30px;line-height:1;animation:cvbar-wiggle 1.6s ease-in-out infinite}
