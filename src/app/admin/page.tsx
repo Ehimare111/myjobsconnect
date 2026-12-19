@@ -49,7 +49,7 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
   const offerRows = (cvOffer.data ?? []) as { place: string; shown: number; taps: number; shown_7d: number; taps_7d: number }[];
   const cvRows = offerRows.filter((r) => !r.place.startsWith("channel-"));
   const channelRows = offerRows.filter((r) => r.place.startsWith("channel-"));
-  const CV_PLACES: Record<string, string> = { "apply-popup": "Popup after the Apply details form (old)", "apply-gate": "Link in the Apply details form", "job-page": "Job page card", "apply-form": "Email apply form", "past-questions": "Past questions pages", home: "Home page", download: "After a PDF download" };
+  const CV_PLACES: Record<string, string> = { "apply-popup": "Popup after the Apply details form (old)", "apply-gate": "Link in the Apply details form", "job-page": "Job page card", "apply-form": "Email apply form", "past-questions": "Past questions pages", home: "Home page", download: "After a PDF download", banner: "Red bar after 2 seconds (0812 357 6183)" };
   const CHANNEL_PLACES: Record<string, string> = { "channel-apply": "After the Apply details form", "channel-application": "After sending a CV application", "channel-download": "After a PDF download" };
   const liveJobs = facets.data ?? [];
   const dayAgo = new Date(now).getTime() - 86_400_000;
@@ -108,7 +108,7 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
         </section>
         <section style={{ margin: "20px 0" }}>
           <h2 style={{ fontSize: 20, marginBottom: 4 }}>CV revamp offer taps</h2>
-          <p className="co" style={{ marginTop: 0 }}>How many people tapped the WhatsApp button on a CV revamp offer. Only popups count how often they were seen, so only they have a tap rate. Your own browser isn&apos;t counted.</p>
+          <p className="co" style={{ marginTop: 0 }}>How many people tapped the WhatsApp button on a CV revamp offer. Only the popups and the red bar count how often they were seen, so only they have a tap rate. Your own browser isn&apos;t counted.</p>
           <OfferTable rows={cvRows} names={CV_PLACES} empty="No taps yet." />
         </section>
       </>)}
