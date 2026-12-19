@@ -4,11 +4,14 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { whatsappNumber } from "@/lib/jobs";
 import { apply, coverLetter, type ApplyState } from "./actions";
 import { savedTalent } from "@/components/ApplyGate";
-import WhatsAppFollow from "@/components/WhatsAppFollow";
+import { WHATSAPP_CHANNEL } from "@/components/WhatsAppFollow";
+import ChannelPopup from "@/components/ChannelPopup";
 import { visitSource } from "@/lib/visitSource";
 
 export default function ApplyForm({ jobId, hasLink = false, mjc = false, onApplied }: { jobId: string; hasLink?: boolean; mjc?: boolean; onApplied?: () => void }) {
   const [open, setOpen] = useState(false);
+  // After the application is sent, the WhatsApp Channel popup shows until they close it.
+  const [popupDone, setPopupDone] = useState(!WHATSAPP_CHANNEL);
   const [state, action, pending] = useActionState<ApplyState, FormData>(apply, {});
   const cvRef = useRef<HTMLInputElement>(null);
   const noteRef = useRef<HTMLTextAreaElement>(null);
@@ -29,15 +32,16 @@ export default function ApplyForm({ jobId, hasLink = false, mjc = false, onAppli
   }
   // Lets a page record the application, e.g. as a Meta pixel Lead on an ad landing page.
   useEffect(() => { if (state.ok) onApplied?.(); }, [state.ok]); // eslint-disable-line react-hooks/exhaustive-deps
-  // After a successful application, send the applicant on to the employer's own application page.
+  // After a successful application (and the channel popup), send the applicant on to the employer's own application page.
   useEffect(() => {
-    if (!state.ok || !state.applyUrl) return;
+    if (!state.ok || !state.applyUrl || !popupDone) return;
     const t = setTimeout(() => window.location.assign(state.applyUrl!), 4000);
     return () => clearTimeout(t);
-  }, [state.ok, state.applyUrl]);
+  }, [state.ok, state.applyUrl, popupDone]);
 
   if (state.ok) return (
     <div className="ok">
+      {!popupDone && <ChannelPopup place="channel-application" doneLabel={state.applyUrl ? "Continue to the employer's page" : "Continue"} onDone={() => setPopupDone(true)} />}
       Thanks, {state.name}. Your application has been sent to the employer.
       {state.applyUrl && (
         <p style={{ margin: "10px 0 0" }}>
@@ -52,7 +56,6 @@ export default function ApplyForm({ jobId, hasLink = false, mjc = false, onAppli
         </p>
       )}
       <CvRevamp compact place="apply-form" text="Not hearing back from employers? Our team revamps CVs so yours gets past screening and gets you interviews." />
-      <WhatsAppFollow card text="Want more jobs like this? Follow myjobsconnect on WhatsApp and get new jobs the moment they're posted." />
     </div>
   );
   const me = open ? savedTalent() : null;

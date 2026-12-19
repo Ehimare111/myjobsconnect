@@ -3,14 +3,15 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { cleanPhone, NG_STATES } from "@/lib/jobs";
 import { joinTalent } from "@/app/talentActions";
-import WhatsAppFollow, { WHATSAPP_CHANNEL } from "@/components/WhatsAppFollow";
+import { WHATSAPP_CHANNEL } from "@/components/WhatsAppFollow";
+import ChannelPopup from "@/components/ChannelPopup";
 import { trackPixel } from "@/components/MetaPixel";
 import { visitSource } from "@/lib/visitSource";
 import { SUPPORT_PHONE } from "@/lib/support";
 import { CV_REVAMP_PRICE } from "@/components/CvRevamp";
 import { logCvOffer } from "@/lib/cvOffer";
 
-const PROMO_WA = `https://wa.me/${SUPPORT_PHONE.replace(/\D/g, "")}?text=${encodeURIComponent(`Hello MJC Recruitment, I want my CV revamped into a professional, ATS-friendly CV for ${CV_REVAMP_PRICE}.`)}`;
+const PROMO_WA = `https://wa.me/${SUPPORT_PHONE.replace(/\D/g, "")}?text=${encodeURIComponent(`Hello MJC Recruitment, I'd like my CV revamped into a professional, ATS-friendly CV for ${CV_REVAMP_PRICE}.`)}`;
 
 export const TALENT_KEY = "mjc-talent";
 export type Talent = { name: string; email: string; phone: string; profession: string; state?: string };
@@ -30,11 +31,8 @@ export default function ApplyGate() {
   const [target, setTarget] = useState<HTMLElement | null>(null);
   const [error, setError] = useState("");
   const passing = useRef(false);
-  // After someone continues to a job on another site, offer the WhatsApp channel when they come back.
-  const [toast, setToast] = useState(false);
-  // After the details form, offer MJC Recruitment's CV revamp before carrying on.
+  // After the details form, invite them to the WhatsApp Channel before carrying on.
   const [promo, setPromo] = useState<HTMLElement | null>(null);
-  const [promoClicked, setPromoClicked] = useState(false);
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -57,62 +55,20 @@ export default function ApplyGate() {
     return () => document.removeEventListener("keydown", onKey);
   }, [target]);
 
-  // Count each time the CV revamp offer is seen, so the admin page can show its tap rate.
-  useEffect(() => { if (promo) logCvOffer("shown", "apply-popup"); }, [promo]);
-
   function proceed(el: HTMLElement) {
-    if (WHATSAPP_CHANNEL && el.matches("a[target=_blank]")) setToast(true);
     // Carry on with the original click while the browser still counts it as the visitor's own,
     // so a link that opens in a new tab isn't blocked as a popup.
     passing.current = true;
     try { el.click(); } finally { passing.current = false; }
   }
 
-  // After the details form, every time, offer MJC Recruitment's CV revamp before carrying on.
+  // After the details form, every time, invite them to the WhatsApp Channel before carrying on.
   if (promo) {
-    const done = () => { const el = promo; setPromo(null); setPromoClicked(false); proceed(el); };
-    return (
-      <div className="gate-bg">
-        <div className="gate" role="dialog" aria-modal="true" aria-labelledby="promo-h">
-          <h2 id="promo-h">Wait: will your CV even get read?</h2>
-          <p className="co" style={{ margin: "6px 0 8px" }}>
-            Many employers use screening software (ATS) that reads your CV before any person does. If it can&apos;t read yours or find the right keywords, you&apos;re filtered out.
-            {" "}<strong>You could be right for this job and never get a call, without ever knowing why.</strong>
-          </p>
-          <p className="co" style={{ margin: "0 0 8px" }}>
-            The good news: an <strong>ATS-compliant CV</strong> gets past the screening and onto the shortlist, and gives you a real shot at the interview.
-          </p>
-          <p className="co" style={{ margin: "0 0 8px" }}>
-            <strong>MJC Recruitment</strong>, a Nigerian recruitment agency, will revamp your CV for just <strong>{CV_REVAMP_PRICE}</strong>:
-          </p>
-          <ul style={{ margin: "0 0 10px", paddingLeft: 20 }}>
-            <li><strong>ATS-friendly</strong>: clean layout and the keywords screening software checks for</li>
-            <li><strong>Written to recruitment standards</strong>, so your strengths stand out at a glance</li>
-          </ul>
-          <p className="co" style={{ margin: "0 0 12px", fontWeight: 600, color: "#b42318" }}>
-            Employers often shortlist the first good CVs they get, and once you&apos;ve applied you can&apos;t send a better one. Fix your CV now, before you apply for this job.
-          </p>
-          <div style={{ display: "grid", gap: 8 }}>
-            {promoClicked ? (
-              <button type="button" className="btn blue" onClick={done}>Continue to apply</button>
-            ) : (
-              <>
-                <a className="btn wa" style={{ justifyContent: "center", textAlign: "center" }} href={PROMO_WA} target="_blank" rel="noopener" onClick={() => { setPromoClicked(true); logCvOffer("tap", "apply-popup"); }}>Yes, revamp my CV for {CV_REVAMP_PRICE}</a>
-                <button type="button" className="btn ghost" onClick={done}>No thanks, I&apos;ll take my chances</button>
-              </>
-            )}
-          </div>
-        </div>
-      </div>
-    );
+    const el = promo;
+    return <ChannelPopup place="channel-apply" doneLabel="Continue to apply" onDone={() => { setPromo(null); proceed(el); }} />;
   }
 
-  if (!target) return toast ? (
-    <div className="wa-toast" role="status">
-      <button type="button" className="gate-x" aria-label="Close" onClick={() => setToast(false)}>×</button>
-      <WhatsAppFollow card text="Good luck with your application! Follow myjobsconnect on WhatsApp to get new jobs the moment they're posted." />
-    </div>
-  ) : null;
+  if (!target) return null;
   const me = savedTalent();
 
   function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -132,8 +88,9 @@ export default function ApplyGate() {
     // On ad landing pages (where the Meta pixel is loaded) this counts as a lead; elsewhere it does nothing.
     trackPixel("Lead", { content_name: job, content_category: "Job application" });
     setTarget(null);
-    // The CV revamp offer shows every time someone submits their details.
-    setPromo(el);
+    // The WhatsApp Channel popup shows every time someone submits their details
+    // (if the channel is switched off, carry straight on).
+    if (WHATSAPP_CHANNEL) setPromo(el); else proceed(el);
   }
 
   return (
@@ -156,11 +113,9 @@ export default function ApplyGate() {
           {error && <p className="err" role="alert">{error}</p>}
           <button className="btn blue" type="submit">Continue to apply</button>
           <p className="note">We may contact you about jobs that match your profession. See our <Link href="/privacy">privacy policy</Link>.</p>
-          {WHATSAPP_CHANNEL && (
-            <a className="wa-inline" href={WHATSAPP_CHANNEL} target="_blank" rel="noopener">
-              <span aria-hidden="true">💬</span> Get jobs like this first on WhatsApp. <strong>Follow our channel</strong>
-            </a>
-          )}
+          <a className="cv-inline" href={PROMO_WA} target="_blank" rel="noopener" onClick={() => logCvOffer("tap", "apply-gate")}>
+            <span aria-hidden="true">📄</span> Is your CV getting past screening software? <strong>Get it revamped for {CV_REVAMP_PRICE}</strong>
+          </a>
         </form>
       </div>
     </div>
