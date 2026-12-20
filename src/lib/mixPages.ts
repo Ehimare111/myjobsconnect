@@ -1,5 +1,5 @@
 /** How many partner jobs go on each page while there are still our own jobs to show. */
-export const PARTNERS_PER_PAGE = 5;
+export const PARTNERS_PER_PAGE = 3;
 
 export type PageSlice = { ownFrom: number; ownCount: number; partnerFrom: number; partnerCount: number };
 
