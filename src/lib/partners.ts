@@ -250,17 +250,18 @@ const rssAll = unstable_cache(
       const xml = await res.text();
       return [...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)].map(([, item]) => {
         const full = rssTag(item, "title");
-        // Titles usually read "Job title at Company" or "Company Recruitment for ...".
-        const at = full.match(/^(.*?)\s+at\s+(.+)$/i);
+        // Titles usually read "Job title at Company – Place" or "Job title via Recruiter – Place".
+        const at = full.match(/^(.*?)\s+(?:at|via)\s+(.+)$/i);
         const title = at ? at[1] : full;
         const company = at ? at[2].replace(/\s+[–—-]\s+[^–—-]+$/, "") : "";
+        const place = full.match(/\s+[–—-]\s+([^–—-]+)$/)?.[1] ?? "";
         const cats = [...item.matchAll(/<category[^>]*>([\s\S]*?)<\/category>/gi)].map((m) => rssTag(`<c>${m[1]}</c>`, "c")).filter(Boolean);
         const snippet = rssTag(item, "description").replace(/\s*(\[(…|&hellip;|\.\.\.)\]|The post .*$)/gi, "").slice(0, 220);
         const url = safeUrl(rssTag(item, "link"));
         return {
           id: `rss-${url}`,
           title, company,
-          location: NG_PLACES.find((p) => new RegExp(`\\b${p}\\b`, "i").test(`${full} ${cats.join(" ")} ${snippet}`)) ?? "Nigeria",
+          location: place || (NG_PLACES.find((p) => new RegExp(`\\b${p}\\b`, "i").test(`${full} ${cats.join(" ")} ${snippet}`)) ?? "Nigeria"),
           snippet, salary: "", type: "",
           date: isoOrNull(rssTag(item, "pubDate")),
           url, source: f.source,
