@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
+import Guide from "@/components/Guide";
 import Landing from "@/components/Landing";
+import type { GuideSection } from "@/lib/landingGuides";
+import { PIDGIN_GUIDES } from "@/lib/guides/pidgin";
 import { withYear } from "@/lib/landings";
 import { LANG_NAMES } from "@/lib/i18n";
 import { hreflangs, LANG_LANDINGS, langPath, OTHER_LANGS, type LangLanding, type OtherLang } from "@/lib/langLandings";
+
+/** Long-form guides for language pages, by language and slug. */
+const LANG_GUIDES: Partial<Record<OtherLang, Record<string, GuideSection[]>>> = { pcm: PIDGIN_GUIDES };
 
 /** The English page and the other translations of one language page, for hreflang and the "Also in" links. */
 function alternates(lang: OtherLang, slug: string) {
@@ -29,6 +35,7 @@ export function LangPage({ lang, slug, page }: { lang: OtherLang; slug: string; 
   const pages = LANG_LANDINGS[lang];
   const l = pages[slug];
   const alts = alternates(lang, slug);
+  const guide = LANG_GUIDES[lang]?.[slug];
   const langLinks = Object.entries(alts)
     .filter(([code]) => code !== lang && code !== "x-default")
     .map(([code, href]) => ({ href, hrefLang: code, label: LANG_NAMES[code === "en-NG" ? "en" : (code as OtherLang)] }));
@@ -44,7 +51,9 @@ export function LangPage({ lang, slug, page }: { lang: OtherLang; slug: string; 
       langLinks={langLinks}
       faqs={l.faqs.map((f) => ({ q: withYear(f.q), a: withYear(f.a) }))}
       related={Object.entries(pages).filter(([s]) => s !== slug).map(([s, x]) => ({ href: langPath(lang, s), label: x.label }))}
-    />
+    >
+      {guide && <Guide sections={guide} year={withYear} />}
+    </Landing>
   );
 }
 

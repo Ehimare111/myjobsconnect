@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Guide from "@/components/Guide";
+import { CV_WRITING_GUIDE } from "@/lib/guides/pages";
 import { SUPPORT_EMAIL, SUPPORT_PHONE } from "@/lib/support";
 
 export const metadata: Metadata = {
@@ -37,6 +39,10 @@ export default function CvWriting() {
       </ol>
       <p>Call or WhatsApp <a href={`tel:${SUPPORT_PHONE.replace(/\s/g, "")}`}>{SUPPORT_PHONE}</a>, or email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</p>
       <p className="note">CV writing is an optional paid service. Employers on this site may not ask you for money.</p>
+      <Guide sections={CV_WRITING_GUIDE} />
+      <div className="cta">
+        <a className="btn blue" href={WA} target="_blank" rel="noopener">Get help with your CV on WhatsApp</a>
+      </div>
     </div>
   );
 }

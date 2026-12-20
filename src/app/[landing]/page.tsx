@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import Guide from "@/components/Guide";
 import Landing from "@/components/Landing";
+import { LANDING_GUIDES } from "@/lib/landingGuides";
 import { LANDINGS, withYear } from "@/lib/landings";
 import { isOtherLang, OTHER_LANGS } from "@/lib/langLandings";
 import { englishAlternates, LangPage, langPageMetadata } from "@/lib/langPage";
@@ -35,6 +37,7 @@ export default async function LandingPage({ params, searchParams }: PageProps<"/
   if (isOtherLang(landing)) return <LangPage lang={landing} slug="" page={page} />;
   const l = LANDINGS[landing];
   if (!l) notFound();
+  const guide = LANDING_GUIDES[landing];
   return (
     <Landing
       path={`/${landing}`}
@@ -44,7 +47,7 @@ export default async function LandingPage({ params, searchParams }: PageProps<"/
       intro={withYear(l.intro)}
       jobFilter={l.jobFilter}
       partner={l.partner}
-      faqs={l.faqs.map((f) => ({ q: withYear(f.q), a: withYear(f.a) }))}
+      faqs={[...l.faqs, ...(guide?.faqs ?? [])].map((f) => ({ q: withYear(f.q), a: withYear(f.a) }))}
       related={[
         ...l.related.filter((s) => LANDINGS[s]).map((s) => ({ href: `/${s}`, label: LANDINGS[s].label })),
         { href: "/", label: "All jobs" },
@@ -59,6 +62,7 @@ export default async function LandingPage({ params, searchParams }: PageProps<"/
           ))}
         </ul>
       </section>
+      {guide && <Guide sections={guide.sections} year={withYear} />}
     </Landing>
   );
 }
