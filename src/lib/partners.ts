@@ -7,6 +7,7 @@ import { unstable_cache } from "next/cache";
 //   JSEARCH_API_KEY    from RapidAPI (rapidapi.com/letscrape-6bRBa3QguO5/api/jsearch); JSearch reads Google's job results
 //   The same RapidAPI key also switches on Active Jobs DB (company careers sites) once subscribed to it,
 //   or set ACTIVEJOBS_API_KEY separately.
+// The MyJobNigeria RSS feed needs no key. Set PARTNER_RSS_OFF=1 in Vercel to switch it off.
 
 export type PartnerJob = {
   id: string;
@@ -18,7 +19,7 @@ export type PartnerJob = {
   type: string;
   date: string | null;
   url: string;
-  source: "Jooble" | "Careerjet" | "JSearch" | "ActiveJobs";
+  source: "Jooble" | "Careerjet" | "JSearch" | "ActiveJobs" | "MyJobNigeria";
 };
 
 export type PartnerQuery = { keywords: string; location: string };
@@ -26,7 +27,8 @@ export type Visitor = { ip: string; userAgent: string };
 
 const TIMEOUT_MS = 4000;
 
-export const partnersConfigured = () => !!(process.env.JOOBLE_API_KEY || process.env.CAREERJET_API_KEY || process.env.JSEARCH_API_KEY);
+const rssOn = () => !process.env.PARTNER_RSS_OFF;
+export const partnersConfigured = () => !!(process.env.JOOBLE_API_KEY || process.env.CAREERJET_API_KEY || process.env.JSEARCH_API_KEY || rssOn());
 
 function clean(s: unknown) {
   return String(s ?? "")
@@ -230,6 +232,65 @@ const activeJobsAll = unstable_cache(
   { revalidate: 14 * 24 * 60 * 60 },
 );
 
+// Jobs from RSS feeds of other Nigerian job sites. Like the API jobs, they are shown only as cards
+// that link to the job on that site (nofollow); they get no page of their own on our site.
+const RSS_FEEDS = [{ source: "MyJobNigeria" as const, url: "https://www.myjobnigeria.com/feed/" }];
+const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+
+const rssTag = (item: string, name: string) =>
+  clean((item.match(new RegExp(`<${name}[^>]*>([\\s\\S]*?)</${name}>`, "i"))?.[1] ?? "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n))).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16))));
+
+// Each feed is read once an hour on the server and shared by every search.
+const rssAll = unstable_cache(
+  async (): Promise<(PartnerJob & { _text: string })[]> => {
+    const lists = await Promise.allSettled(RSS_FEEDS.map(async (f) => {
+      const res = await fetch(f.url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; MyJobsConnect/1.0; +https://myjobsconnect.co)" }, signal: AbortSignal.timeout(TIMEOUT_MS), cache: "no-store" });
+      if (!res.ok) throw new Error(`${f.source} RSS ${res.status}`);
+      const xml = await res.text();
+      return [...xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)].map(([, item]) => {
+        const full = rssTag(item, "title");
+        // Titles usually read "Job title at Company – Place" or "Job title via Recruiter – Place".
+        const at = full.match(/^(.*?)\s+(?:at|via)\s+(.+)$/i);
+        const title = at ? at[1] : full;
+        const company = at ? at[2].replace(/\s+[–—-]\s+[^–—-]+$/, "") : "";
+        const place = full.match(/\s+[–—-]\s+([^–—-]+)$/)?.[1] ?? "";
+        const cats = [...item.matchAll(/<category[^>]*>([\s\S]*?)<\/category>/gi)].map((m) => rssTag(`<c>${m[1]}</c>`, "c")).filter(Boolean);
+        const snippet = rssTag(item, "description").replace(/\s*(\[(…|&hellip;|\.\.\.)\]|The post .*$)/gi, "").slice(0, 220);
+        const url = safeUrl(rssTag(item, "link"));
+        return {
+          id: `rss-${url}`,
+          title, company,
+          location: place || (NG_PLACES.find((p) => new RegExp(`\\b${p}\\b`, "i").test(`${full} ${cats.join(" ")} ${snippet}`)) ?? "Nigeria"),
+          snippet, salary: "", type: "",
+          date: isoOrNull(rssTag(item, "pubDate")),
+          url, source: f.source,
+          _text: `${full} ${cats.join(" ")} ${snippet}`.toLowerCase(),
+        };
+      });
+    }));
+    for (const r of lists) if (r.status === "rejected") console.error("Partner RSS:", r.reason?.message ?? r.reason);
+    return lists.flatMap((r) => (r.status === "fulfilled" ? r.value : []));
+  },
+  ["partner-rss-v1"],
+  { revalidate: 60 * 60 },
+);
+
+const NG_PLACES = ["Lagos", "Abuja", "Port Harcourt", "Ibadan", "Kano", "Benin", "Enugu", "Kaduna", "Abeokuta", "Owerri", "Uyo", "Calabar", "Warri", "Jos", "Ilorin", "Asaba", "Akure", "Onitsha", "Remote"];
+
+async function rssSearch(keywords: string, location: string): Promise<PartnerJob[]> {
+  if (!rssOn()) return [];
+  const words = keywords.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !STOP.has(w));
+  const city = location.toLowerCase().replace(/,?\s*nigeria$/, "").trim();
+  const now = Date.now();
+  return (await rssAll()).filter((j) => {
+    if (j.date && now - new Date(j.date).getTime() > MAX_AGE_MS) return false;
+    if (words.length && !words.some((w) => j._text.includes(w))) return false;
+    if (city && !j._text.includes(city)) return false;
+    return true;
+  }).map(({ _text, ...j }) => { void _text; return j; });
+}
+
 const STOP = new Set(["and", "the", "jobs", "job", "nigeria", "in", "of", "for", "recruitment"]);
 async function activeJobsSearch(keywords: string, location: string): Promise<PartnerJob[]> {
   if (Date.now() - activeJobsFailedAt < 6 * 60 * 60 * 1000) return []; // not subscribed, over the limit or down: retry in 6 hours
@@ -255,10 +316,11 @@ export async function partnerJobs(q: PartnerQuery, v: Visitor, limit = 60, { goo
     joobleSearch(keywords.toLowerCase(), location.toLowerCase()),
     careerjetSearch({ keywords, location }, v),
     activeJobsSearch(keywords, location),
+    rssSearch(keywords, location),
   ]);
   for (const r of results) if (r.status === "rejected") console.error("Partner jobs:", r.reason?.message ?? r.reason);
   const lists = results.map((r) => (r.status === "fulfilled" ? r.value.filter((j) => j.url && j.title) : []));
-  // Interleave the two sources and drop duplicates by title + company.
+  // Interleave the sources and drop duplicates by title + company.
   const seen = new Set<string>();
   const out: PartnerJob[] = [];
   for (let i = 0; out.length < limit && i < Math.max(...lists.map((l) => l.length)); i++) {
