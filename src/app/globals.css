@@ -379,3 +379,12 @@ footer .btn.wa{margin-top:12px;min-height:40px}
 @media(max-width:640px){.cvbar{flex-wrap:wrap;gap:8px 10px;padding-top:10px}.cvbar-icon{font-size:24px}.cvbar-text{flex:1 1 calc(100% - 80px)}.cvbar-text strong{font-size:15px}.cvbar-text span{font-size:13px}.cvbar-btn{flex:1 1 100%;justify-content:center;min-height:44px}.cvbar{padding-right:46px}.cvbar-x{position:absolute;top:8px;right:8px}.has-cvbar{padding-bottom:180px}.has-cvbar .chat-fab{bottom:200px}.has-cvbar .chat{bottom:264px;height:min(480px,calc(100svh - 290px))}}
 @media(prefers-reduced-motion:reduce){.cvbar,.cvbar-icon,.cvbar-btn{animation:none}}
 @media print{.cvbar{display:none}}
+/* Admin → Messages (contact form) */
+.msgs{display:grid;gap:12px;margin-top:16px}
+.msg{border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card)}
+.msg.unread{border-left:4px solid var(--blue2);background:var(--tint)}
+.msg header{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.msg header .tag{margin-left:8px}
+.msg .co{margin-top:4px;font-size:14px;overflow-wrap:anywhere}
+.msg p{margin:10px 0 0}
+.msg-acts{display:flex;gap:8px}

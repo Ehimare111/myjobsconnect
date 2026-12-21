@@ -11,6 +11,8 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   const { data } = await supabase.rpc("admin_list_users");
   const waiting = ((data ?? []) as { id: string; banned: boolean; approved?: boolean; full_name?: string | null }[])
     .filter((a) => a.id !== user.id && !a.banned && a.approved === false && a.full_name).length;
+  // Unread messages from the Contact form.
+  const { count: unread } = await supabase.from("contact_messages").select("id", { count: "exact", head: true }).eq("read", false);
   return (
     <div className="wrap page" style={{ maxWidth: 1240 }}>
       <MarkOwnerBrowser />
@@ -19,6 +21,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
         <Link href="/admin">Jobs</Link>
         <Link href="/admin/accounts">Accounts</Link>
         <Link href="/admin/verify">Verification{waiting > 0 && <span className="badge">{waiting}</span>}</Link>
+        <Link href="/admin/messages">Messages{(unread ?? 0) > 0 && <span className="badge">{unread}</span>}</Link>
         <Link href="/admin/industries">Industries</Link>
         <Link href="/admin/posts">Blog, past questions &amp; scholarships</Link>
         <Link href="/admin/scholarship-leads">Scholarship leads</Link>
