@@ -81,6 +81,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               <div className="navbtns">
                 {user ? <Link className="btn navbtn acct" href="/dashboard">{t.myJobs}</Link> : <Link className="btn navbtn acct" href="/login">{t.employerSignIn}</Link>}
                 <Link className="btn sun navbtn" href="/post">{t.postJob}</Link>
+                <Link className="btn navbtn acct" href="/contact">{t.contact}</Link>
                 <SiteMenu label={t.resources} items={[
                   { href: "/cv-writing", label: t.menuCv, sub: t.menuCvSub },
                   { href: "/past-questions/graduate-trainee", label: t.menuGt, sub: t.menuGtSub },
@@ -104,7 +105,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <div><h5>{t.jobSeekers}</h5><Link href="/">{t.browseJobs}</Link><Link href="/#industries">{t.byIndustry}</Link><Link href="/remote-jobs-in-nigeria">{t.remoteJobs}</Link><Link href="/graduate-trainee-jobs">{t.gradJobs}</Link><Link href="/jobs-in-lagos">{t.jobsLagos}</Link><Link href="/jobs-in-abuja">{t.jobsAbuja}</Link></div>
             <div><h5>{t.employers}</h5><Link href="/employers">{t.forEmployers}</Link><Link href="/post">{t.postJob}</Link><Link href="/dashboard">{t.myJobs}</Link><Link href="/terms">{t.postingRules}</Link></div>
             <div><h5>{t.resources}</h5><Link href="/cv-writing">{t.cvWriting}</Link><Link href="/past-questions/graduate-trainee">{t.menuGt}</Link><Link href="/past-questions/civil-service">{t.menuCs}</Link><Link href="/scholarships">{t.menuSch}</Link><Link href="/blog">{t.menuBlog}</Link></div>
-            <div><h5>{t.about}</h5><Link href="/about">{t.menuAbout}</Link><Link href="/terms">{t.terms}</Link><Link href="/privacy">{t.privacy}</Link></div>
+            <div><h5>{t.about}</h5><Link href="/about">{t.menuAbout}</Link><Link href="/contact">{t.contact}</Link><Link href="/terms">{t.terms}</Link><Link href="/privacy">{t.privacy}</Link></div>
             <div><h5>{t.language}</h5><Link href="/" hrefLang="en-NG">{LANG_NAMES.en}</Link>{OTHER_LANGS.map((l) => <Link key={l} href={`/${l}`} hrefLang={l}>{LANG_NAMES[l]}</Link>)}</div>
           </div>
           <div className="wrap" style={{ marginTop: 22, fontSize: 13 }}>© {new Date().getFullYear()} myjobsconnect. {t.neverPay}</div>
