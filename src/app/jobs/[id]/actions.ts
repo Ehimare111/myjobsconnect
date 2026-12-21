@@ -11,6 +11,8 @@ import { cleanSource } from "@/lib/visitSource";
 // phone is the employer's contact number, revealed only after a successful application.
 export type ApplyState = { ok?: boolean; error?: string; name?: string; phone?: string; applyUrl?: string };
 
+const ALREADY_APPLIED = "You've already applied for this job with this email or phone number. The employer has your application, so there's no need to send it again.";
+
 const MAX = 5 * 1024 * 1024;
 const TYPES: Record<string, string> = {
   "application/pdf": "pdf",
@@ -36,6 +38,9 @@ export async function apply(_: ApplyState, form: FormData): Promise<ApplyState> 
   if (!ext) return { error: "Please upload your CV as a PDF or Word document." };
 
   const supabase = await createClient();
+  // One application per person per job (same email or phone). Checked before the CV is uploaded.
+  const { data: already } = await supabase.rpc("has_applied", { p_job: jobId, p_email: email, p_phone: phone });
+  if (already === true) return { error: ALREADY_APPLIED };
   const path = `${jobId}/${crypto.randomUUID()}.${ext}`;
   const up = await supabase.storage.from("cvs").upload(path, cv, { contentType: cv.type });
   if (up.error) return { error: "This job is no longer taking applications, or the upload failed. Please try again." };
@@ -44,6 +49,7 @@ export async function apply(_: ApplyState, form: FormData): Promise<ApplyState> 
   let { error } = await supabase.from("applications").insert({ ...row, source: cleanSource(form.get("source")) });
   // Before the 0023 SQL is run there is no source column: save the application without it.
   if (error?.code === "PGRST204") ({ error } = await supabase.from("applications").insert(row));
+  if (error?.code === "23505") return { error: ALREADY_APPLIED };
   if (error) return { error: "Something went wrong sending your application. Please try again." };
 
   // Tell the employer (with the CV attached) and confirm to the applicant. Failures here don't block the application.
