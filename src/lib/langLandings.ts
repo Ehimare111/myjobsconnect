@@ -30,6 +30,7 @@ const ABUJA = { jobFilter: "city.eq.Abuja", partner: { keywords: "", location: "
 const GRAD = { jobFilter: "level.eq.Graduate trainee,title.ilike.%graduate%,title.ilike.%trainee%", partner: { keywords: "graduate trainee", location: "Nigeria" } };
 const DRIVER = { jobFilter: "industry.eq.Transport,title.ilike.%driver%,title.ilike.%dispatch%,title.ilike.%fleet%,title.ilike.%transport%,title.ilike.%logistics%", partner: { keywords: "driver", location: "Nigeria" } };
 const city = (c: string) => ({ jobFilter: `city.eq."${c}"`, partner: { keywords: "", location: `${c}, Nigeria` } });
+const BENIN = city("Benin City");
 
 export const LANG_LANDINGS: Record<OtherLang, Record<string, LangLanding>> = {
   pcm: {
@@ -77,6 +78,19 @@ export const LANG_LANDINGS: Record<OtherLang, Record<string, LangLanding>> = {
       ...city("Port Harcourt"),
       faqs: [
         { q: "Na only oil and gas work dey Port Harcourt?", a: "No. Oil and gas dey plenty, but bank, sales, logistics, hospital, school and driver work still dey." },
+      ],
+    },
+    "work-for-benin": {
+      en: "jobs-in-benin-city",
+      h1: "Work for Benin City {year}",
+      label: "Work for Benin",
+      description: "Latest work for Benin City for {year}: teacher, nurse, bank, sales, oil and gas, driver, admin and more for GRA, Ugbowo, Ring Road, Sapele Road and everywhere for Edo State.",
+      intro: "Benin City na the heart of Edo State, and new work dey enter every day. See the latest vacancy for GRA, Ring Road, Sapele Road, Ugbowo, Uselu, Ikpoba Hill, Airport Road and everywhere for Benin, updated every day.",
+      ...BENIN,
+      faqs: [
+        { q: "Which kind work dey Benin pass?", a: "School and teaching work, hospital and nurse work, bank, sales and market work, oil and gas service, driver and logistics, hotel and admin work dey plenty for Benin City." },
+        { q: "Dem dey give work for abroad for Benin. E safe?", a: "Shine your eye well well. Plenty fake agent dey promise work for Europe or Middle East, dem go collect money or carry people go by road. Real work for abroad get proper contract and visa, and you no go pay agent. If you no sure, call NAPTIP first." },
+        { q: "I need pay money before I get work for Benin?", a: "No. Real employer no dey collect money for interview, training, uniform or offer letter. If anybody ask you for money, report am give us." },
       ],
     },
     "graduate-trainee-work": {
@@ -150,6 +164,19 @@ export const LANG_LANDINGS: Record<OtherLang, Record<string, LangLanding>> = {
         { q: "Irú iṣẹ́ wo ló pọ̀ jù ní Àbújá?", a: "Iṣẹ́ ìjọba, NGO, ilé ìfowópamọ́, ìgbìmọ̀ràn (consulting), ìmọ̀ ẹ̀rọ àti iṣẹ́ ọ́fíìsì." },
       ],
     },
+    "ise-ni-benin": {
+      en: "jobs-in-benin-city",
+      h1: "Iṣẹ́ ní Benin City {year}",
+      label: "Iṣẹ́ ní Benin",
+      description: "Iṣẹ́ tuntun ní Benin City àti ìpínlẹ̀ Edo fún {year}: olùkọ́, nọ́ọ̀sì, ilé ìfowópamọ́, títà ọjà, epo rọ̀bì, awakọ̀, iṣẹ́ ọ́fíìsì àti púpọ̀ síi ní GRA, Ugbowo, Ring Road àti gbogbo Benin.",
+      intro: "Benin City ni olú-ìlú ìpínlẹ̀ Edo, iṣẹ́ tuntun sì ń wọlé lójoojúmọ́. Wo àwọn iṣẹ́ tuntun ní GRA, Ring Road, Sapele Road, Ugbowo, Uselu, Ikpoba Hill, Airport Road àti gbogbo agbègbè Benin, tí a ń ṣe àfikún sí lójoojúmọ́.",
+      ...BENIN,
+      faqs: [
+        { q: "Irú iṣẹ́ wo ló pọ̀ jù ní Benin City?", a: "Iṣẹ́ ilé ìwé, ilé ìwòsàn, ilé ìfowópamọ́, títà ọjà, iṣẹ́ epo rọ̀bì, awakọ̀ àti ìrìnnà, ilé ìtura àti iṣẹ́ ọ́fíìsì pọ̀ ní Benin City. A ń fi tuntun kún un lójoojúmọ́." },
+        { q: "Ṣé Benin City kan náà ni pẹ̀lú orílẹ̀-èdè Benin?", a: "Rárá. Benin City ni olú-ìlú ìpínlẹ̀ Edo ní Nàìjíríà. Orílẹ̀-èdè Benin (Republic of Benin) jẹ́ orílẹ̀-èdè mìíràn ní ìwọ̀-oòrùn Nàìjíríà. Gbogbo iṣẹ́ ojú-ìwé yìí wà ní Nàìjíríà." },
+        { q: "Ṣé mo gbọ́dọ̀ sanwó kí n tó rí iṣẹ́?", a: "Rárá. Agbanisíṣẹ́ tòótọ́ kì í gba owó fún ìfọ̀rọ̀wánilẹ́nuwò, ìdánilẹ́kọ̀ọ́, aṣọ iṣẹ́ tàbí lẹ́tà iṣẹ́. Tí ẹnikẹ́ni bá béèrè owó lọ́wọ́ rẹ, fi tó wa létí." },
+      ],
+    },
     "ise-graduate-trainee": {
       en: "graduate-trainee-jobs",
       h1: "Iṣẹ́ graduate trainee ní Nàìjíríà {year}",
@@ -219,6 +246,19 @@ export const LANG_LANDINGS: Record<OtherLang, Record<string, LangLanding>> = {
         { q: "Wane irin aiki ne ake samu a Kaduna?", a: "Masana'antu, banki, koyarwa, kiwon lafiya, NGO, direba da ayyukan ofis. Ana ƙara sababbi kowace rana." },
       ],
     },
+    "aiki-a-benin": {
+      en: "jobs-in-benin-city",
+      h1: "Ayyukan yi a Benin City {year}",
+      label: "Ayyuka a Benin",
+      description: "Sababbin ayyukan yi a Benin City da jihar Edo na {year}: koyarwa, kiwon lafiya, banki, kasuwanci, mai da iskar gas, direba, ayyukan ofis da sauransu a GRA, Ugbowo, Ring Road da duk Benin.",
+      intro: "Benin City ce babban birnin jihar Edo, kuma sababbin ayyuka suna fitowa kowace rana. Duba sababbin guraben aiki a GRA, Ring Road, Sapele Road, Ugbowo, Uselu, Ikpoba Hill, Airport Road da duk faɗin Benin.",
+      ...BENIN,
+      faqs: [
+        { q: "Wane irin aiki ne ya fi yawa a Benin City?", a: "Ayyukan koyarwa, kiwon lafiya, banki, kasuwanci da sayar da kaya, ayyukan mai da iskar gas, direba da sufuri, otal da ayyukan ofis. Ana ƙara sababbi kowace rana." },
+        { q: "Shin Benin City ɗaya ce da ƙasar Benin?", a: "A'a. Benin City ita ce babban birnin jihar Edo a Najeriya. Jamhuriyar Benin wata ƙasa ce daban a yammacin Najeriya. Duk ayyukan da ke wannan shafi suna Najeriya." },
+        { q: "Shin sai na biya kuɗi kafin na sami aiki?", a: "A'a. Mai ɗaukar aiki na gaskiya ba ya karɓar kuɗi don hira, horo, kayan aiki ko takardar ɗaukar aiki. Idan wani ya nemi kuɗi daga gare ka, ka kai mana rahoto." },
+      ],
+    },
     "aikin-graduate-trainee": {
       en: "graduate-trainee-jobs",
       h1: "Ayyukan graduate trainee a Najeriya {year}",
@@ -286,6 +326,19 @@ export const LANG_LANDINGS: Record<OtherLang, Record<string, LangLanding>> = {
       ...LAGOS,
       faqs: [
         { q: "Kedu ụdị ọrụ kachasị dị na Lagọs?", a: "Ụlọ akụ, teknụzụ, ahịa, FMCG, njem na ibu ngwongwo (logistics), ọkwọ ụgbọala, ọrụ ọfịs na ụlọ nkwari akụ." },
+      ],
+    },
+    "oru-na-benin": {
+      en: "jobs-in-benin-city",
+      h1: "Ọrụ na Benin City {year}",
+      label: "Ọrụ na Benin",
+      description: "Ọrụ ọhụrụ na Benin City na steeti Edo maka {year}: nkuzi, ahụike, ụlọ akụ, ahịa, mmanụ na gas, ọkwọ ụgbọala, ọrụ ọfịs na ndị ọzọ na GRA, Ugbowo, Ring Road na Benin niile.",
+      intro: "Benin City bụ isi obodo steeti Edo, ọrụ ọhụrụ na-abatakwa kwa ụbọchị. Lelee ọrụ ọhụrụ na GRA, Ring Road, Sapele Road, Ugbowo, Uselu, Ikpoba Hill, Airport Road na Benin niile, nke a na-emelite kwa ụbọchị.",
+      ...BENIN,
+      faqs: [
+        { q: "Kedu ụdị ọrụ kachasị dị na Benin City?", a: "Ọrụ nkuzi, ahụike, ụlọ akụ, ahịa, mmanụ na gas, ọkwọ ụgbọala na njem, họtel na ọrụ ọfịs. A na-etinye ọhụrụ kwa ụbọchị." },
+        { q: "Benin City ọ bụ otu ihe ahụ na mba Benin?", a: "Mba. Benin City bụ isi obodo steeti Edo na Naịjirịa. Republic of Benin bụ mba ọzọ dị n'ọdịda anyanwụ Naịjirịa. Ọrụ niile dị na peeji a dị na Naịjirịa." },
+        { q: "Ọ dị m mkpa ịkwụ ụgwọ tupu m nweta ọrụ?", a: "Mba. Ezigbo onye were ọrụ anaghị anara ego maka interview, ọzụzụ, uwe ọrụ ma ọ bụ akwụkwọ nnabata ọrụ. Ọ bụrụ na onye ọ bụla arịọ gị ego, kọọrọ anyị." },
       ],
     },
     "oru-graduate-trainee": {

@@ -216,6 +216,66 @@ export const PLACE_GUIDES: Record<string, LandingGuide> = {
     ],
   },
 
+  "jobs-in-benin-city": {
+    sections: [
+      {
+        h: "The Benin City job market in {year}",
+        p: [
+          "Benin City is the capital of Edo State and one of the oldest and largest cities in southern Nigeria. Once the seat of the ancient Benin Kingdom, and still home to the Oba's palace, it is today a busy centre for education, health care, trade, government and transport. Its position on the main roads linking Lagos, the South-South, the South-East and the North means goods, people and businesses pass through it every day, and that creates jobs in shops, markets, warehouses, transport parks, banks and offices right across the city.",
+          "The jobs on this page come from employers who post directly on myjobsconnect and from trusted partner job boards. Each listing shows the employer, the part of Benin City or Edo State where the job is based, the salary where the employer has shared it, and how to apply. New jobs are added every day, so it is worth checking back often or bookmarking this page.",
+        ],
+      },
+      {
+        h: "Which industries hire the most in Benin City",
+        p: ["Benin City has a broad mix of employers. These are the sectors that recruit most often:"],
+        list: [
+          "Education: the University of Benin (UNIBEN), Benson Idahosa University, colleges of education, polytechnics and hundreds of private primary and secondary schools hire teachers, lecturers, administrators, bursars and support staff throughout the year.",
+          "Health care: the University of Benin Teaching Hospital (UBTH), state and private hospitals, clinics, laboratories and pharmacies regularly recruit nurses, doctors, pharmacists, lab scientists, health records officers and front desk staff.",
+          "Trading, sales and retail: Oba Market, New Benin Market, Uselu Market and the shops along Ring Road, Sapele Road and Mission Road need sales representatives, cashiers, store keepers and marketers. FMCG distributors, telecoms and real estate firms also hire field sales staff. See [sales and marketing jobs](/sales-and-marketing-jobs-in-nigeria).",
+          "Oil and gas services: Edo State produces oil and gas, and Benin City is close to the oil hubs of Warri and the wider Niger Delta, so service companies, contractors and suppliers hire engineers, technicians, HSE officers, drivers and admin staff. See [oil and gas jobs](/oil-and-gas-jobs-in-nigeria).",
+          "Transport and logistics: inter-state bus companies, haulage firms, courier and e-commerce companies need drivers, dispatch riders, loaders, ticketing staff and fleet supervisors. See [transport and driver jobs](/transport-and-logistics-jobs-in-nigeria).",
+          "Banking and finance: commercial banks, microfinance banks, fintech agents and insurance companies run branches across the city and recruit customer service officers, tellers, marketers and relationship officers. See [bank jobs in Nigeria](/bank-jobs-in-nigeria).",
+          "Agriculture and research: oil palm, rubber and cassava processing companies around Edo State, and research institutes such as the Nigerian Institute for Oil Palm Research (NIFOR) and the Rubber Research Institute of Nigeria, hire farm managers, technicians, researchers and support staff.",
+          "Hospitality and services: hotels, restaurants, event centres, salons, security companies and facility management firms hire front desk staff, cooks, waiters, cleaners, guards and supervisors.",
+        ],
+      },
+      {
+        h: "Where the jobs are in Benin City",
+        p: [
+          "Ring Road, with King's Square at its centre, is the traditional heart of Benin City, and the roads that run out from it, such as Akpakpava Road, Mission Road, Sapele Road, Airport Road, Siluko Road and Uselu-Lagos Road, are lined with banks, offices, shops and schools. The GRA and the area around Airport Road host many corporate offices, hotels and better-paid private sector roles. Ugbowo is home to the University of Benin and UBTH, so it has a large number of education, health and student-facing jobs, while Uselu, New Benin, Ikpoba Hill, Aduwawa and Ekehuan Road have markets, warehouses, workshops and transport businesses.",
+          "Compared with Lagos, getting around Benin City is cheaper and quicker, but traffic still builds up around Ring Road, Uselu, Sapele Road and Ikpoba Hill at rush hour, and some roads flood in the rainy season. Most people move by keke (tricycle), shared taxi or bus. Before you accept a job, check the full address and work out how long the daily trip will take and what it will cost. Some roles, especially in oil and gas, agriculture and sales, may also involve travel to other parts of Edo State, such as Auchi, Ekpoma, Uromi or Okada, or to Delta State, so read the job description carefully.",
+        ],
+      },
+      {
+        h: "What employers in Benin City look for",
+        p: [
+          "Many employers in Benin City are schools, hospitals, family businesses and branch offices of national companies, and they value reliability and honesty as much as qualifications. Keep your CV to two clear pages, put the qualifications the job asks for at the top, and add a working phone number, a professional email address and the area of Benin where you live. Save the file as a PDF with your name in the file name.",
+          "For teaching roles, show your degree or NCE, your TRCN registration if you have it, and the subjects and classes you have taught. For nursing and other health roles, include your licence and when it expires. For technical and oil and gas roles, list your trade certificates, HSE training and any site experience. For sales roles, show what you sold, how much, and which parts of the city you know well. Employers in Benin also often ask for a guarantor, especially for driver, cashier and store keeper roles, so it helps to have one ready. If you want help with your CV, our team offers [professional CV writing](/cv-writing).",
+        ],
+      },
+      {
+        h: "Salaries and cost of living in Benin City",
+        p: [
+          "Salaries in Benin City are usually lower than in Lagos, Abuja or Port Harcourt, but so are rent, transport and food. A one-room apartment or self-contained flat in areas such as Ugbowo, Uselu, Ikpoba Hill or Ekehuan Road costs far less than a similar place in Lagos, and many people can walk or take a short keke ride to work. That means a moderate salary in Benin can go further than a higher one in a more expensive city.",
+          "When you compare offers, look beyond the basic salary. Ask whether the job includes a transport or housing allowance, HMO health cover, pension contributions, a 13th month or performance bonus, and whether salaries are paid on time every month. Where employers share a salary, you will see it on the listing. If a job doesn't show pay, it is reasonable to ask about the salary range at the interview stage.",
+        ],
+      },
+      {
+        h: "Staying safe while job hunting in Benin City",
+        p: [
+          "Fake recruiters target job seekers in every city. Common warning signs include an interview at a hotel, a private home or a \"business centre\" rather than an office; a demand for money for forms, training, uniforms, medical tests or \"processing\"; pressure to bring friends along; or an offer that sounds far too good for the role. Genuine employers do not charge candidates to get a job.",
+          "Take special care with offers of work abroad. Edo State has been badly affected by human trafficking, and many fake agents promise well-paid jobs in Europe, the Middle East or other African countries, then ask for money, take away travel documents or send people on dangerous journeys by road and sea. A genuine overseas job comes with a written contract, a proper work visa and travel by air, and you should never pay an agent to get one. If you are unsure, contact the National Agency for the Prohibition of Trafficking in Persons (NAPTIP), which has an office in Benin City, before you agree to anything.",
+          "Before any interview, search for the company name online, check that it has a real office at the address given, and tell a friend or family member where you are going. If something feels wrong, leave. If you come across a suspicious listing on myjobsconnect, report it to us and we will look into it.",
+        ],
+      },
+    ],
+    faqs: [
+      { q: "Can I get a job in Benin City without experience?", a: "Yes. Teaching assistant, sales representative, customer service, cashier, front desk, hospitality, internship and graduate trainee roles regularly take people with little or no experience. Show your education, any NYSC or internship experience, volunteering and skills clearly on your CV." },
+      { q: "Are there government jobs in Benin City?", a: "Yes. Edo State ministries, the state civil service, the Edo State Universal Basic Education Board, state hospitals and federal institutions such as UNIBEN and UBTH recruit from time to time. Apply only through official websites and never pay anyone for a slot. See [government jobs](/federal-government-jobs)." },
+      { q: "Is Benin City the same as the Republic of Benin?", a: "No. Benin City is the capital of Edo State in Nigeria. The Republic of Benin is a separate country to the west of Nigeria. Every job on this page is in Benin City or elsewhere in Nigeria." },
+    ],
+  },
+
   "remote-jobs-in-nigeria": {
     sections: [
       {

@@ -37,7 +37,7 @@ export const PIDGIN_GUIDES: Record<string, GuideSection[]> = {
       p: [
         "Every day, new work dey enter this page from employers wey post for myjobsconnect and from other job sites wey we trust. You go see bank work, oil and gas, tech, NGO, government, sales, driver, hospital, school and hotel work, for Lagos, Abuja, Port Harcourt, Kano, Ibadan, Enugu and every other state.",
         "Each work get the name of the company, the place, the salary if the employer talk am, and how to apply. Click the one wey fit you, read everything wey dem write well well, then apply. No just apply for everything: choose the ones wey match your experience, because na dem go call you back pass.",
-        "If you just finish school or NYSC, check [graduate trainee work](/pcm/graduate-trainee-work). If you be driver, check [driver work](/pcm/driver-work). You fit also check work for [Lagos](/pcm/work-for-lagos), [Abuja](/pcm/work-for-abuja) and [Port Harcourt](/pcm/work-for-port-harcourt).",
+        "If you just finish school or NYSC, check [graduate trainee work](/pcm/graduate-trainee-work). If you be driver, check [driver work](/pcm/driver-work). You fit also check work for [Lagos](/pcm/work-for-lagos), [Abuja](/pcm/work-for-abuja), [Port Harcourt](/pcm/work-for-port-harcourt) and [Benin](/pcm/work-for-benin).",
       ],
     },
     CV, INTERVIEW, SCAM,
@@ -91,6 +91,44 @@ export const PIDGIN_GUIDES: Record<string, GuideSection[]> = {
       p: [
         "Oil and gas companies like people wey get safety and trade certificate, like HSE, NEBOSH or IOSH, welding or electrical certificate, and BOSIET for offshore work. Put your certificates for top of your CV with the date wey you collect am.",
         "Many oil and gas work na rotation: you go work for site for some weeks, then you go rest for house for the same number of weeks. Ask about rotation, allowance and insurance before you accept. And remember: real oil company no dey collect money for medical, training or visa.",
+      ],
+    },
+    CV, INTERVIEW, SCAM,
+  ],
+
+  "work-for-benin": [
+    {
+      h: "Work for Benin City: wetin you suppose know",
+      p: [
+        "Benin City na the capital of Edo State and one of the oldest and biggest city for Naija. Na here the Oba palace dey, and na here people from Lagos, Warri, Asaba, Auchi and Abuja dey pass every day. Because of that one, work no dey finish for Benin: school, hospital, bank, market, transport company, hotel, oil and gas service company and government office dey hire people every week.",
+        "Big offices and bank dey Ring Road (King's Square), Akpakpava, Mission Road, Sapele Road, Airport Road and GRA. University of Benin (UNIBEN) and UBTH dey Ugbowo, so plenty school and hospital work dey that side. Market, warehouse, workshop and motor park dey Uselu, New Benin, Ikpoba Hill and Aduwawa.",
+        "The work wey dey this page come from employers wey post for myjobsconnect and from other job sites wey we trust. Each one get the name of the company, the place for Benin wey the work dey, the salary if dem talk am, and how to apply.",
+      ],
+    },
+    {
+      h: "Which kind work dey Benin pass",
+      p: ["Almost every kind work dey Benin, but these ones dey come out pass:"],
+      list: [
+        "Teaching: private school, secondary school, university and polytechnic dey find teacher, lecturer, bursar and admin staff. Make your degree or NCE and TRCN dey your CV.",
+        "Hospital work: UBTH, private hospital, clinic, lab and pharmacy dey find nurse, doctor, lab scientist, pharmacist and front desk staff.",
+        "Sales and market work: Oba Market, New Benin Market, Uselu Market and shops for Ring Road and Sapele Road dey find sales rep, cashier, store keeper and marketer. Check [sales work for English](/sales-and-marketing-jobs-in-nigeria).",
+        "Oil and gas service: Edo get oil, and Warri no far, so service company and contractor dey find engineer, technician, HSE officer and driver.",
+        "Driver and logistics: transport company, haulage and courier company dey find driver, dispatch rider and loader. Check [driver work](/pcm/driver-work).",
+        "Bank, hotel and admin work: bank, microfinance, hotel, event centre and security company dey find customer service, cashier, waiter, cleaner and guard.",
+      ],
+    },
+    {
+      h: "Salary, transport and how to move for Benin",
+      p: [
+        "Salary for Benin no reach Lagos own, but house rent, transport and food cheap pass. Room or self-con for Ugbowo, Uselu, Ikpoba Hill or Ekehuan Road no cost like Lagos, and plenty people fit take keke reach work for short time. So small salary for Benin fit do you better pass big salary for Lagos.",
+        "Still, traffic dey Ring Road, Uselu, Sapele Road and Ikpoba Hill for morning and evening, and some road dey flood for rainy season. Before you accept any work, check the address, calculate how much keke or taxi go cost you every month, and ask about transport allowance, HMO, pension and when dem dey pay salary. Some work go make you travel go Auchi, Ekpoma, Uromi or Delta, so read everything wey dem write well well.",
+      ],
+    },
+    {
+      h: "Shine your eye for work for abroad",
+      p: [
+        "Edo State don suffer well well from human trafficking. Fake agents dey promise work for Italy, Europe, Middle East or Libya, dem go collect money, seize passport, or carry people go by road and sea. Plenty people no come back.",
+        "Real work for abroad go get proper contract, proper work visa and you go travel by plane. You no suppose pay agent money to get am. If anybody dey promise you work for abroad and you no sure, go NAPTIP office for Benin first or call dem before you agree to anything.",
       ],
     },
     CV, INTERVIEW, SCAM,

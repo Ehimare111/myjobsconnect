@@ -37,7 +37,7 @@ export const HAUSA_GUIDES: Record<string, GuideSection[]> = {
       p: [
         "Kowace rana, sababbin ayyuka suna shigowa wannan shafi daga masu ɗaukar aiki da suka saka ayyuka a myjobsconnect da kuma daga wasu shafukan ayyuka da muka amince da su. Za ka ga ayyukan banki, mai da iskar gas, fasaha, NGO, gwamnati, kasuwanci, direba, asibiti, makaranta da otal, a Kano, Kaduna, Abuja, Legas da sauran jihohi.",
         "Kowane aiki yana da sunan kamfanin, wurin aikin, albashi idan mai ɗaukar aikin ya faɗa, da yadda za ka nema. Ka karanta komai da kyau kafin ka nema. Kada ka nemi kowane aiki: ka zaɓi waɗanda suka dace da ƙwarewarka, domin su ne aka fi kira.",
-        "Idan ka gama makaranta ko NYSC, duba [ayyukan graduate trainee](/ha/aikin-graduate-trainee). Idan kai direba ne, duba [aikin direba](/ha/aikin-direba). Haka kuma za ka iya duba ayyuka a [Kano](/ha/aiki-a-kano), [Kaduna](/ha/aiki-a-kaduna) da [Abuja](/ha/aiki-a-abuja).",
+        "Idan ka gama makaranta ko NYSC, duba [ayyukan graduate trainee](/ha/aikin-graduate-trainee). Idan kai direba ne, duba [aikin direba](/ha/aikin-direba). Haka kuma za ka iya duba ayyuka a [Kano](/ha/aiki-a-kano), [Kaduna](/ha/aiki-a-kaduna), [Abuja](/ha/aiki-a-abuja) da [Benin](/ha/aiki-a-benin).",
       ],
     },
     CV, INTERVIEW, SCAM,
@@ -98,6 +98,44 @@ export const HAUSA_GUIDES: Record<string, GuideSection[]> = {
         "Ka ci gaba da duba wannan shafi, domin ana ƙara sababbin ayyuka kowace rana.",
       ],
       p: ["Waɗannan shawarwari za su taimaka maka:"],
+    },
+    CV, INTERVIEW, SCAM,
+  ],
+
+  "aiki-a-benin": [
+    {
+      h: "Ayyuka a Benin City: abin da ya kamata ka sani",
+      p: [
+        "Benin City ita ce babban birnin jihar Edo, kuma tana ɗaya daga cikin manyan birane mafi tsufa a Najeriya. Fadar Oba na Benin tana nan, kuma manyan hanyoyin da suka haɗa Legas, Warri, Asaba, Auchi da Abuja suna wucewa ta cikinta. Saboda haka ayyuka ba sa ƙarewa a Benin: makarantu, asibitoci, bankuna, kasuwanni, kamfanonin sufuri, otal-otal, kamfanonin mai da iskar gas da ofisoshin gwamnati suna ɗaukar ma'aikata kowane mako.",
+        "Ofisoshi da bankuna da yawa suna Ring Road (King's Square), Akpakpava, Mission Road, Sapele Road, Airport Road da GRA. Jami'ar Benin (UNIBEN) da asibitin koyarwa na UBTH suna Ugbowo, don haka ayyukan makaranta da asibiti sun fi yawa a can. Kasuwanni, rumbunan ajiya, wuraren gyara da tashoshin mota suna Uselu, New Benin, Ikpoba Hill da Aduwawa.",
+        "Ayyukan da ke wannan shafi sun fito daga masu ɗaukar aiki da suka saka ayyuka a myjobsconnect da kuma daga wasu shafukan ayyuka da muka amince da su. Kowane aiki yana da sunan kamfanin, wurin aikin a Benin, albashi idan an faɗa, da yadda za ka nema.",
+      ],
+    },
+    {
+      h: "Ayyukan da suka fi yawa a Benin",
+      p: ["Kusan kowane irin aiki yana Benin, amma waɗannan ne suka fi fitowa:"],
+      list: [
+        "Koyarwa: makarantu masu zaman kansu, makarantun sakandare, jami'o'i da kwalejoji suna neman malamai, malaman jami'a, ma'aji da ma'aikatan ofis. Ka saka digirinka ko NCE da TRCN a cikin CV ɗinka.",
+        "Kiwon lafiya: UBTH, asibitoci masu zaman kansu, ɗakunan gwaje-gwaje (lab) da kantunan magani suna neman ma'aikatan jinya (nurse), likitoci, masana kimiyyar lab, masu haɗa magani da ma'aikatan karɓar baƙi.",
+        "Kasuwanci da sayar da kaya: Oba Market, New Benin Market, Uselu Market da shaguna a Ring Road da Sapele Road suna neman masu sayar da kaya, masu karɓar kuɗi (cashier), masu kula da shago da 'yan kasuwa. Duba [ayyukan kasuwanci a Turanci](/sales-and-marketing-jobs-in-nigeria).",
+        "Mai da iskar gas: jihar Edo tana da mai, kuma Warri ba ta da nisa, don haka kamfanonin hidima da 'yan kwangila suna neman injiniyoyi, masu fasaha, jami'an HSE da direbobi.",
+        "Direba da sufuri: kamfanonin motocin fasinja, manyan motoci da kamfanonin isar da kaya suna neman direbobi, dispatch rider da masu lodi. Duba [aikin direba](/ha/aikin-direba).",
+        "Banki, otal da ayyukan ofis: bankuna, microfinance, otal-otal da kamfanonin tsaro suna neman ma'aikatan kula da abokan ciniki, masu karɓar kuɗi, masu hidimar abinci, masu tsabta da masu gadi.",
+      ],
+    },
+    {
+      h: "Albashi, kuɗin mota da zirga-zirga a Benin",
+      p: [
+        "Albashi a Benin bai kai na Legas ba, amma kuɗin haya, kuɗin mota da abinci sun fi sauƙi sosai. Ɗaki ko self-contain a Ugbowo, Uselu, Ikpoba Hill ko Ekehuan Road bai kai tsadar Legas ba, kuma mutane da yawa suna iya hawa keke Napep zuwa wurin aiki cikin ɗan lokaci. Don haka ɗan albashi a Benin zai iya fi maka amfani fiye da babban albashi a birni mai tsada.",
+        "Duk da haka, ana samun cunkoson ababen hawa a Ring Road, Uselu, Sapele Road da Ikpoba Hill da safe da yamma, kuma wasu hanyoyi suna cika da ruwa lokacin damina. Kafin ka karɓi kowane aiki, duba adireshin, ka lissafa kuɗin mota na kowane wata, ka kuma tambaya game da alawus na sufuri, HMO, fansho (pension) da lokacin da ake biyan albashi. Wasu ayyuka za su sa ka yi tafiya zuwa Auchi, Ekpoma, Uromi ko jihar Delta, don haka ka karanta komai da kyau.",
+      ],
+    },
+    {
+      h: "Ka yi hankali da ayyukan ƙasashen waje",
+      p: [
+        "Jihar Edo ta sha wahala sosai daga safarar mutane (human trafficking). Wakilan ƙarya suna alƙawarin ayyuka masu albashi mai tsoka a Italiya, Turai, Gabas ta Tsakiya ko Libya, sai su karɓi kuɗi, su ƙwace fasfo, ko su kai mutane ta hanyar ƙasa da teku masu haɗari.",
+        "Aikin ƙasar waje na gaskiya yana da takardar kwangila, bizar aiki ta gaskiya, kuma za ka yi tafiya a jirgin sama. Kada ka biya wani wakili kuɗi don samun shi. Idan ba ka da tabbas, ka je ofishin NAPTIP a Benin ko ka kira su kafin ka amince da komai.",
+      ],
     },
     CV, INTERVIEW, SCAM,
   ],
