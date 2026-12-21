@@ -37,7 +37,7 @@ export const IGBO_GUIDES: Record<string, GuideSection[]> = {
       p: [
         "Kwa ụbọchị, ọrụ ọhụrụ na-abata na peeji a site n'aka ndị were ọrụ tinyere ọrụ na myjobsconnect na site na saịtị ọrụ ndị ọzọ anyị tụkwasịrị obi. Ị ga-ahụ ọrụ ụlọ akụ, mmanụ na gas, teknụzụ, NGO, gọọmentị, ahịa, ọkwọ ụgbọala, ụlọ ọgwụ, ụlọ akwụkwọ na họtel, n'Enugu, Owerri, Onitsha, Aba, Lagọs, Abuja na steeti ndị ọzọ.",
         "Ọrụ ọ bụla nwere aha ụlọ ọrụ ahụ, ebe ọrụ ahụ dị, ụgwọ ọnwa ma ọ bụrụ na onye were ọrụ kwuru ya, na otu esi etinye akwụkwọ. Gụọ ihe niile nke ọma tupu ị tinye akwụkwọ. Etinyela akwụkwọ n'ọrụ niile: họrọ ndị dabara n'ahụmịhe gị, n'ihi na ha ka a na-akpọkarị.",
-        "Ọ bụrụ na ị gụchala akwụkwọ ma ọ bụ NYSC, lee [ọrụ graduate trainee](/ig/oru-graduate-trainee). Ọ bụrụ na ị bụ onye ọkwọ ụgbọala, lee [ọrụ ọkwọ ụgbọala](/ig/oru-okwo-ugboala). Ị nwekwara ike ilele ọrụ na [Enugu](/ig/oru-na-enugu), [Owerri](/ig/oru-na-owerri) na [Lagọs](/ig/oru-na-lagos).",
+        "Ọ bụrụ na ị gụchala akwụkwọ ma ọ bụ NYSC, lee [ọrụ graduate trainee](/ig/oru-graduate-trainee). Ọ bụrụ na ị bụ onye ọkwọ ụgbọala, lee [ọrụ ọkwọ ụgbọala](/ig/oru-okwo-ugboala). Ị nwekwara ike ilele ọrụ na [Enugu](/ig/oru-na-enugu), [Owerri](/ig/oru-na-owerri), [Lagọs](/ig/oru-na-lagos) na [Benin](/ig/oru-na-benin).",
       ],
     },
     CV, INTERVIEW, SCAM,
@@ -98,6 +98,44 @@ export const IGBO_GUIDES: Record<string, GuideSection[]> = {
       p: [
         "Na Lagọs, ebe ọfịs dị dị ezigbo mkpa. Ọ bụrụ na ị bi n'Ikorodu ma ọ bụ Ojo, ọrụ ahụ dịkwa na Victoria Island, ị nwere ike iji awa abụọ ma ọ bụ atọ n'okporo ụzọ n'ụtụtụ, ego ụgbọala nwekwara ike iri akụkụ buru ibu n'ụgwọ ọnwa gị. Tupu ị nabata ọrụ ọ bụla, lelee adreesị ya ma gbakọọ ego ụgbọala ga-efu gị kwa ọnwa. BRT, ụgbọ oloko na ụgbọ mmiri nwere ike inye aka n'ụzọ ụfọdụ.",
         "Mgbe e nyere gị ọrụ, jụọ banyere ụgwọ ọnwa, ego njem (transport allowance), HMO, pension na mgbe ha na-akwụ ụgwọ. Obere ụgwọ ọnwa dị nso n'ụlọ gị nwere ike ka mma karịa nnukwu ụgwọ dị anya.",
+      ],
+    },
+    CV, INTERVIEW, SCAM,
+  ],
+
+  "oru-na-benin": [
+    {
+      h: "Ọrụ na Benin City: ihe ị kwesịrị ịma",
+      p: [
+        "Benin City bụ isi obodo steeti Edo, ọ bụkwa otu n'ime obodo kachasị ochie na nke kachasị ukwuu na Naịjirịa. Obí Ọba Benin dị ebe ahụ, okporo ụzọ ndị ukwu jikọrọ Lagọs, Warri, Asaba, Onitsha, Auchi na Abuja na-agafekwa na ya. N'ihi nke a, ọrụ anaghị agwụ na Benin: ụlọ akwụkwọ, ụlọ ọgwụ, ụlọ akụ, ahịa, ụlọ ọrụ njem, họtel, ụlọ ọrụ mmanụ na gas na ọfịs gọọmentị na-ewe ndị ọrụ kwa izu. Ọtụtụ ndị Igbo bikwa na Benin, na-azụ ahịa ma na-arụ ọrụ n'ebe ahụ.",
+        "Ọtụtụ ọfịs na ụlọ akụ dị na Ring Road (King's Square), Akpakpava, Mission Road, Sapele Road, Airport Road na GRA. Mahadum Benin (UNIBEN) na ụlọ ọgwụ UBTH dị n'Ugbowo, ya mere ọrụ ụlọ akwụkwọ na ụlọ ọgwụ dị ukwuu n'akụkụ ahụ. Ahịa, ụlọ nchekwa ngwongwo, ebe a na-arụzi ihe na ebe ụgbọala na-akwụsị dị na Uselu, New Benin, Ikpoba Hill na Aduwawa.",
+        "Ọrụ ndị dị na peeji a si n'aka ndị were ọrụ tinyere ọrụ na myjobsconnect na site na saịtị ọrụ ndị ọzọ anyị tụkwasịrị obi. Ọrụ ọ bụla nwere aha ụlọ ọrụ ahụ, akụkụ Benin ebe ọrụ ahụ dị, ụgwọ ọnwa ma ọ bụrụ na ha kwuru ya, na otu esi etinye akwụkwọ.",
+      ],
+    },
+    {
+      h: "Ọrụ kachasị dị na Benin",
+      p: ["Ụdị ọrụ niile dị na Benin, mana ndị a na-apụtakarị:"],
+      list: [
+        "Nkuzi: ụlọ akwụkwọ nkeonwe, ụlọ akwụkwọ sekọndrị, mahadum na polytechnic na-achọ ndị nkuzi, ndị nkuzi mahadum, bursar na ndị ọrụ ọfịs. Tinye degree ma ọ bụ NCE gị na TRCN na CV gị.",
+        "Ahụike: UBTH, ụlọ ọgwụ nkeonwe, ụlọ nyocha (lab) na ụlọ ahịa ọgwụ na-achọ ndị nọọsụ, ndị dọkịta, ndị ọkachamara lab, ndị na-ere ọgwụ na ndị na-anabata ọbịa.",
+        "Ahịa: Oba Market, New Benin Market, Uselu Market na ụlọ ahịa ndị dị na Ring Road na Sapele Road na-achọ ndị na-ere ihe, ndị na-anata ego (cashier), ndị na-elekọta ụlọ ahịa na ndị marketer. Lee [ọrụ ahịa n'asụsụ Bekee](/sales-and-marketing-jobs-in-nigeria).",
+        "Mmanụ na gas: steeti Edo nwere mmanụ, Warri adịghịkwa anya, ya mere ụlọ ọrụ na-enye ọrụ na ndị kọntraktọ na-achọ ndị injinia, ndị teknịshan, ndị ọrụ HSE na ndị ọkwọ ụgbọala.",
+        "Ọkwọ ụgbọala na njem: ụlọ ọrụ ụgbọala njem, ụgbọala ibu na ụlọ ọrụ na-ebuga ngwongwo na-achọ ndị ọkwọ ụgbọala, dispatch rider na ndị na-ebu ibu. Lee [ọrụ ọkwọ ụgbọala](/ig/oru-okwo-ugboala).",
+        "Ụlọ akụ, họtel na ọrụ ọfịs: ụlọ akụ, microfinance, họtel na ụlọ ọrụ nche na-achọ ndị na-elekọta ndị ahịa, ndị cashier, ndị na-eje ozi, ndị na-asa ụlọ na ndị nche.",
+      ],
+    },
+    {
+      h: "Ụgwọ ọnwa, ego ụgbọala na njem na Benin",
+      p: [
+        "Ụgwọ ọnwa na Benin erughị nke Lagọs, mana ego ụlọ, ego ụgbọala na nri dị ọnụ ala karịa. Otu ụlọ ma ọ bụ self-contain n'Ugbowo, Uselu, Ikpoba Hill ma ọ bụ Ekehuan Road adịghị oke ọnụ dịka nke Lagọs, ọtụtụ mmadụ nwekwara ike ịnya keke ruo ebe ọrụ n'oge dị mkpụmkpụ. Ya mere, obere ụgwọ ọnwa na Benin nwere ike ịbara gị uru karịa nnukwu ụgwọ n'obodo dị oke ọnụ.",
+        "Ka o sina dị, okporo ụzọ na-ejupụta na Ring Road, Uselu, Sapele Road na Ikpoba Hill n'ụtụtụ na mgbede, mmiri na-ejupụtakwa n'ụzọ ụfọdụ n'oge udu mmiri. Tupu ị nabata ọrụ ọ bụla, lelee adreesị ya, gbakọọ ego ụgbọala ga-efu gị kwa ọnwa, ma jụọ banyere ego njem (transport allowance), HMO, pension na mgbe ha na-akwụ ụgwọ. Ọrụ ụfọdụ ga-eme ka ị gaa Auchi, Ekpoma, Uromi ma ọ bụ steeti Delta, ya mere gụọ ihe niile nke ọma.",
+      ],
+    },
+    {
+      h: "Kpachara anya maka ọrụ mba ofesi",
+      p: [
+        "Steeti Edo ahụwo ahụhụ nke ukwuu n'aka ndị na-azụ ahịa mmadụ (human trafficking). Ndị nnọchiteanya aghụghọ na-ekwe nkwa ọrụ na-akwụ ụgwọ buru ibu n'Italy, Europe, Middle East ma ọ bụ Libya, ha na-anara ego, na-anara paspọtụ, ma ọ bụ na-ebuga ndị mmadụ n'ụzọ ala na oke osimiri dị egwu.",
+        "Ezigbo ọrụ mba ofesi nwere akwụkwọ nkwekọrịta (contract), visa ọrụ ziri ezi, ị ga-ejikwa ụgbọelu aga. Ekwesighi ịkwụ onye nnọchiteanya ọ bụla ego iji nweta ya. Ọ bụrụ na o doghị gị anya, gaa n'ọfịs NAPTIP dị na Benin ma ọ bụ kpọọ ha tupu ị kweta ihe ọ bụla.",
       ],
     },
     CV, INTERVIEW, SCAM,

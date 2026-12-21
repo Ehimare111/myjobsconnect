@@ -37,7 +37,7 @@ export const YORUBA_GUIDES: Record<string, GuideSection[]> = {
       p: [
         "Lójoojúmọ́, iṣẹ́ tuntun ń wọlé sí ojú-ìwé yìí láti ọ̀dọ̀ àwọn agbanisíṣẹ́ tí wọ́n gbé iṣẹ́ sórí myjobsconnect àti láti àwọn ojú-òpó iṣẹ́ mìíràn tí a gbẹ́kẹ̀lé. Ìwọ yóò rí iṣẹ́ ilé ìfowópamọ́, epo rọ̀bì, ìmọ̀ ẹ̀rọ, NGO, ìjọba, títà ọjà, awakọ̀, ilé ìwòsàn, ilé ìwé àti ilé ìtura, ní Èkó, Ìbàdàn, Àbújá, Port Harcourt àti gbogbo ìpínlẹ̀ mìíràn.",
         "Iṣẹ́ kọ̀ọ̀kan ní orúkọ ilé iṣẹ́ náà, ibi tí iṣẹ́ wà, owó oṣù tí agbanisíṣẹ́ bá sọ ọ́, àti bí o ṣe lè bèrè. Ka gbogbo ohun tí wọ́n kọ dáadáa kí o tó bèrè. Má ṣe bèrè fún gbogbo iṣẹ́: yan àwọn tí ó bá ìrírí rẹ mu, nítorí àwọn ni wọ́n máa ń pè padà jù.",
-        "Tí o bá ṣẹ̀ṣẹ̀ parí ilé ìwé tàbí NYSC, wo [iṣẹ́ graduate trainee](/yo/ise-graduate-trainee). Tí o bá jẹ́ awakọ̀, wo [iṣẹ́ awakọ̀](/yo/ise-awako). O tún lè wo iṣẹ́ ní [Èkó](/yo/ise-ni-eko), [Ìbàdàn](/yo/ise-ni-ibadan) àti [Àbújá](/yo/ise-ni-abuja).",
+        "Tí o bá ṣẹ̀ṣẹ̀ parí ilé ìwé tàbí NYSC, wo [iṣẹ́ graduate trainee](/yo/ise-graduate-trainee). Tí o bá jẹ́ awakọ̀, wo [iṣẹ́ awakọ̀](/yo/ise-awako). O tún lè wo iṣẹ́ ní [Èkó](/yo/ise-ni-eko), [Ìbàdàn](/yo/ise-ni-ibadan), [Àbújá](/yo/ise-ni-abuja) àti [Benin](/yo/ise-ni-benin).",
       ],
     },
     CV, INTERVIEW, SCAM,
@@ -94,6 +94,44 @@ export const YORUBA_GUIDES: Record<string, GuideSection[]> = {
       h: "Iṣẹ́ ìjọba ní Àbújá",
       p: [
         "Ìgbanisíṣẹ́ ìjọba máa ń lọ nípasẹ̀ ojú-òpó ìjọba tí ó parí pẹ̀lú .gov.ng nìkan. Kò sí ẹni tí ó lè tà \"slot\" tàbí fọ́ọ̀mù fún ọ; iṣẹ́ ìjọba jẹ́ ọ̀fẹ́. Lẹ́yìn tí o bá bèrè, ọ̀pọ̀ àjọ máa ń pè ọ́ fún ìdánwò kọ̀ǹpútà (CBT) lórí ìmọ̀ gbogbogbò, ọ̀rọ̀ tó ń lọ lọ́wọ́, èdè Gẹ̀ẹ́sì àti ìṣirò. Ṣe àdánrawò pẹ̀lú [ìbéèrè àtijọ́ civil service](/past-questions/civil-service) kí o tó lọ ṣe ìdánwò.",
+      ],
+    },
+    CV, INTERVIEW, SCAM,
+  ],
+
+  "ise-ni-benin": [
+    {
+      h: "Iṣẹ́ ní Benin City: ohun tí o yẹ kí o mọ̀",
+      p: [
+        "Benin City ni olú-ìlú ìpínlẹ̀ Edo, ó sì jẹ́ ọ̀kan lára àwọn ìlú tó tóbi jù tí ó sì ti pẹ́ jù ní Nàìjíríà. Ààfin Ọba Benin wà níbẹ̀, àwọn ọ̀nà ńlá tó so Èkó, Warri, Asaba, Auchi àti Àbújá pọ̀ sì gba ibẹ̀ kọjá. Nítorí èyí, iṣẹ́ kì í tán ní Benin: ilé ìwé, ilé ìwòsàn, ilé ìfowópamọ́, ọjà, ilé iṣẹ́ ìrìnnà, ilé ìtura, ilé iṣẹ́ epo rọ̀bì àti ọ́fíìsì ìjọba ń gba òṣìṣẹ́ lọ́sọ̀ọ̀sẹ̀.",
+        "Ọ̀pọ̀ ọ́fíìsì àti ilé ìfowópamọ́ wà ní Ring Road (King's Square), Akpakpava, Mission Road, Sapele Road, Airport Road àti GRA. Yunifásítì ìlú Benin (UNIBEN) àti ilé ìwòsàn UBTH wà ní Ugbowo, nítorí náà iṣẹ́ ilé ìwé àti ilé ìwòsàn pọ̀ ní agbègbè náà. Ọjà, ilé ìkó-ẹrù àti ibùdókọ̀ wà ní Uselu, New Benin, Ikpoba Hill àti Aduwawa.",
+        "Àwọn iṣẹ́ ojú-ìwé yìí wá láti ọ̀dọ̀ àwọn agbanisíṣẹ́ tí wọ́n gbé iṣẹ́ sórí myjobsconnect àti láti àwọn ojú-òpó iṣẹ́ mìíràn tí a gbẹ́kẹ̀lé. Iṣẹ́ kọ̀ọ̀kan ní orúkọ ilé iṣẹ́ náà, apá ibi tí iṣẹ́ wà ní Benin, owó oṣù tí wọ́n bá sọ ọ́, àti bí o ṣe lè bèrè.",
+      ],
+    },
+    {
+      h: "Irú iṣẹ́ tó pọ̀ jù ní Benin",
+      p: ["Oríṣiríṣi iṣẹ́ ló wà ní Benin, ṣùgbọ́n àwọn wọ̀nyí ló máa ń jáde jù:"],
+      list: [
+        "Iṣẹ́ olùkọ́: ilé ìwé aládàáni, ilé ìwé gíga, yunifásítì àti polytechnic ń wá olùkọ́, olùkọ́ni ní yunifásítì, akọ̀wé àti òṣìṣẹ́ ọ́fíìsì. Fi ìwé ẹ̀rí rẹ (degree tàbí NCE) àti TRCN sínú CV rẹ.",
+        "Iṣẹ́ ilé ìwòsàn: UBTH, ilé ìwòsàn aládàáni, ilé ìwádìí (lab) àti ilé ìtajà oògùn ń wá nọ́ọ̀sì, dókítà, onímọ̀ lab, oníṣègùn oògùn àti òṣìṣẹ́ ìgbàlejò.",
+        "Títà ọjà: Oba Market, New Benin Market, Uselu Market àti àwọn ṣọ́ọ̀bù ní Ring Road àti Sapele Road ń wá olùtajà, akápò (cashier), olùtọ́jú ṣọ́ọ̀bù àti oníṣòwò. Wo [iṣẹ́ títà ọjà ní èdè Gẹ̀ẹ́sì](/sales-and-marketing-jobs-in-nigeria).",
+        "Iṣẹ́ epo rọ̀bì: ìpínlẹ̀ Edo ní epo, Warri kò sì jìnnà, nítorí náà àwọn ilé iṣẹ́ alágbàṣe ń wá onímọ̀ ẹ̀rọ, onímọ̀ ọwọ́, òṣìṣẹ́ HSE àti awakọ̀.",
+        "Awakọ̀ àti ìrìnnà: ilé iṣẹ́ ọkọ̀ èrò, ọkọ̀ akẹ́rù àti ilé iṣẹ́ ìfijíṣẹ́ (courier) ń wá awakọ̀, dispatch rider àti akẹ́rù. Wo [iṣẹ́ awakọ̀](/yo/ise-awako).",
+        "Ilé ìfowópamọ́, ilé ìtura àti iṣẹ́ ọ́fíìsì: ilé ìfowópamọ́, microfinance, ilé ìtura àti ilé iṣẹ́ ààbò ń wá òṣìṣẹ́ ìtọ́jú oníbàárà, akápò, olùsìn oúnjẹ, olùtọ́jú ilé (cleaner) àti olùṣọ́.",
+      ],
+    },
+    {
+      h: "Owó oṣù, owó ọkọ̀ àti ìrìn àjò ní Benin",
+      p: [
+        "Owó oṣù ní Benin kò tó ti Èkó, ṣùgbọ́n owó ilé, owó ọkọ̀ àti oúnjẹ dín kù gan-an. Yàrá kan tàbí self-contain ní Ugbowo, Uselu, Ikpoba Hill tàbí Ekehuan Road kò wọ́n tó ti Èkó, ọ̀pọ̀ ènìyàn sì lè gun kẹ̀kẹ́ Marwa (keke) dé ibi iṣẹ́ láìpẹ́. Nítorí náà, owó oṣù díẹ̀ ní Benin lè ṣe ọ́ ní àǹfààní ju owó ńlá ní ìlú tó wọ́n lọ.",
+        "Síbẹ̀, súnkẹrẹ-fàkẹrẹ ọkọ̀ máa ń wà ní Ring Road, Uselu, Sapele Road àti Ikpoba Hill láàárọ̀ àti lálẹ́, omi sì máa ń bo àwọn ọ̀nà kan nígbà òjò. Kí o tó gba iṣẹ́ kankan, ṣàyẹ̀wò àdírẹ́sì náà, ṣírò iye tí ọkọ̀ yóò ná ọ lóṣù, kí o sì béèrè nípa owó ọkọ̀ (transport allowance), HMO, owó ìfẹ̀yìntì (pension) àti ìgbà tí wọ́n máa ń sanwó. Àwọn iṣẹ́ kan lè mú ọ rìnrìn àjò lọ sí Auchi, Ekpoma, Uromi tàbí ìpínlẹ̀ Delta, nítorí náà ka gbogbo ohun tí wọ́n kọ dáadáa.",
+      ],
+    },
+    {
+      h: "Ṣọ́ra fún iṣẹ́ ilẹ̀ òkèèrè",
+      p: [
+        "Ìpínlẹ̀ Edo ti jìyà gan-an lọ́wọ́ àwọn tí ń kó ènìyàn ṣòwò (human trafficking). Àwọn aṣojú èké máa ń ṣèlérí iṣẹ́ tí ó ní owó púpọ̀ ní Ítálì, Yúróòpù, Àárín Gbùngbùn Ìlà-oòrùn (Middle East) tàbí Libya, wọ́n á gba owó, wọ́n á gba ìwé ìrìnnà (passport), tàbí kí wọ́n kó ènìyàn lọ ní ọ̀nà ilẹ̀ àti òkun tó léwu.",
+        "Iṣẹ́ òkèèrè tòótọ́ ní ìwé àdéhùn (contract), ìwé àṣẹ iṣẹ́ (work visa) tó yẹ, o sì máa wọ ọkọ̀ òfurufú. O kò gbọ́dọ̀ san owó fún aṣojú kankan láti rí i. Tí o kò bá dá ọ lójú, lọ sí ọ́fíìsì NAPTIP ní Benin tàbí pè wọ́n kí o tó gbà sí ohunkóhun.",
       ],
     },
     CV, INTERVIEW, SCAM,

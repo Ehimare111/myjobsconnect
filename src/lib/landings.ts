@@ -100,7 +100,7 @@ export const LANDINGS: Record<string, LandingConfig> = {
       { q: "Where are most jobs in Lagos located?", a: "Many offices are in Victoria Island, Ikoyi, Lekki and Ikeja, with factories and logistics around Apapa, Agbara, Ikorodu and Ojota. Each listing shows its exact location where the employer has given it." },
       FREE_FAQ,
     ],
-    related: ["jobs-in-victoria-island", "jobs-in-abuja", "jobs-in-port-harcourt", "bank-jobs-in-nigeria", "graduate-trainee-jobs", "remote-jobs-in-nigeria"],
+    related: ["jobs-in-victoria-island", "jobs-in-abuja", "jobs-in-port-harcourt", "jobs-in-benin-city", "bank-jobs-in-nigeria", "graduate-trainee-jobs", "remote-jobs-in-nigeria"],
   },
 
   "jobs-in-victoria-island": {
@@ -176,7 +176,33 @@ export const LANDINGS: Record<string, LandingConfig> = {
       { q: "Do I need oil and gas experience to work in Port Harcourt?", a: "No. Banks, retailers, schools, hospitals and logistics firms all hire in Port Harcourt too." },
       FREE_FAQ,
     ],
-    related: ["oil-and-gas-jobs-in-nigeria", "jobs-in-lagos", "jobs-in-abuja", "graduate-trainee-jobs"],
+    related: ["oil-and-gas-jobs-in-nigeria", "jobs-in-lagos", "jobs-in-abuja", "jobs-in-benin-city", "graduate-trainee-jobs"],
+  },
+
+  "jobs-in-benin-city": {
+    h1: "Jobs in Benin City {year}",
+    label: "Jobs in Benin City",
+    description: "Latest jobs in Benin City, Edo State: teaching, health, banking, sales, oil and gas, admin, driver and more in GRA, Ugbowo, Ring Road, Sapele Road and across Benin. Updated daily.",
+    intro: "The latest vacancies in Benin City and across Edo State, from GRA, Ring Road and Sapele Road to Ugbowo, Uselu, Ikpoba Hill and Airport Road. Teaching, health, banking, sales, oil and gas, logistics, admin and more, updated every day.",
+    jobFilter: "city.eq.\"Benin City\"",
+    partner: { keywords: "", location: "Benin City, Nigeria" },
+    city: "Benin City",
+    tips: {
+      title: "Job hunting in Benin City",
+      intro: "Benin City has a steady flow of jobs in schools, hospitals, trading, banking and services, and employers here often hire through people they trust. A few tips:",
+      items: [
+        { strong: "Show you know the city.", text: "For sales, delivery and field roles, say which parts of Benin you know well, such as Ugbowo, Uselu, Sapele Road or Ikpoba Hill." },
+        { strong: "Tailor your CV.", text: "Teaching, nursing and technical roles in Benin often ask for specific licences and certificates. Put them near the top.", link: CV },
+        { strong: "Be careful with jobs abroad.", text: "Offers of work in Europe or the Middle East that ask you to pay an agent, or to travel by road, are often trafficking scams. Check with NAPTIP before you go anywhere." },
+        NEVER_PAY,
+      ],
+    },
+    faqs: [
+      { q: "Which industries hire the most in Benin City?", a: "Education, health care, banking and finance, trading and sales, oil and gas services, transport and logistics, hospitality, agro-processing and government all hire regularly in Benin City." },
+      { q: "Where are most jobs in Benin City located?", a: "Many offices, banks and shops are around Ring Road (King's Square), Akpakpava, Mission Road, Sapele Road, Airport Road and the GRA. The University of Benin and UBTH draw jobs to Ugbowo, while markets, warehouses and transport parks are spread across Uselu, New Benin, Ikpoba Hill and the major highways. Each listing shows its exact location where the employer has given it." },
+      FREE_FAQ,
+    ],
+    related: ["jobs-in-lagos", "jobs-in-port-harcourt", "jobs-in-abuja", "oil-and-gas-jobs-in-nigeria", "transport-and-logistics-jobs-in-nigeria", "graduate-trainee-jobs"],
   },
 
   "nysc-jobs": {
