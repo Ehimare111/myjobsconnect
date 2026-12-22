@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { expandJobText } from "@/app/admin/actions";
+import { expandJobText } from "@/app/(live)/admin/actions";
 
 const val = (form: HTMLFormElement, name: string) => {
   const el = form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | null;

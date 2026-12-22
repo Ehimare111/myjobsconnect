@@ -1,6 +1,7 @@
 import Link from "next/link";
 import ChannelCard from "@/components/ChannelCard";
 import JobCard from "@/components/JobCard";
+import { dict } from "@/lib/i18n";
 import PostList from "@/components/PostList";
 import { SITE_URL } from "@/lib/jobPosting";
 import type { Job } from "@/lib/jobs";
@@ -69,7 +70,7 @@ export default function CompanyPastQuestions({ slug, posts, related, jobs }: { s
       {jobs.length > 0 && (
         <section>
           <div className="bar"><h2>Latest jobs to apply for</h2><Link href={c.industryHref.href}>See all →</Link></div>
-          <div className="list">{jobs.map((j) => <JobCard key={j.id} job={j} />)}</div>
+          <div className="list">{jobs.map((j) => <JobCard key={j.id} job={j} t={dict("en")} />)}</div>
         </section>
       )}
 

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
 import ChannelPopup from "@/components/ChannelPopup";
 import ChannelCard from "@/components/ChannelCard";
-import { requestDownload, type DownloadState } from "@/app/blog/[slug]/actions";
+import { requestDownload, type DownloadState } from "@/app/(saved)/blog/[slug]/actions";
 
 export default function PdfDownload({ postId, fileName }: { postId: string; fileName: string }) {
   const [state, run, pending] = useActionState<DownloadState, FormData>(requestDownload, {});

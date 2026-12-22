@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { avatar, closingDate, daysAgo, isFeatured, isNew, pay, place, type Job } from "@/lib/jobs";
+import type { Dict } from "@/lib/i18n";
 import { getT } from "@/lib/lang";
 
 export function Avatar({ company }: { company: string }) {
@@ -15,10 +16,11 @@ function summary(text: string, max = 420) {
   return `${cut.slice(0, cut.lastIndexOf(" ")).replace(/[,;:.\s-]+$/, "")}…`;
 }
 
-export default async function JobCard({ job }: { job: Job }) {
-  const t = await getT();
+/** Saved pages must pass `t`: without it the card reads the visitor's language cookie, and the page can't be saved. */
+export default async function JobCard({ job, t: words }: { job: Job; t?: Dict }) {
+  const t = words ?? await getT();
   return (
-    <Link className={isFeatured(job) ? "job featured" : "job"} href={`/jobs/${job.id}`}>
+    <Link prefetch={false} className={isFeatured(job) ? "job featured" : "job"} href={`/jobs/${job.id}`}>
       <Avatar company={job.company} />
       <div>
         <h4>{job.title}</h4>

@@ -11,6 +11,11 @@ import { publishedPost } from "@/lib/postsData";
 
 export const revalidate = 300;
 
+/** Articles are saved the first time someone opens them. Without this, Next.js would build them for every visitor. */
+export function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): Promise<Metadata> {
   const post = await publishedPost((await params).slug);
   if (!post) return {};

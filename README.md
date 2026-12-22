@@ -30,6 +30,12 @@ npm run dev
 - Site: https://myjobsconnect.co (www redirects to it; also https://myjobsconnect.vercel.app). Vercel project `myjobsconnect`, functions in London `lhr1`)
 - Database: Supabase project `myjobsconnect` (`rdmcgjsyjlagpnappcwz`, region eu-west-2). Migration `0001_init.sql` is applied.
 
+## Saved and live pages
+
+- `src/app/(saved)`: pages that are the same for everyone (articles, scholarships, past questions, information pages). Vercel saves one copy and reuses it, which keeps usage low. Don't read cookies, headers or the signed-in user on the server here; `next build` should list these pages with ○ or ●, not ƒ. The browser fills in the visitor's language and sign-in button (`src/components/SavedChrome.tsx`). Publishing or editing a post in Admin refreshes them straight away.
+- `src/app/(live)`: pages built for each visit (home, job pages and lists, sign-in, dashboard, admin).
+- A new top-level saved page also goes in the list in `src/proxy.ts`, so it skips the login check.
+
 ## Admin and email
 
 - Run `supabase/migrations/0002_admin.sql` once, then add yourself: `insert into public.admins (user_id) select id from auth.users where email = 'you@example.com';`

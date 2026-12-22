@@ -117,7 +117,7 @@ export default async function Landing({ path, h1, intro, jobFilter, partner, pag
       {related.length > 0 && (
         <section>
           <h2>{t.relatedSearches}</h2>
-          <div className="cats">{related.map((r) => <Link className="cat" key={r.href} href={r.href}>{r.label}</Link>)}</div>
+          <div className="cats">{related.map((r) => <Link prefetch={false} className="cat" key={r.href} href={r.href}>{r.label}</Link>)}</div>
         </section>
       )}
     </div>
