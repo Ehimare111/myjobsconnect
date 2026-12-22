@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useActionState, useEffect, useState } from "react";
 import ChannelPopup from "@/components/ChannelPopup";
-import CvRevamp from "@/components/CvRevamp";
+import ChannelCard from "@/components/ChannelCard";
 import { requestDownload, type DownloadState } from "@/app/blog/[slug]/actions";
 
 export default function PdfDownload({ postId, fileName }: { postId: string; fileName: string }) {
@@ -19,7 +19,7 @@ export default function PdfDownload({ postId, fileName }: { postId: string; file
         <div className="ok" role="status">
           {popupFor !== state.url && <ChannelPopup place="channel-download" onDone={() => setPopupFor(state.url)} />}
           Your download has started. If it didn&apos;t, <a href={state.url}>tap here to download</a>.
-          <CvRevamp compact place="download" text="Passing the test is half the battle. Our team revamps CVs so yours gets you shortlisted in the first place." />
+          <ChannelCard compact place="channel-download-card" />
         </div>
       ) : (
         <form action={run}>

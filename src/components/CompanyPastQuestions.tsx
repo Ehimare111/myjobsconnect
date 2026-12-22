@@ -1,5 +1,5 @@
 import Link from "next/link";
-import CvRevamp from "@/components/CvRevamp";
+import ChannelCard from "@/components/ChannelCard";
 import JobCard from "@/components/JobCard";
 import PostList from "@/components/PostList";
 import { SITE_URL } from "@/lib/jobPosting";
@@ -39,7 +39,7 @@ export default function CompanyPastQuestions({ slug, posts, related, jobs }: { s
       <section id="downloads">
         <h2>{c.downloadsHeading ?? `${c.name} past questions and answers (PDF)`}</h2>
         <PostList posts={posts} empty={`New ${c.name} past questions are coming soon. Meanwhile, practise with the related sets below.`} />
-        <CvRevamp place="past-questions" text="Passing the test is half the battle. Our team revamps CVs so yours gets you shortlisted in the first place." />
+        <ChannelCard place="channel-past-questions" />
       </section>
 
       {related.length > 0 && (

@@ -1,5 +1,5 @@
 "use server";
-import { CV_REVAMP_PRICE, CV_REVAMP_WA } from "@/components/CvRevamp";
+import { WHATSAPP_CHANNEL } from "@/components/WhatsAppFollow";
 import { createClient } from "@/lib/supabase/server";
 import { createHash } from "node:crypto";
 import { headers } from "next/headers";
@@ -72,7 +72,7 @@ ${note ? `<p><strong>Cover letter:</strong></p><p style="white-space:pre-line;bo
       sendEmail({
         to: email,
         subject: `Your application for ${job.title} was sent`,
-        html: layout(`<p>Hi ${esc(name)},</p><p>Your application for <strong>${esc(job.title)}</strong> at ${esc(job.company)} has been sent to the employer, with your CV attached. If they'd like to talk, they'll contact you directly.</p>${job.apply_url ? `<p><strong>Important:</strong> this employer also asks you to complete their own application form: <a href="${esc(job.apply_url)}">${esc(job.apply_url)}</a></p>` : ""}${job.contact_phone ? `<p><strong>The employer insists you contact them on ${esc(job.contact_phone)}.</strong></p>` : ""}<p>Want a CV that gets you more interviews? MJC Recruitment revamps CVs to recruitment standards for just ${CV_REVAMP_PRICE}. <a href="${CV_REVAMP_WA}">Chat with us on WhatsApp</a>.</p><p>Good luck!</p>`),
+        html: layout(`<p>Hi ${esc(name)},</p><p>Your application for <strong>${esc(job.title)}</strong> at ${esc(job.company)} has been sent to the employer, with your CV attached. If they'd like to talk, they'll contact you directly.</p>${job.apply_url ? `<p><strong>Important:</strong> this employer also asks you to complete their own application form: <a href="${esc(job.apply_url)}">${esc(job.apply_url)}</a></p>` : ""}${job.contact_phone ? `<p><strong>The employer insists you contact them on ${esc(job.contact_phone)}.</strong></p>` : ""}${WHATSAPP_CHANNEL ? `<p><strong>Don't wait on one employer.</strong> Follow our WhatsApp Channel to get new jobs as we post them, so you can apply early. It's free, and other followers can't see your number. <a href="${WHATSAPP_CHANNEL}">Join the channel</a>.</p>` : ""}<p>Good luck!</p>`),
       }),
     ]);
   }

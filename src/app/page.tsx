@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import WhatsAppBanner from "@/components/WhatsAppBanner";
-import CvRevamp from "@/components/CvRevamp";
+import ChannelCard from "@/components/ChannelCard";
 import Link from "next/link";
 import { headers } from "next/headers";
 import Form from "next/form";
@@ -174,8 +173,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
               <span><strong>{stats.added_today.toLocaleString("en-NG")}</strong> {t.addedToday}</span>
             </div>
           )}
-          <WhatsAppBanner />
-          <CvRevamp compact place="home" />
+          <ChannelCard compact place="channel-home" />
         </div>
       </section>
 

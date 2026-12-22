@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { whatsappNumber } from "@/lib/jobs";
 import { revealPhone } from "./actions";
-import WhatsAppFollow from "@/components/WhatsAppFollow";
 
 /** Jobs that are applied for on the employer's own website: Apply opens the link. */
 export default function ApplyLink({ jobId, url, mjc = false }: { jobId: string; url: string; mjc?: boolean }) {
@@ -21,7 +20,6 @@ export default function ApplyLink({ jobId, url, mjc = false }: { jobId: string; 
           <a href={`tel:${phone.replace(/[^\d+]/g, "")}`}>Call</a> · <a href={`https://wa.me/${whatsappNumber(phone)}`} target="_blank" rel="noopener nofollow">WhatsApp</a>
         </div>
       )}
-      {clicked && <WhatsAppFollow card text="Good luck with your application! Follow myjobsconnect on WhatsApp to get new jobs the moment they're posted." />}
     </>
   );
 }
