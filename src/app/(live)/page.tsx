@@ -164,7 +164,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           </Form>
           <nav className="popular" aria-label={t.popular}>
             <span>{t.popular}</span>
-            {Object.entries(LANDINGS).map(([slug, l]) => <Link key={slug} href={`/${slug}`}>{l.label}</Link>)}
+            {Object.entries(LANDINGS).map(([slug, l]) => <Link prefetch={false} key={slug} href={`/${slug}`}>{l.label}</Link>)}
           </nav>
           {stats && (
             <div className="stats">
@@ -247,7 +247,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <p className="co" style={{ margin: "0 0 12px" }}>{t.everySector}</p>
           <div className="cats">
             {INDUSTRIES.map((i) => (
-              <Link className="cat" key={i} href={landingFor("industry", i) ?? `/?industry=${encodeURIComponent(i)}`}>{i}</Link>
+              <Link prefetch={false} className="cat" key={i} href={landingFor("industry", i) ?? `/?industry=${encodeURIComponent(i)}`}>{i}</Link>
             ))}
           </div>
         </div>

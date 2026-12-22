@@ -15,6 +15,8 @@ import { sendEmail } from "@/lib/email";
 import { offerEmail, offerRecipients, OFFER_REPLY_TO, OFFER_SUBJECT, type OfferAccount } from "@/lib/featuredOffer";
 import { announceJobToGoogle, sendToGoogle } from "@/lib/googleIndexing";
 
+/** Rebuilds the saved public pages (articles, scholarships, past questions …). The path has to name the (saved) folder. */
+const refreshSavedPages = () => revalidatePath("/(saved)", "layout");
 const refresh = () => { revalidatePath("/admin", "layout"); revalidatePath("/"); };
 
 export async function saveJob(_: FormState, form: FormData): Promise<FormState> {
@@ -162,8 +164,7 @@ export async function savePost(_: FormState, form: FormData): Promise<FormState>
     return { error: "Couldn't save the post. Please try again." };
   }
   revalidatePath("/admin/posts");
-  revalidatePath("/blog", "layout");
-  revalidatePath("/past-questions", "layout");
+  refreshSavedPages();
   revalidatePath("/sitemap.xml");
   if (publish) pingIndexNow([`/blog/${slug}`]);
   // New posts, and anything just published, go to the edit page, which shows the share buttons.
@@ -178,8 +179,7 @@ export async function deletePost(form: FormData) {
   if (file) await supabase.storage.from(PDF_BUCKET).remove([file.path]);
   await supabase.from("posts").delete().eq("id", id);
   revalidatePath("/admin/posts");
-  revalidatePath("/blog", "layout");
-  revalidatePath("/past-questions", "layout");
+  refreshSavedPages();
   redirect("/admin/posts");
 }
 
@@ -244,8 +244,7 @@ export async function scholarshipFromText(text: string): Promise<{ title?: strin
 
 const postPaths = (slug?: string) => {
   revalidatePath("/admin/posts", "layout");
-  revalidatePath("/past-questions", "layout");
-  revalidatePath("/blog", "layout");
+  refreshSavedPages();
   if (slug) revalidatePath(`/blog/${slug}`);
 };
 

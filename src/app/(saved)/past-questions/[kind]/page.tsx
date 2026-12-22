@@ -7,9 +7,9 @@ import PostList from "@/components/PostList";
 import GradPastQuestions, { GRAD_PQ } from "@/components/GradPastQuestions";
 import { withYear } from "@/lib/landings";
 import type { Job } from "@/lib/jobs";
-import { createClient, supabaseConfigured } from "@/lib/supabase/server";
+import { supabaseConfigured } from "@/lib/supabase/server";
 import { CATEGORIES } from "@/lib/posts";
-import { publishedPosts } from "@/lib/postsData";
+import { publicClient, publishedPosts } from "@/lib/postsData";
 import CompanyPastQuestions, { companyPQTitle } from "@/components/CompanyPastQuestions";
 import { COMPANY_PQ, isCompanyPQ } from "@/lib/companyPQ";
 
@@ -61,14 +61,16 @@ export default async function PastQuestions({ params }: PageProps<"/past-questio
     const related = all.filter((p) => !c.match.test(p.title) && (c.relatedMatch ? c.relatedMatch.test(p.title) : false));
     let jobs: Job[] = [];
     if (supabaseConfigured) {
-      const supabase = await createClient();
+      const supabase = publicClient();
       const now = new Date().toISOString();
-      const { data } = await supabase.from("jobs").select("*").eq("status", "live").gt("expires_at", now)
+      const { data, error } = await supabase.from("jobs").select("*").eq("status", "live").gt("expires_at", now)
         .or(c.jobsLike.map((n) => `company.ilike.%${n}%`).join(",")).order("created_at", { ascending: false }).limit(5);
+      if (error) throw error; // Keep the last good copy instead of saving a page without jobs.
       jobs = (data ?? []) as Job[];
       if (!jobs.length) {
-        const { data: grad } = await supabase.from("jobs").select("*").eq("status", "live").gt("expires_at", now)
+        const { data: grad, error: gradError } = await supabase.from("jobs").select("*").eq("status", "live").gt("expires_at", now)
           .eq("level", "Graduate trainee").order("created_at", { ascending: false }).limit(5);
+        if (gradError) throw gradError;
         jobs = (grad ?? []) as Job[];
       }
     }
@@ -79,9 +81,10 @@ export default async function PastQuestions({ params }: PageProps<"/past-questio
   if (kind === "graduate-trainee") {
     let jobs: Job[] = [];
     if (supabaseConfigured) {
-      const supabase = await createClient();
-      const { data } = await supabase.from("jobs").select("*").eq("status", "live").gt("expires_at", new Date().toISOString())
+      const supabase = publicClient();
+      const { data, error } = await supabase.from("jobs").select("*").eq("status", "live").gt("expires_at", new Date().toISOString())
         .eq("level", "Graduate trainee").order("created_at", { ascending: false }).limit(5);
+      if (error) throw error; // Keep the last good copy instead of saving a page without jobs.
       jobs = (data ?? []) as Job[];
     }
     return <GradPastQuestions posts={posts} jobs={jobs} />;

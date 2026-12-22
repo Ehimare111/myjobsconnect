@@ -3,7 +3,7 @@ import Link from "next/link";
 import SetupNotice from "@/components/SetupNotice";
 import MetaPixel from "@/components/MetaPixel";
 import WhatsAppFollow from "@/components/WhatsAppFollow";
-import ApplyLink from "@/app/jobs/[id]/ApplyLink";
+import ApplyLink from "@/app/(live)/jobs/[id]/ApplyLink";
 import { closingDate, type Job } from "@/lib/jobs";
 import { createClient, supabaseConfigured } from "@/lib/supabase/server";
 

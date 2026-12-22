@@ -4,7 +4,7 @@ import { postDate, summary, type Post } from "@/lib/posts";
 /** A scholarship post shown in the job list, styled like a job card. */
 export default function ScholarshipCard({ post }: { post: Post }) {
   return (
-    <Link className="job schol" href={`/blog/${post.slug}`}>
+    <Link prefetch={false} className="job schol" href={`/blog/${post.slug}`}>
       <div className="av" style={{ background: "#7a4fd6" }} aria-hidden>🎓</div>
       <div>
         <h4>{post.title}</h4>

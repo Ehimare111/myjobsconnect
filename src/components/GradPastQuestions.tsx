@@ -1,6 +1,7 @@
 import Link from "next/link";
 import ChannelCard from "@/components/ChannelCard";
 import JobCard from "@/components/JobCard";
+import { dict } from "@/lib/i18n";
 import PostList from "@/components/PostList";
 import { SITE_URL } from "@/lib/jobPosting";
 import type { Job } from "@/lib/jobs";
@@ -95,7 +96,7 @@ export default function GradPastQuestions({ posts, jobs }: { posts: Post[]; jobs
       {jobs.length > 0 && (
         <section>
           <div className="bar"><h2>Latest graduate trainee jobs</h2><Link href="/graduate-trainee-jobs">See all →</Link></div>
-          <div className="list">{jobs.map((j) => <JobCard key={j.id} job={j} />)}</div>
+          <div className="list">{jobs.map((j) => <JobCard key={j.id} job={j} t={dict("en")} />)}</div>
         </section>
       )}
 

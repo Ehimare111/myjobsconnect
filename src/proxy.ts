@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 /** Pages under /pcm, /yo, /ha and /ig are always shown in that language, whatever the visitor picked before. */
 const LANG_PATH = /^\/(pcm|yo|ha|ig)(\/|$)/;
 
-// Keeps the Supabase login session fresh on every page request.
+// Keeps the Supabase login session fresh on every live page request.
 export async function proxy(request: NextRequest) {
   const lang = LANG_PATH.exec(request.nextUrl.pathname)?.[1];
   const headers = new Headers(request.headers);
@@ -34,6 +34,7 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
+// Saved pages (src/app/(saved)) are the same for everyone, so they skip this check. Keep the list in step with that folder.
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
+  matcher: ["/((?!(?:blog|scholarships|past-questions|about|contact|cv-writing|employers|terms|privacy)(?:/|$)|robots\\.txt$|sitemap\\.xml$|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
 };

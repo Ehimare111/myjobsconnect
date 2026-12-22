@@ -35,7 +35,7 @@ export default function SiteMenu({ label, items }: { label: string; items: MenuI
       {open && (
         <div className="smenu-list" id="site-menu">
           {items.map((i) => (
-            <Link key={i.href} href={i.href} onClick={() => setOpen(false)}>
+            <Link prefetch={false} key={i.href} href={i.href} onClick={() => setOpen(false)}>
               <strong>{i.label}</strong>
               <span>{i.sub}</span>
             </Link>
