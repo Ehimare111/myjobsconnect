@@ -7,11 +7,7 @@ import { WHATSAPP_CHANNEL } from "@/components/WhatsAppFollow";
 import ChannelPopup from "@/components/ChannelPopup";
 import { trackPixel } from "@/components/MetaPixel";
 import { visitSource } from "@/lib/visitSource";
-import { SUPPORT_PHONE } from "@/lib/support";
-import { CV_REVAMP_PRICE } from "@/components/CvRevamp";
 import { logCvOffer } from "@/lib/cvOffer";
-
-const PROMO_WA = `https://wa.me/${SUPPORT_PHONE.replace(/\D/g, "")}?text=${encodeURIComponent(`Hello MJC Recruitment, I'd like my CV revamped into a professional, ATS-friendly CV for ${CV_REVAMP_PRICE}.`)}`;
 
 export const TALENT_KEY = "mjc-talent";
 export type Talent = { name: string; email: string; phone: string; profession: string; state?: string };
@@ -113,9 +109,11 @@ export default function ApplyGate() {
           {error && <p className="err" role="alert">{error}</p>}
           <button className="btn blue" type="submit">Continue to apply</button>
           <p className="note">We may contact you about jobs that match your profession. See our <Link href="/privacy">privacy policy</Link>.</p>
-          <a className="cv-inline" href={PROMO_WA} target="_blank" rel="noopener" onClick={() => logCvOffer("tap", "apply-gate")}>
-            <span aria-hidden="true">📄</span> Is your CV getting past screening software? <strong>Get it revamped for {CV_REVAMP_PRICE}</strong>
-          </a>
+          {WHATSAPP_CHANNEL && (
+            <a className="wa-inline" href={WHATSAPP_CHANNEL} target="_blank" rel="noopener" onClick={() => logCvOffer("tap", "channel-gate")}>
+              <span aria-hidden="true">🔔</span> Want to hear about jobs like this earlier? <strong>Join our free WhatsApp Channel</strong>
+            </a>
+          )}
         </form>
       </div>
     </div>

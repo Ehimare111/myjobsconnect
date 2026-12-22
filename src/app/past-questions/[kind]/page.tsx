@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import CvRevamp from "@/components/CvRevamp";
+import ChannelCard from "@/components/ChannelCard";
 import Guide from "@/components/Guide";
 import { CIVIL_SERVICE_GUIDE } from "@/lib/guides/pages";
 import { notFound } from "next/navigation";
@@ -91,7 +91,7 @@ export default async function PastQuestions({ params }: PageProps<"/past-questio
       <h1>{PAGES[kind].title}</h1>
       <p className="lead">{PAGES[kind].intro}</p>
       <PostList posts={posts} empty="New past questions are coming soon. Check back shortly." />
-      <CvRevamp place="past-questions" />
+      <ChannelCard place="channel-past-questions" />
       {kind === "civil-service" && <Guide sections={CIVIL_SERVICE_GUIDE} />}
     </div>
   );

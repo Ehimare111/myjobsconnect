@@ -255,12 +255,7 @@ footer .btn.wa{margin-top:12px;min-height:40px}
 .wa-toast .gate-x{top:4px;right:4px;z-index:1}
 .wa-inline{display:block;margin-top:4px;padding:10px 12px;border-radius:8px;background:#e9fbf0;border:1px solid #b6efcb;color:#0d3b22;text-decoration:none;font-size:14px}
 .wa-inline:hover{background:#dcf8e7}
-.wa-banner{display:inline-flex;align-items:center;gap:10px;flex-wrap:nowrap;max-width:100%;margin-top:18px;padding:8px 14px 8px 8px;border-radius:16px;line-height:1.3;background:rgba(37,211,102,.16);border:1px solid rgba(37,211,102,.55);color:#fff;text-decoration:none;font-size:15px}
-.wa-banner:hover{background:rgba(37,211,102,.28)}
-.wa-banner strong{color:#7df0a8}
-.wa-dot{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#25d366;color:#06331a}
 .tailor-side .wa-card{margin-top:16px}
-.wa-banner strong{white-space:nowrap}.wa-dot{flex:none}
 /* Home hero: full-width photo (or artwork) with a blue fade, big headline, glass search */
 .heroX{position:relative;overflow:hidden;isolation:isolate;background:#0b3f86}
 .heroX-bg{position:absolute;inset:0;z-index:-2;background:radial-gradient(1200px 600px at 85% 20%,#1d63c4 0,transparent 60%),radial-gradient(800px 500px at 10% 110%,#082e66 0,transparent 60%),#0f4c9c;background-size:cover;background-position:70% 30%}
@@ -341,10 +336,10 @@ footer .btn.wa{margin-top:12px;min-height:40px}
 .btn.navbtn.smenu-btn{border-color:rgb(255 255 255/.45)}
 @media(max-width:600px){.navbtns{flex:1 1 100%;gap:8px}.btn.navbtn{padding:4px 6px;font-size:14px;white-space:normal;text-align:center}}
 .cover-ai{justify-self:start;margin:2px 0}
-.cvr{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-top:14px;padding:14px 16px;border:1.5px solid #bfe3cb;border-radius:12px;background:#effaf3}
-.cvr p{margin:4px 0 0;font-size:14px;color:var(--soft)}.cvr div{flex:1 1 220px}
-.cvr .cvr-urgent{color:#b42318;font-weight:600;font-size:13px}
-.cvr-compact{padding:10px 12px;margin-top:8px}.cvr-compact p{font-size:13px}
+.chc{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-top:14px;padding:14px 16px;border:1.5px solid #bfe3cb;border-radius:12px;background:#effaf3}
+.chc p{margin:4px 0 0;font-size:14px;color:var(--soft)}.chc div{flex:1 1 220px}
+.chc strong{color:#0d3b22}.chc .chc-free{color:#0d6b35;font-weight:600;font-size:13px}
+.chc-compact{padding:10px 12px;margin-top:8px}.chc-compact p{font-size:13px}
 /* Language picker in the header */
 .langpick{position:relative;display:inline-flex;align-items:center;gap:6px;color:#fff;border:1.5px solid rgb(255 255 255/.45);border-radius:8px;padding:0 4px 0 10px;min-height:40px;cursor:pointer}
 .langpick:hover,.langpick:focus-within{background:rgb(255 255 255/.12)}
@@ -359,26 +354,22 @@ footer .btn.wa{margin-top:12px;min-height:40px}
 .ch-list{margin:0 0 10px;padding:0;list-style:none;display:grid;gap:6px;font-size:14px}
 .ch-proof{margin:0 0 12px;font-size:13px;font-weight:600;color:#0d6b35}
 .ch-join{justify-content:center;text-align:center;min-height:48px;font-weight:700}
-.cv-inline{display:block;margin-top:4px;padding:10px 12px;border-radius:8px;background:#fff7e6;border:1px solid #f5d9a3;color:#5a3b00;text-decoration:none;font-size:14px}
-.cv-inline:hover{background:#ffefcc}
-/* The CV revamp offer's headline ("Get your CV rewritten professionally…") is red everywhere on the site. */
-.cvr strong,.cv-inline strong{color:#c81e1e}
-/* CV revamp bar: slides up from the bottom 2 seconds after arrival. */
-.cvbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;gap:12px;padding:12px max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:linear-gradient(90deg,#b91c1c,#e02424 55%,#f05252);color:#fff;border-top:3px solid #fde047;box-shadow:0 -8px 28px rgb(185 28 28/.45);animation:cvbar-in .45s cubic-bezier(.2,.9,.3,1.2)}
-.cvbar-icon{font-size:30px;line-height:1;animation:cvbar-wiggle 1.6s ease-in-out infinite}
-.cvbar-text{flex:1;min-width:0;display:grid;gap:2px}
-.cvbar-text strong{font-size:18px;line-height:1.2;text-transform:uppercase;letter-spacing:.02em}
-.cvbar-text span{font-size:14px;color:#fee2e2}.cvbar-text b{color:#fde047;font-size:16px}
-.cvbar-btn{flex:none;display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;background:#fde047;color:#7f1d1d;font-weight:800;text-decoration:none;white-space:nowrap;box-shadow:0 0 0 0 rgb(253 224 71/.7);animation:cvbar-pulse 1.8s infinite}
-.cvbar-btn:hover{background:#fff}
-.cvbar-x{flex:none;align-self:flex-start;border:0;background:rgb(0 0 0/.2);color:#fff;width:30px;height:30px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer}
-.has-cvbar{padding-bottom:96px}.has-cvbar .chat-fab{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 96px)}.has-cvbar .chat{bottom:170px}
-@keyframes cvbar-in{from{transform:translateY(110%)}to{transform:none}}
-@keyframes cvbar-pulse{0%{box-shadow:0 0 0 0 rgb(253 224 71/.7)}70%{box-shadow:0 0 0 14px rgb(253 224 71/0)}100%{box-shadow:0 0 0 0 rgb(253 224 71/0)}}
-@keyframes cvbar-wiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg) scale(1.1)}40%{transform:rotate(10deg)}}
-@media(max-width:640px){.cvbar{flex-wrap:wrap;gap:8px 10px;padding-top:10px}.cvbar-icon{font-size:24px}.cvbar-text{flex:1 1 calc(100% - 80px)}.cvbar-text strong{font-size:15px}.cvbar-text span{font-size:13px}.cvbar-btn{flex:1 1 100%;justify-content:center;min-height:44px}.cvbar{padding-right:46px}.cvbar-x{position:absolute;top:8px;right:8px}.has-cvbar{padding-bottom:180px}.has-cvbar .chat-fab{bottom:200px}.has-cvbar .chat{bottom:264px;height:min(480px,calc(100svh - 290px))}}
-@media(prefers-reduced-motion:reduce){.cvbar,.cvbar-icon,.cvbar-btn{animation:none}}
-@media print{.cvbar{display:none}}
+/* WhatsApp Channel bar: slides up from the bottom 2 seconds after arrival. */
+.chbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;gap:12px;padding:12px max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:linear-gradient(90deg,#064e2b,#0b6b3a);color:#fff;border-top:3px solid #25d366;box-shadow:0 -8px 28px rgb(6 51 26/.4);animation:chbar-in .45s cubic-bezier(.2,.9,.3,1.2)}
+.chbar-icon{font-size:30px;line-height:1;animation:chbar-wiggle 1.6s ease-in-out infinite}
+.chbar-text{flex:1;min-width:0;display:grid;gap:2px}
+.chbar-text strong{font-size:18px;line-height:1.2}
+.chbar-text span{font-size:14px;color:#d9f7e5}.chbar-text b{color:#7df0a8;font-size:16px}
+.chbar-btn{flex:none;display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;background:#25d366;color:#06331a;font-weight:800;text-decoration:none;white-space:nowrap;box-shadow:0 0 0 0 rgb(37 211 102/.7);animation:chbar-pulse 1.8s infinite}
+.chbar-btn:hover{background:#fff}
+.chbar-x{flex:none;align-self:flex-start;border:0;background:rgb(0 0 0/.2);color:#fff;width:30px;height:30px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer}
+.has-chbar{padding-bottom:96px}.has-chbar .chat-fab{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 96px)}.has-chbar .chat{bottom:170px}
+@keyframes chbar-in{from{transform:translateY(110%)}to{transform:none}}
+@keyframes chbar-pulse{0%{box-shadow:0 0 0 0 rgb(37 211 102/.7)}70%{box-shadow:0 0 0 14px rgb(37 211 102/0)}100%{box-shadow:0 0 0 0 rgb(37 211 102/0)}}
+@keyframes chbar-wiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg) scale(1.1)}40%{transform:rotate(10deg)}}
+@media(max-width:640px){.chbar{flex-wrap:wrap;gap:8px 10px;padding-top:10px}.chbar-icon{font-size:24px}.chbar-text{flex:1 1 calc(100% - 80px)}.chbar-text strong{font-size:15px}.chbar-text span{font-size:13px}.chbar-btn{flex:1 1 100%;justify-content:center;min-height:44px}.chbar{padding-right:46px}.chbar-x{position:absolute;top:8px;right:8px}.has-chbar{padding-bottom:180px}.has-chbar .chat-fab{bottom:200px}.has-chbar .chat{bottom:264px;height:min(480px,calc(100svh - 290px))}}
+@media(prefers-reduced-motion:reduce){.chbar,.chbar-icon,.chbar-btn{animation:none}}
+@media print{.chbar{display:none}}
 /* Admin → Messages (contact form) */
 .msgs{display:grid;gap:12px;margin-top:16px}
 .msg{border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card)}

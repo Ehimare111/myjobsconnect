@@ -13,7 +13,7 @@ import { OTHER_LANGS } from "@/lib/langLandings";
 /** Google Analytics measurement ID, only if it looks like G-XXXX. */
 const GA_ID = /^G-[A-Z0-9]+$/i.test((process.env.GA_MEASUREMENT_ID || "").trim()) ? (process.env.GA_MEASUREMENT_ID || "").trim() : "";
 import ApplyGate from "@/components/ApplyGate";
-import CvBanner from "@/components/CvBanner";
+import ChannelBanner from "@/components/ChannelBanner";
 import WhatsAppFollow from "@/components/WhatsAppFollow";
 import "./globals.css";
 
@@ -113,7 +113,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <SupportChat />
         <SiteAnalytics />
         <ApplyGate />
-        <CvBanner />
+        <ChannelBanner />
       </body>
     </html>
   );

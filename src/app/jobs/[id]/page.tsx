@@ -1,5 +1,5 @@
 import Link from "next/link";
-import CvRevamp from "@/components/CvRevamp";
+import ChannelCard from "@/components/ChannelCard";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import JobCard, { Avatar } from "@/components/JobCard";
@@ -11,7 +11,6 @@ import ApplyLink from "./ApplyLink";
 import { isMjcJob } from "@/lib/mjc";
 import { LANDINGS } from "@/lib/landings";
 import ShareJob from "@/components/ShareJob";
-import WhatsAppFollow from "@/components/WhatsAppFollow";
 import { jobPostingJsonLd, SITE_URL } from "@/lib/jobPosting";
 import { getT } from "@/lib/lang";
 
@@ -115,9 +114,8 @@ export default async function JobPage({ params }: PageProps<"/jobs/[id]">) {
           <div id="apply">{!open ? <p className="err">{t.noLongerOpen}</p>
             : job.apply_url ? <ApplyLink jobId={job.id} url={job.apply_url} mjc={isMjcJob(job)} />
             : <ApplyForm jobId={job.id} mjc={isMjcJob(job)} />}</div>
-          {open && <CvRevamp place="job-page" />}
+          <ChannelCard place="channel-job-page" />
           <ShareJob url={`${SITE_URL}/jobs/${job.id}`} title={`${job.title} at ${job.company}, ${job.city}`} summary={share.long} short={share.short} />
-          <WhatsAppFollow />
           <p className="note">{t.neverPay} <Link href="/terms">{t.reportProblem}</Link>.</p>
         </div>
       </div>
