@@ -79,13 +79,13 @@ export function SiteFooter({ t, year }: { t: Dict; year: number }) {
           <p style={{ margin: 0, maxWidth: "36ch" }}>{t.tagline}</p>
           <WhatsAppFollow />
         </div>
-        <div><h5>{t.jobSeekers}</h5><Link prefetch={false} href="/">{t.browseJobs}</Link><Link prefetch={false} href="/#industries">{t.byIndustry}</Link><Link prefetch={false} href="/remote-jobs-in-nigeria">{t.remoteJobs}</Link><Link prefetch={false} href="/graduate-trainee-jobs">{t.gradJobs}</Link><Link prefetch={false} href="/jobs-in-lagos">{t.jobsLagos}</Link><Link prefetch={false} href="/jobs-in-abuja">{t.jobsAbuja}</Link></div>
-        <div><h5>{t.employers}</h5><Link prefetch={false} href="/employers">{t.forEmployers}</Link><Link prefetch={false} href="/post">{t.postJob}</Link><Link prefetch={false} href="/dashboard">{t.myJobs}</Link><Link prefetch={false} href="/terms">{t.postingRules}</Link></div>
-        <div><h5>{t.resources}</h5><Link prefetch={false} href="/cv-writing">{t.cvWriting}</Link><Link prefetch={false} href="/past-questions/graduate-trainee">{t.menuGt}</Link><Link prefetch={false} href="/past-questions/civil-service">{t.menuCs}</Link><Link prefetch={false} href="/scholarships">{t.menuSch}</Link><Link prefetch={false} href="/blog">{t.menuBlog}</Link></div>
-        <div><h5>{t.about}</h5><Link prefetch={false} href="/about">{t.menuAbout}</Link><Link prefetch={false} href="/contact">{t.contact}</Link><Link prefetch={false} href="/terms">{t.terms}</Link><Link prefetch={false} href="/privacy">{t.privacy}</Link></div>
-        <div><h5>{t.language}</h5><Link prefetch={false} href="/" hrefLang="en-NG">{LANG_NAMES.en}</Link>{OTHER_LANGS.map((l) => <Link prefetch={false} key={l} href={`/${l}`} hrefLang={l}>{LANG_NAMES[l]}</Link>)}</div>
+        <div><h2>{t.jobSeekers}</h2><Link prefetch={false} href="/">{t.browseJobs}</Link><Link prefetch={false} href="/#industries">{t.byIndustry}</Link><Link prefetch={false} href="/remote-jobs-in-nigeria">{t.remoteJobs}</Link><Link prefetch={false} href="/graduate-trainee-jobs">{t.gradJobs}</Link><Link prefetch={false} href="/jobs-in-lagos">{t.jobsLagos}</Link><Link prefetch={false} href="/jobs-in-abuja">{t.jobsAbuja}</Link></div>
+        <div><h2>{t.employers}</h2><Link prefetch={false} href="/employers">{t.forEmployers}</Link><Link prefetch={false} href="/post">{t.postJob}</Link><Link prefetch={false} href="/dashboard">{t.myJobs}</Link><Link prefetch={false} href="/terms">{t.postingRules}</Link></div>
+        <div><h2>{t.resources}</h2><Link prefetch={false} href="/cv-writing">{t.cvWriting}</Link><Link prefetch={false} href="/past-questions/graduate-trainee">{t.menuGt}</Link><Link prefetch={false} href="/past-questions/civil-service">{t.menuCs}</Link><Link prefetch={false} href="/scholarships">{t.menuSch}</Link><Link prefetch={false} href="/blog">{t.menuBlog}</Link></div>
+        <div><h2>{t.about}</h2><Link prefetch={false} href="/about">{t.menuAbout}</Link><Link prefetch={false} href="/contact">{t.contact}</Link><Link prefetch={false} href="/terms">{t.terms}</Link><Link prefetch={false} href="/privacy">{t.privacy}</Link></div>
+        <div><h2>{t.language}</h2><Link prefetch={false} href="/" hrefLang="en-NG">{LANG_NAMES.en}</Link>{OTHER_LANGS.map((l) => <Link prefetch={false} key={l} href={`/${l}`} hrefLang={l}>{LANG_NAMES[l]}</Link>)}</div>
       </div>
-      <div className="wrap" style={{ marginTop: 22, fontSize: 13 }}>© {year} myjobsconnect. {t.neverPay}</div>
+      <div className="wrap" style={{ marginTop: 22, fontSize: 14 }}>© {year} myjobsconnect. {t.neverPay}</div>
     </footer>
   );
 }

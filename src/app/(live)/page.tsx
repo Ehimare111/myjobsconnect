@@ -7,6 +7,7 @@ import AutoForm from "@/components/AutoForm";
 import JobCard from "@/components/JobCard";
 import ScholarshipCard from "@/components/ScholarshipCard";
 import { popularPosts, publishedPosts } from "@/lib/postsData";
+import { siteShare } from "@/components/SiteDocument";
 import SetupNotice from "@/components/SetupNotice";
 import { PartnerCard } from "@/components/PartnerJobs";
 import { interleave, mixPage } from "@/lib/mixPages";
@@ -43,9 +44,10 @@ export async function generateMetadata({ searchParams }: PageProps<"/">): Promis
   const sp = await searchParams;
   const filtered = ["q", "city", "industry", "type", "level", "sort"].some((k) => list(sp[k]).length > 0);
   const page = Math.max(1, parseInt(one(sp.page)) || 1);
-  if (filtered) return { alternates: { canonical: "/" }, robots: { index: false, follow: true } };
+  const openGraph = { ...siteShare, url: "/" };
+  if (filtered) return { alternates: { canonical: "/" }, robots: { index: false, follow: true }, openGraph };
   // The home page in Pidgin, Yoruba, Hausa and Igbo lives at /pcm, /yo, /ha and /ig.
-  return { alternates: { canonical: page > 1 ? `/?page=${page}` : "/", languages: page > 1 ? undefined : hreflangs("/", (_, slug) => slug === "") } };
+  return { alternates: { canonical: page > 1 ? `/?page=${page}` : "/", languages: page > 1 ? undefined : hreflangs("/", (_, slug) => slug === "") }, openGraph };
 }
 
 export default async function Home({ searchParams }: PageProps<"/">) {
@@ -188,21 +190,21 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                 {q && <input type="hidden" name="q" value={q} />}
                 {city && <input type="hidden" name="city" value={city} />}
                 {sort !== "new" && <input type="hidden" name="sort" value={sort} />}
-                <h3>{t.industry}</h3>
+                <h2>{t.industry}</h2>
                 {INDUSTRIES.map((i) => (
                   <label className="opt" key={i}>
                     <input type="checkbox" name="industry" value={i} defaultChecked={industries.includes(i)} />
                     <span>{i}</span>
                   </label>
                 ))}
-                <h3>{t.jobType}</h3>
+                <h2>{t.jobType}</h2>
                 {JOB_TYPES.map((t) => (
                   <label className="opt" key={t}>
                     <input type="checkbox" name="type" value={t} defaultChecked={types.includes(t)} />
                     <span>{t}</span>
                   </label>
                 ))}
-                <h3><label htmlFor="lvl">{t.experience}</label></h3>
+                <h2><label htmlFor="lvl">{t.experience}</label></h2>
                 <select id="lvl" name="level" defaultValue={level}>
                   <option value="">{t.anyLevel}</option>
                   {LEVELS.map((l) => <option key={l}>{l}</option>)}

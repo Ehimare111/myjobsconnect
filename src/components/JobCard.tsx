@@ -23,7 +23,7 @@ export default async function JobCard({ job, t: words }: { job: Job; t?: Dict })
     <Link prefetch={false} className={isFeatured(job) ? "job featured" : "job"} href={`/jobs/${job.id}`}>
       <Avatar company={job.company} />
       <div>
-        <h4>{job.title}</h4>
+        <h3>{job.title}</h3>
         <div className="co">{job.company} · {place(job)}</div>
         {job.description && <p className="snip long">{summary(job.description)}</p>}
         <div className="meta">
