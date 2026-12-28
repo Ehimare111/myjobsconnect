@@ -2,12 +2,13 @@ import Link from "next/link";
 import ChannelCard from "@/components/ChannelCard";
 import JobCard from "@/components/JobCard";
 import { dict } from "@/lib/i18n";
-import PostList from "@/components/PostList";
+import PastQuestionList from "@/components/PastQuestionList";
 import { SITE_URL } from "@/lib/jobPosting";
 import type { Job } from "@/lib/jobs";
 import { withYear } from "@/lib/landings";
 import type { Post } from "@/lib/posts";
 import { COMPANY_PQ } from "@/lib/companyPQ";
+import { pastQuestionsPage } from "@/lib/relatedPages";
 
 export const GRAD_PQ = {
   h1: "Graduate Trainee Past Questions and Answers {year} (PDF)",
@@ -35,7 +36,7 @@ const TIPS = [
 
 const FAQS = [
   { q: "What is in a graduate trainee aptitude test in Nigeria?", a: "Most graduate trainee aptitude tests have numerical reasoning, verbal reasoning and logical or abstract reasoning sections. Some employers add general knowledge, current affairs, situational judgement or questions about their own company." },
-  { q: "How do I download the past questions?", a: "Open any past question set on this page, enter your name, email address and phone number, and the PDF downloads straight away." },
+  { q: "How do I download the past questions?", a: "Choose a company or open a past question set on this page, enter your name, email address and phone number, and the PDF downloads straight away." },
   { q: "Do companies repeat questions from past tests?", a: "Exact questions are rarely repeated, but the question types, difficulty and time limits stay very similar. Practising past questions is the best way to get used to the format and speed." },
   { q: "How long should I prepare for a graduate trainee test?", a: "Two to four weeks of regular practice is enough for most candidates. Short daily sessions under timed conditions work better than one long session before the test." },
   { q: "Which companies run graduate trainee programmes in Nigeria?", a: "Banks, oil and gas companies, FMCG manufacturers, telecoms operators and the big consulting and accounting firms all run graduate trainee programmes, usually recruiting once or twice a year. New openings are listed on our graduate trainee jobs page." },
@@ -45,6 +46,8 @@ const FAQS = [
 export default function GradPastQuestions({ posts, jobs }: { posts: Post[]; jobs: Job[] }) {
   const h1 = withYear(GRAD_PQ.h1);
   const path = "/past-questions/graduate-trainee";
+  // Sets that belong to a company download from that company's page.
+  const others = posts.filter((p) => !p.pdf_name || pastQuestionsPage(p) === path);
   const ld = [
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
@@ -60,20 +63,21 @@ export default function GradPastQuestions({ posts, jobs }: { posts: Post[]; jobs
       <h1>{h1}</h1>
       <p className="lead">Get ready for graduate trainee aptitude tests and interviews at Nigerian banks, oil and gas companies, FMCGs, telecoms and consulting firms. Download past questions and answers as PDFs, learn what each test section covers, and see the latest graduate trainee jobs.</p>
       <div className="pq-cta">
-        <a className="btn sun" href="#downloads">Download past questions</a>
+        <a className="btn sun" href="#companies">Download past questions</a>
         <Link className="btn ghost" href="/graduate-trainee-jobs">See graduate trainee jobs</Link>
       </div>
 
-      <section>
+      <section id="companies">
         <h2>Past questions by company</h2>
+        <p>Choose a company to download its past questions as PDFs.</p>
         <div className="cats">
           {Object.entries(COMPANY_PQ).map(([slug, c]) => <Link className="cat" key={slug} href={`/past-questions/${slug}`}>{c.linkLabel ?? `${c.name} past questions`}</Link>)}
         </div>
       </section>
 
       <section id="downloads">
-        <h2>Past questions and answers (PDF)</h2>
-        <PostList posts={posts} empty="New past questions are coming soon. Check back shortly." />
+        <h2>More past questions and answers (PDF)</h2>
+        <PastQuestionList posts={others} empty="New past questions are coming soon. Check back shortly." />
         <ChannelCard place="channel-past-questions" />
       </section>
 

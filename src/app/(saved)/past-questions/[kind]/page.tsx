@@ -3,7 +3,7 @@ import ChannelCard from "@/components/ChannelCard";
 import Guide from "@/components/Guide";
 import { CIVIL_SERVICE_GUIDE } from "@/lib/guides/pages";
 import { notFound } from "next/navigation";
-import PostList from "@/components/PostList";
+import PastQuestionList from "@/components/PastQuestionList";
 import GradPastQuestions, { GRAD_PQ } from "@/components/GradPastQuestions";
 import { withYear } from "@/lib/landings";
 import type { Job } from "@/lib/jobs";
@@ -93,7 +93,7 @@ export default async function PastQuestions({ params }: PageProps<"/past-questio
     <div className="wrap page">
       <h1>{PAGES[kind].title}</h1>
       <p className="lead">{PAGES[kind].intro}</p>
-      <PostList posts={posts} empty="New past questions are coming soon. Check back shortly." />
+      <PastQuestionList posts={posts} empty="New past questions are coming soon. Check back shortly." />
       <ChannelCard place="channel-past-questions" />
       {kind === "civil-service" && <Guide sections={CIVIL_SERVICE_GUIDE} />}
     </div>
