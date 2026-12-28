@@ -7,7 +7,7 @@ export default function ScholarshipCard({ post }: { post: Post }) {
     <Link prefetch={false} className="job schol" href={`/blog/${post.slug}`}>
       <div className="av" style={{ background: "#7a4fd6" }} aria-hidden>🎓</div>
       <div>
-        <h4>{post.title}</h4>
+        <h3>{post.title}</h3>
         <div className="co">Scholarship · myjobsconnect</div>
         <p className="snip long">{summary(post, 420)}</p>
         <div className="meta">

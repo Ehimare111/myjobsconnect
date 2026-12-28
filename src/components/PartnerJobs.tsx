@@ -11,7 +11,7 @@ export async function PartnerCard({ job: j }: { job: PartnerJob }) {
       data-gate={`${j.title}${j.company ? ` · ${j.company}` : ""} (partner)`}>
       <Avatar company={j.company || j.title} />
       <div>
-        <h4>{j.title}</h4>
+        <h3>{j.title}</h3>
         <div className="co">{[j.company, j.location].filter(Boolean).join(" · ")}</div>
         {j.snippet && <p className="snip">{j.snippet}</p>}
         <div className="meta">
