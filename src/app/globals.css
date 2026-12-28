@@ -98,6 +98,7 @@ footer a:hover{color:#fff}
 .cat{display:flex;justify-content:space-between;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;min-height:52px;background:var(--card);color:inherit;text-decoration:none}
 .cat:hover{border-color:var(--blue2)}
 .cat span{color:var(--soft);font-variant-numeric:tabular-nums}
+.more{margin-top:32px}.more h2{font-size:20px;margin:0 0 4px}.more .cats{padding-block:8px 24px}
 .sec h2{font-size:24px;letter-spacing:-.01em;margin:0 0 4px}
 .page{max-width:760px;padding-block:28px 56px}
 .page h1{font-size:clamp(30px,4vw,40px);line-height:1.08;margin:0 0 12px}

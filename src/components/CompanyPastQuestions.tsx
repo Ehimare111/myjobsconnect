@@ -7,10 +7,9 @@ import { SITE_URL } from "@/lib/jobPosting";
 import type { Job } from "@/lib/jobs";
 import { withYear } from "@/lib/landings";
 import type { Post } from "@/lib/posts";
-import { COMPANY_PQ } from "@/lib/companyPQ";
+import { COMPANY_PQ, companyPQLabel } from "@/lib/companyPQ";
 
 export const companyPQTitle = (slug: string) => withYear(COMPANY_PQ[slug].title ?? `${COMPANY_PQ[slug].name} Past Questions and Answers {year} (PDF)`);
-export const companyPQLabel = (slug: string) => COMPANY_PQ[slug].linkLabel ?? `${COMPANY_PQ[slug].name} past questions`;
 
 export default function CompanyPastQuestions({ slug, posts, related, jobs }: { slug: string; posts: Post[]; related: Post[]; jobs: Job[] }) {
   const c = COMPANY_PQ[slug];

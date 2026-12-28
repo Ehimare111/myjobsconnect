@@ -147,4 +147,5 @@ COMPANY_PQ["study-packs"] = {
   ],
 };
 
+export const companyPQLabel = (slug: string) => COMPANY_PQ[slug].linkLabel ?? `${COMPANY_PQ[slug].name} past questions`;
 export const isCompanyPQ = (s: string) => s in COMPANY_PQ;

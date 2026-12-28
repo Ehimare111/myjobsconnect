@@ -1,6 +1,5 @@
-import { companyPQLabel } from "@/components/CompanyPastQuestions";
 import { requireAdmin } from "@/lib/admin";
-import { COMPANY_PQ } from "@/lib/companyPQ";
+import { COMPANY_PQ, companyPQLabel } from "@/lib/companyPQ";
 import { LANG_NAMES } from "@/lib/i18n";
 import { SITE_URL } from "@/lib/jobPosting";
 import { LANDINGS } from "@/lib/landings";

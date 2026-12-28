@@ -23,3 +23,12 @@ export async function publishedPost(slug: string): Promise<Post | null> {
   if (error) throw error;
   return (data as Post) ?? null;
 }
+
+/** The most-read articles, for links from the home page and from other articles. */
+export async function popularPosts(category: Category, limit: number): Promise<Pick<Post, "slug" | "title">[]> {
+  if (!supabaseConfigured) return [];
+  const { data, error } = await publicClient().from("posts").select("slug, title").eq("published", true).eq("category", category)
+    .order("views", { ascending: false }).order("published_at", { ascending: false }).limit(limit);
+  if (error) throw error;
+  return data ?? [];
+}

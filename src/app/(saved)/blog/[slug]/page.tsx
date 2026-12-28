@@ -7,7 +7,8 @@ import PostViewCounter from "@/components/PostViewCounter";
 import ShareJob from "@/components/ShareJob";
 import { SITE_URL } from "@/lib/jobPosting";
 import { CATEGORIES, isWritten, postDate, postImages, postShareSummary, summary } from "@/lib/posts";
-import { publishedPost } from "@/lib/postsData";
+import { popularPosts, publishedPost } from "@/lib/postsData";
+import { relatedPages } from "@/lib/relatedPages";
 
 export const revalidate = 300;
 
@@ -37,6 +38,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
   const post = await publishedPost((await params).slug);
   if (!post) notFound();
   const cat = CATEGORIES[post.category];
+  const more = (await popularPosts(isWritten(post.category) ? post.category : "blog", 5)).filter((p) => p.slug !== post.slug).slice(0, 4);
   const images = postImages(post.body, SITE_URL);
   const share = postShareSummary(post);
   const jsonLd = JSON.stringify({
@@ -67,6 +69,16 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
         <p style={{ margin: "6px 0 12px" }}>Browse open jobs in every industry across Nigeria, updated every day.</p>
         <Link className="btn blue" href="/">Find jobs</Link>
       </div>
+      <section className="more">
+        <h2>Jobs and resources for you</h2>
+        <div className="cats">{relatedPages(post).map((r) => <Link prefetch={false} className="cat" key={r.href} href={r.href}>{r.label}</Link>)}</div>
+        {more.length > 0 && (
+          <>
+            <h2>{post.category === "scholarship" ? "More scholarships" : "Popular articles"}</h2>
+            <div className="cats">{more.map((p) => <Link prefetch={false} className="cat" key={p.slug} href={`/blog/${p.slug}`}>{p.title}</Link>)}</div>
+          </>
+        )}
+      </section>
     </article>
   );
 }
