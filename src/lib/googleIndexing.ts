@@ -72,6 +72,28 @@ export async function sendToGoogle(jobIds: string[], type: "URL_UPDATED" | "URL_
   return { ok, error };
 }
 
+/** Asks Google when it last received each job page from us. Read-only, and doesn't use up the daily sending limit. */
+export async function googleReceived(jobIds: string[]): Promise<{ received: Record<string, string | null>; error?: string }> {
+  const key = readKey();
+  if (!key) return { received: {}, error: "GOOGLE_INDEXING_KEY isn't set in Vercel." };
+  let token: string;
+  try { token = await accessToken(key); } catch (e) { return { received: {}, error: e instanceof Error ? e.message : String(e) }; }
+  const received: Record<string, string | null> = {};
+  const errors = await Promise.all(jobIds.map(async (id) => {
+    const page = encodeURIComponent(`${SITE}/jobs/${id}`);
+    const res = await fetch(`https://indexing.googleapis.com/v3/urlNotifications/metadata?url=${page}`, {
+      headers: { Authorization: `Bearer ${token}` }, cache: "no-store", signal: AbortSignal.timeout(8000),
+    }).catch((e) => String(e));
+    if (typeof res === "string") return res;
+    // 404 means Google has no record of us sending this page.
+    if (res.status === 404) { received[id] = null; return; }
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) return `${res.status}: ${body?.error?.message ?? ""}`;
+    received[id] = body?.latestUpdate?.notifyTime ?? null;
+  }));
+  return { received, error: errors.find(Boolean) };
+}
+
 /** Fire-and-forget after the response, on the live site only. */
 export function announceJobToGoogle(id: string, type: "URL_UPDATED" | "URL_DELETED" = "URL_UPDATED") {
   if (process.env.VERCEL_ENV !== "production" || !process.env.GOOGLE_INDEXING_KEY) return;

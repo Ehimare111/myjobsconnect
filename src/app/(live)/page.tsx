@@ -6,7 +6,7 @@ import Form from "next/form";
 import AutoForm from "@/components/AutoForm";
 import JobCard from "@/components/JobCard";
 import ScholarshipCard from "@/components/ScholarshipCard";
-import { publishedPosts } from "@/lib/postsData";
+import { popularPosts, publishedPosts } from "@/lib/postsData";
 import SetupNotice from "@/components/SetupNotice";
 import { PartnerCard } from "@/components/PartnerJobs";
 import { interleave, mixPage } from "@/lib/mixPages";
@@ -17,6 +17,7 @@ import { LANDINGS, landingFor } from "@/lib/landings";
 import { createClient, supabaseConfigured } from "@/lib/supabase/server";
 import { SITE_URL } from "@/lib/jobPosting";
 import { getT } from "@/lib/lang";
+import { COMPANY_PQ, companyPQLabel } from "@/lib/companyPQ";
 import { hreflangs } from "@/lib/langLandings";
 
 const SITE_JSON_LD = JSON.stringify([
@@ -84,7 +85,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     userAgent: h.get("user-agent") || "Mozilla/5.0",
   };
   const searching = Boolean(q || city || industries.length || types.length || level);
-  const [{ count: ownCount, error: countError }, { count: facetCount }, { data: stats }, partners, { data: featuredRows }, scholarships] = await Promise.all([
+  const [{ count: ownCount, error: countError }, { count: facetCount }, { data: stats }, partners, { data: featuredRows }, scholarships, articles] = await Promise.all([
     filtered(true),
     supabase.from("jobs").select("id", { count: "exact", head: true }).eq("status", "live").gt("expires_at", now),
     // Only published numbers are readable by visitors (row-level security).
@@ -94,6 +95,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     page === 1 ? filtered(false).gt("featured_until", now).order("featured_until", { ascending: false }).limit(6) : Promise.resolve({ data: [] }),
     // The newest scholarships are mixed into the first page of jobs when nobody is searching.
     page === 1 && !searching ? publishedPosts("scholarship", 3).catch(() => []) : Promise.resolve([]),
+    page === 1 && !searching ? popularPosts("blog", 6).catch(() => []) : Promise.resolve([]),
   ]);
   const ownTotal = ownCount ?? 0;
   // Each page mixes a few partner jobs in with our own, so partner jobs aren't all left on the last pages.
@@ -251,6 +253,27 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             ))}
           </div>
         </div>
+
+        {page === 1 && !searching && (
+          <>
+            {articles.length > 0 && (
+              <div className="sec">
+                <h2>{t.menuBlog}</h2>
+                <p className="co" style={{ margin: "0 0 12px" }}>{t.menuBlogSub}</p>
+                <div className="cats">
+                  {articles.map((a) => <Link prefetch={false} className="cat" key={a.slug} href={`/blog/${a.slug}`}>{a.title}</Link>)}
+                </div>
+              </div>
+            )}
+            <div className="sec">
+              <h2>{t.menuGt}</h2>
+              <p className="co" style={{ margin: "0 0 12px" }}>{t.menuGtSub}</p>
+              <div className="cats">
+                {Object.keys(COMPANY_PQ).map((s) => <Link prefetch={false} className="cat" key={s} href={`/past-questions/${s}`}>{companyPQLabel(s)}</Link>)}
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </>
   );

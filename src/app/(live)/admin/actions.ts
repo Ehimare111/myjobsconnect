@@ -13,7 +13,7 @@ import { isCategory, PDF_BUCKET, slugify } from "@/lib/posts";
 import { pingIndexNow } from "@/lib/indexNow";
 import { sendEmail } from "@/lib/email";
 import { offerEmail, offerRecipients, OFFER_REPLY_TO, OFFER_SUBJECT, type OfferAccount } from "@/lib/featuredOffer";
-import { announceJobToGoogle, sendToGoogle } from "@/lib/googleIndexing";
+import { announceJobToGoogle, googleReceived, sendToGoogle } from "@/lib/googleIndexing";
 
 /** Rebuilds the saved public pages (articles, scholarships, past questions …). The path has to name the (saved) folder. */
 const refreshSavedPages = () => revalidatePath("/(saved)", "layout");
@@ -328,4 +328,20 @@ export async function sendAllJobsToGoogle(): Promise<IndexState> {
   if (r.ok === ids.length) return { msg: `Sent all ${r.ok} open jobs to Google.` };
   if (r.error?.startsWith("429")) return { error: `Google accepted ${r.ok} of ${ids.length}. Google's daily limit is used up (new jobs you post are sent automatically and count towards it). It resets at 9 AM Nigerian time. Try again after that.` };
   return { error: `Google accepted ${r.ok} of ${ids.length}. ${r.error ?? ""}`.trim() };
+}
+
+export type ReceivedState = { rows?: { id: string; title: string; received: string }[]; error?: string };
+
+/** Asks Google which of the 10 newest open jobs it has received from us, and when. */
+export async function checkGoogleReceived(): Promise<ReceivedState> {
+  const { supabase } = await requireAdmin();
+  const { data, error } = await supabase.from("jobs").select("id, title").eq("status", "live").gt("expires_at", new Date().toISOString()).order("created_at", { ascending: false }).limit(10);
+  if (error) return { error: "Couldn't load the jobs. Please try again." };
+  const jobs = (data ?? []) as { id: string; title: string }[];
+  const r = await googleReceived(jobs.map((j) => j.id));
+  const when = (time: string) => new Date(time).toLocaleString("en-NG", { timeZone: "Africa/Lagos", dateStyle: "medium", timeStyle: "short" });
+  return {
+    rows: jobs.filter((j) => j.id in r.received).map((j) => ({ ...j, received: r.received[j.id] ? `Received ${when(r.received[j.id]!)}` : "Not received" })),
+    error: r.error,
+  };
 }
