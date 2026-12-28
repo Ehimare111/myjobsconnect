@@ -4,6 +4,7 @@ import { createClient as createSupabase } from "@supabase/supabase-js";
 import { SITE_URL } from "@/lib/jobPosting";
 import { LANDINGS } from "@/lib/landings";
 import { LANG_LANDINGS, langPath, OTHER_LANGS } from "@/lib/langLandings";
+import { pastQuestionsPage } from "@/lib/relatedPages";
 import { supabaseConfigured } from "@/lib/supabase/server";
 
 export const revalidate = 3600;
@@ -31,13 +32,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = createSupabase(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
     auth: { persistSession: false },
   });
-  const { data: posts } = await supabase.from("posts").select("slug, updated_at").eq("published", true).limit(5000);
+  const { data: posts } = await supabase.from("posts").select("slug, updated_at, title, category, pdf_name").eq("published", true).limit(5000);
   const { data } = await supabase.from("jobs").select("id, created_at")
     .eq("status", "live").gt("expires_at", new Date().toISOString())
     .order("created_at", { ascending: false }).limit(5000);
   return [
     ...pages,
-    ...(posts ?? []).map((p) => ({ url: `${SITE_URL}/blog/${p.slug}`, lastModified: p.updated_at, changeFrequency: "monthly" as const, priority: 0.7 })),
+    ...(posts ?? []).filter((p) => !pastQuestionsPage(p)).map((p) => ({ url: `${SITE_URL}/blog/${p.slug}`, lastModified: p.updated_at, changeFrequency: "monthly" as const, priority: 0.7 })),
     ...(data ?? []).map((j) => ({ url: `${SITE_URL}/jobs/${j.id}`, lastModified: j.created_at, changeFrequency: "weekly" as const, priority: 0.8 })),
   ];
 }

@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import Markdown from "@/components/Markdown";
-import PdfDownload from "@/components/PdfDownload";
 import PostViewCounter from "@/components/PostViewCounter";
 import ShareJob from "@/components/ShareJob";
 import { SITE_URL } from "@/lib/jobPosting";
 import { CATEGORIES, isWritten, postDate, postImages, postShareSummary, summary } from "@/lib/posts";
 import { popularPosts, publishedPost } from "@/lib/postsData";
-import { relatedPages } from "@/lib/relatedPages";
+import { pastQuestionsPage, relatedPages } from "@/lib/relatedPages";
 
 export const revalidate = 300;
 
@@ -37,6 +36,8 @@ export async function generateMetadata({ params }: PageProps<"/blog/[slug]">): P
 export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
   const post = await publishedPost((await params).slug);
   if (!post) notFound();
+  const main = pastQuestionsPage(post);
+  if (main) permanentRedirect(`${main}#${post.slug}`);
   const cat = CATEGORIES[post.category];
   const more = (await popularPosts(isWritten(post.category) ? post.category : "blog", 5)).filter((p) => p.slug !== post.slug).slice(0, 4);
   const images = postImages(post.body, SITE_URL);
@@ -62,7 +63,6 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
       <h1>{post.title}</h1>
       <p className="when">{postDate(post)}</p>
       <Markdown source={post.body} />
-      {post.pdf_name && !isWritten(post.category) && <PdfDownload postId={post.id} fileName={post.pdf_name} />}
       <ShareJob kind="article" url={`${SITE_URL}/blog/${post.slug}`} title={post.title} summary={share.long} short={share.short} />
       <div className="promo">
         <strong>Looking for a job?</strong>

@@ -2,7 +2,7 @@ import Link from "next/link";
 import ChannelCard from "@/components/ChannelCard";
 import JobCard from "@/components/JobCard";
 import { dict } from "@/lib/i18n";
-import PostList from "@/components/PostList";
+import PastQuestionList from "@/components/PastQuestionList";
 import { SITE_URL } from "@/lib/jobPosting";
 import type { Job } from "@/lib/jobs";
 import { withYear } from "@/lib/landings";
@@ -38,14 +38,14 @@ export default function CompanyPastQuestions({ slug, posts, related, jobs }: { s
 
       <section id="downloads">
         <h2>{c.downloadsHeading ?? `${c.name} past questions and answers (PDF)`}</h2>
-        <PostList posts={posts} empty={`New ${c.name} past questions are coming soon. Meanwhile, practise with the related sets below.`} />
+        <PastQuestionList posts={posts} empty={`New ${c.name} past questions are coming soon. Meanwhile, practise with the related sets below.`} />
         <ChannelCard place="channel-past-questions" />
       </section>
 
       {related.length > 0 && (
         <section>
           <h2>Related past questions</h2>
-          <PostList posts={related} empty="" />
+          <PastQuestionList posts={related} empty="" />
         </section>
       )}
 
