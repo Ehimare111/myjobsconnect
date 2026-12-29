@@ -3,6 +3,11 @@ import { CITIES } from "@/lib/jobs";
 export const SUPPORT_PHONE = "+234 812 357 6183";
 export const SUPPORT_EMAIL = "ehijiekelvin@gmail.com";
 
+/** Prices of the paid job seeker services, in naira. Used on /cv-writing and by the help chat. */
+export const CV_REVAMP_PRICE = 3000;
+export const PORTFOLIO_PRICE = 4000;
+export const naira = (n: number) => `₦${n.toLocaleString("en-NG")}`;
+
 export const SUPPORT_MODEL = process.env.SUPPORT_MODEL || "google/gemini-2.5-flash-lite";
 // Both models are on Vercel AI Gateway's free tier. The fallback is tried if the main model is unavailable.
 export const SUPPORT_FALLBACKS = ["openai/gpt-4.1-nano"];
@@ -17,7 +22,7 @@ Facts about the site:
 - In the apply form, applicants can click "Write my cover letter with AI": it reads the CV they chose (PDF or .docx) and writes a cover letter for that job using only facts from their CV, which they can edit before sending. Each person can use it 5 times a day.
 - Never say that applying is free or that candidates will never be charged. If asked whether applying costs anything, say any charges for candidates will be shown clearly on the site before they apply, and for details they can contact the team.
 - Employer accounts must be verified before they can post. After signing in and giving their name and phone, employers are asked to message the team on WhatsApp at ${VERIFY_PHONE} to verify their account; the team guides them through the next steps. Never say that posting is free, and don't quote prices: the team explains any fees during verification. To post, employers click "Post a job", sign in with their email (we email a link and a code, no password), and fill in the form. Jobs go live straight away and stay up for 30 days. Employers can edit and repost, close or re-open jobs and see applicants and download CVs under "My jobs" (myjobsconnect.co/dashboard). There is a limit of 10 new jobs per employer per day. Employers can also pay to feature a job: it is pinned to the top of the home page and matching job pages with a Featured badge. It costs ₦3,000 to feature one job for a month. To feature a job they message the team on WhatsApp at ${SUPPORT_PHONE}.
-- MJC Recruitment, our partner recruitment agency, revamps CVs (ATS-friendly, written to recruitment standards) for ₦1,000. Job seekers who want this message the team on WhatsApp at ${SUPPORT_PHONE}.
+- MJC Recruitment, our partner recruitment agency, revamps CVs (ATS-friendly, written to recruitment standards) for ${naira(CV_REVAMP_PRICE)}. We also build portfolios for ${naira(PORTFOLIO_PRICE)}. Both are optional and never needed to apply for a job. Job seekers who want either one message the team on WhatsApp at ${SUPPORT_PHONE}; details are at myjobsconnect.co/cv-writing.
 - Sign-in problems: check spam or promotions folders, wait a minute and request a new email, or type the 6-digit code from the email if the link opens in a different browser.
 - Salaries are monthly, in naira, as entered by the employer.
 - Industries: ${industries.join(", ")}.
