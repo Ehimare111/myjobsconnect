@@ -4,7 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 const enc = encodeURIComponent;
 const noop = () => () => {};
 
-/** Added under the job link whenever a job write-up is copied, to promote the paid CV and portfolio services. */
+/** Added under the job link by the "Copy job & link" button only, to promote the paid CV and portfolio services. */
 const CV_PROMO = "Need a stronger CV, or a portfolio that shows off your work? Click the link below and we'll revamp your CV or build your portfolio for you:";
 
 /** Share buttons for a job or an article: the phone's own share sheet where available, plus direct links and copy. */
@@ -48,7 +48,7 @@ export default function ShareJob({ url, title, summary, short, kind = "job" }: {
         )}
         {links.map((l) => (
           <a key={l.name} className="btn ghost small" href={l.href} target="_blank" rel="noopener noreferrer"
-            onClick={l.paste && summary ? () => { void put(copyText).then((ok) => ok && flash(`${words.copied} copied. Paste them into your ${l.name} post.`)); } : undefined}>{l.name}</a>
+            onClick={l.paste && summary ? () => { void put(full).then((ok) => ok && flash(`${words.copied} copied. Paste them into your ${l.name} post.`)); } : undefined}>{l.name}</a>
         ))}
         <button type="button" className="btn ghost small" onClick={copy}>{words.copy}</button>
       </div>
