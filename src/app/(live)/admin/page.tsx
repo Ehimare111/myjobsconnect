@@ -31,7 +31,7 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
   const industry = typeof sp.industry === "string" ? sp.industry.trim().slice(0, 60) : "";
   if (industry) query = query.eq("industry", industry);
   const now = new Date().toISOString();
-  const [{ data, count }, live, apps, users, stats, facets, clicksTotal, bySource, cvOffer] = await Promise.all([
+  const [{ data, count }, live, apps, users, stats, facets, clicksTotal, apiTotal] = await Promise.all([
     query.range((page - 1) * PER, page * PER - 1),
     supabase.from("jobs").select("id", { count: "exact", head: true }).eq("status", "live"),
     supabase.from("applications").select("id", { count: "exact", head: true }),
@@ -39,18 +39,8 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
     supabase.from("site_stats").select("*").eq("id", 1).maybeSingle(),
     supabase.from("jobs").select("company, created_at").eq("status", "live").gt("expires_at", now),
     supabase.from("talent_applies").select("id", { count: "exact", head: true }),
-    supabase.rpc("admin_applies_by_source"),
-    supabase.rpc("admin_cv_offer_stats"),
+    supabase.from("talent_applies").select("id", { count: "exact", head: true }).like("job", "%(partner)"),
   ]);
-  // Apply clicks and CV applications by where the visitor came from (empty until the 0023 SQL is run).
-  const sources = (bySource.data ?? []) as { source: string | null; clicks: number; applications: number }[];
-  // WhatsApp Channel invites: times seen and button taps per placement, under places starting "channel-".
-  // The other places are the old CV revamp offers, which are no longer shown.
-  const offerRows = (cvOffer.data ?? []) as { place: string; shown: number; taps: number; shown_7d: number; taps_7d: number }[];
-  const cvRows = offerRows.filter((r) => !r.place.startsWith("channel-"));
-  const channelRows = offerRows.filter((r) => r.place.startsWith("channel-"));
-  const CV_PLACES: Record<string, string> = { "apply-popup": "Popup after the Apply details form (old)", "apply-gate": "Link in the Apply details form", "job-page": "Job page card", "apply-form": "Email apply form", "past-questions": "Past questions pages", home: "Home page", download: "After a PDF download", banner: "Red bar on job, blog and past questions pages" };
-  const CHANNEL_PLACES: Record<string, string> = { "channel-apply": "Popup after the Apply details form", "channel-application": "Popup after sending a CV application", "channel-download": "Popup after a PDF download", "channel-banner": "Green bar on job, blog and past questions pages", "channel-gate": "Link in the Apply details form", "channel-home": "Home page card", "channel-job-page": "Job page card", "channel-apply-form": "Card in the email apply form", "channel-applied": "Card after sending a CV application", "channel-past-questions": "Past questions pages card", "channel-download-card": "Card after a PDF download" };
   const liveJobs = facets.data ?? [];
   const dayAgo = new Date(now).getTime() - 86_400_000;
   const actual = {
@@ -67,11 +57,6 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
     : { data: [] };
   const clicks = new Map<string, number>();
   for (const r of clickRows ?? []) clicks.set(r.job_id, (clicks.get(r.job_id) ?? 0) + 1);
-  // Clicks on API (partner) jobs: they have no job of ours, so group them by the job's name.
-  const { data: apiRows } = await allRows<{ job: string | null }>((f, t) => supabase.from("talent_applies").select("job").like("job", "%(partner)").order("id", { ascending: false }).range(f, t));
-  const apiClicks = new Map<string, number>();
-  for (const r of apiRows ?? []) { const name = String(r.job ?? "").replace(/ \(partner\)$/, ""); apiClicks.set(name, (apiClicks.get(name) ?? 0) + 1); }
-  const apiTop = [...apiClicks].sort((a, b) => b[1] - a[1]).slice(0, 30);
   const link = (p: number) => `/admin?${new URLSearchParams({ ...(q && { q }), ...(status && { status }), ...(employer && { employer, who }), ...(industry && { industry }), ...(p > 1 && { page: String(p) }) })}`;
 
   return (
@@ -80,38 +65,11 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
         <div><strong>{live.count ?? 0}</strong>live jobs</div>
         <div><strong>{apps.count ?? 0}</strong>email applications</div>
         <div><strong>{clicksTotal.count ?? 0}</strong>Data submissions</div>
-        <div><strong>{apiRows?.length ?? 0}</strong>API data submissions</div>
+        <div><strong>{apiTotal.count ?? 0}</strong>API data submissions</div>
         <div><strong>{users.data?.length ?? 0}</strong>accounts</div>
       </div>
       {page === 1 && !q && !status && !employer && !industry && <SiteStatsForm stats={stats.data} actual={actual} />}
       {page === 1 && !q && !status && !employer && !industry && <GoogleIndexButton ready={googleIndexingReady()} />}
-      {page === 1 && !q && !status && !employer && !industry && !bySource.error && (
-        <section style={{ margin: "20px 0" }}>
-          <h2 style={{ fontSize: 20, marginBottom: 4 }}>Where applicants come from</h2>
-          <p className="co" style={{ marginTop: 0 }}>The site or link each visitor arrived from. A later direct visit keeps their earlier source. &ldquo;Before tracking&rdquo; is everything recorded before source tracking began.</p>
-          {sources.length ? (
-            <table className="table stack">
-              <thead><tr><th>Source</th><th>Data submissions (Apply clicks)</th><th>Email applications</th></tr></thead>
-              <tbody>{sources.map((r) => {
-                const name = r.source === null ? "Before tracking" : r.source === "x" ? "X (Twitter)" : r.source[0].toUpperCase() + r.source.slice(1);
-                return <tr key={r.source ?? ""}><td data-l="Source">{name}</td><td data-l="Data submissions">{r.clicks}</td><td data-l="Email applications">{r.applications}</td></tr>;
-              })}</tbody>
-            </table>
-          ) : <p className="co">No applications yet.</p>}
-        </section>
-      )}
-      {page === 1 && !q && !status && !employer && !industry && !cvOffer.error && (<>
-        <section style={{ margin: "20px 0" }}>
-          <h2 style={{ fontSize: 20, marginBottom: 4 }}>WhatsApp Channel invites</h2>
-          <p className="co" style={{ marginTop: 0 }}>How many people tapped to join your WhatsApp Channel, by where they saw the invite. Only the popups and the green bar count how often they were seen, so only they have a tap rate. Your own browser isn&apos;t counted.</p>
-          <OfferTable rows={channelRows} names={CHANNEL_PLACES} empty="No views yet." />
-        </section>
-        <section style={{ margin: "20px 0" }}>
-          <h2 style={{ fontSize: 20, marginBottom: 4 }}>Old CV revamp offer taps</h2>
-          <p className="co" style={{ marginTop: 0 }}>Taps on the ₦1,000 CV revamp offers before WhatsApp Channel invites replaced them. Kept for your records.</p>
-          <OfferTable rows={cvRows} names={CV_PLACES} empty="No taps yet." />
-        </section>
-      </>)}
       {employer && (
         <div className="ok" style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", justifyContent: "space-between" }}>
           <span>Showing only the jobs posted by <strong>{who || "this employer"}</strong>.</span>
@@ -155,18 +113,6 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
         </table>
       </div>
       {!jobs.length && <div className="empty">No jobs match.</div>}
-      {page === 1 && !q && !status && !employer && !industry && (
-        <section style={{ marginTop: 28 }}>
-          <h2 style={{ fontSize: 20, marginBottom: 4 }}>API data submissions ({apiRows?.length ?? 0})</h2>
-          <p className="co" style={{ marginTop: 0 }}>Clicks on jobs from Jooble, Careerjet, JSearch and Active Jobs DB. People apply on the job site itself. See who in <Link href="/admin/talent">Applicants list</Link>.</p>
-          {apiTop.length ? (
-            <table className="table stack">
-              <thead><tr><th>API job</th><th>Data submissions</th></tr></thead>
-              <tbody>{apiTop.map(([name, n]) => <tr key={name}><td data-l="API job">{name}</td><td data-l="Data submissions">{n}</td></tr>)}</tbody>
-            </table>
-          ) : <p className="co">No clicks on API jobs yet.</p>}
-        </section>
-      )}
       {total > PER && (
         <div className="pager">
           {page > 1 && <Link className="btn ghost" href={link(page - 1)}>Previous</Link>}
@@ -175,24 +121,5 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
         </div>
       )}
     </>
-  );
-}
-
-/** Views and taps per placement, for the WhatsApp Channel invites and the old CV revamp offers. */
-function OfferTable({ rows, names, empty }: { rows: { place: string; shown: number; taps: number; taps_7d: number }[]; names: Record<string, string>; empty: string }) {
-  if (!rows.length) return <p className="co">{empty}</p>;
-  return (
-    <table className="table stack">
-      <thead><tr><th>Where</th><th>Taps, last 7 days</th><th>Taps, all time</th><th>Seen, all time</th><th>Tap rate</th></tr></thead>
-      <tbody>{rows.map((r) => (
-        <tr key={r.place}>
-          <td data-l="Where">{names[r.place] ?? r.place}</td>
-          <td data-l="Taps, last 7 days">{r.taps_7d}</td>
-          <td data-l="Taps, all time">{r.taps}</td>
-          <td data-l="Seen, all time">{r.shown || "–"}</td>
-          <td data-l="Tap rate">{r.shown ? `${Math.round((r.taps / r.shown) * 100)}%` : "–"}</td>
-        </tr>
-      ))}</tbody>
-    </table>
   );
 }

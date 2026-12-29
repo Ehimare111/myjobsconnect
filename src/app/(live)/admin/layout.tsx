@@ -19,6 +19,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
       <nav className="adminnav" aria-label="Admin">
         <strong>Admin</strong>
         <Link href="/admin">Jobs</Link>
+        <Link href="/admin/analytics">Analytics</Link>
         <Link href="/admin/accounts">Accounts</Link>
         <Link href="/admin/verify">Verification{waiting > 0 && <span className="badge">{waiting}</span>}</Link>
         <Link href="/admin/messages">Messages{(unread ?? 0) > 0 && <span className="badge">{unread}</span>}</Link>
