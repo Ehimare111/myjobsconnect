@@ -4,6 +4,9 @@ import { useState, useSyncExternalStore } from "react";
 const enc = encodeURIComponent;
 const noop = () => () => {};
 
+/** Added under the job link by the "Copy job & link" button only, to promote the paid CV and portfolio services. */
+const CV_PROMO = "Need a stronger CV, or a portfolio that shows off your work? Click the link below and we'll revamp your CV or build your portfolio for you:";
+
 /** Share buttons for a job or an article: the phone's own share sheet where available, plus direct links and copy. */
 export default function ShareJob({ url, title, summary, short, kind = "job" }: { url: string; title: string; summary?: string; short?: string; kind?: "job" | "article" }) {
   const words = kind === "job"
@@ -14,6 +17,7 @@ export default function ShareJob({ url, title, summary, short, kind = "job" }: {
   const canShare = useSyncExternalStore(noop, () => "share" in navigator, () => false);
   const text = summary || `${title}: ${words.fallback}`;
   const full = `${text}\n${url}`;
+  const copyText = kind === "job" ? `${full}\n\n${CV_PROMO}\n${new URL("/cv-writing", url).href}` : full;
   // Facebook and LinkedIn only accept a link, so the write-up is copied first for the user to paste.
   const links = [
     { name: "WhatsApp", href: `https://wa.me/?text=${enc(full)}` },
@@ -27,8 +31,8 @@ export default function ShareJob({ url, title, summary, short, kind = "job" }: {
   const put = async (s: string) => { try { await navigator.clipboard.writeText(s); return true; } catch { return false; } };
 
   const copy = async () => {
-    if (await put(full)) flash(`${words.copied} and link copied ✓`);
-    else window.prompt("Copy this:", full);
+    if (await put(copyText)) flash(`${words.copied} and link copied ✓`);
+    else window.prompt("Copy this:", copyText);
   };
 
   const share = async () => {
