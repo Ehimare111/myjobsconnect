@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import CvPageTracker from "@/components/CvPageTracker";
 import Guide from "@/components/Guide";
 import { CV_WRITING_GUIDE } from "@/lib/guides/pages";
 import { SITE_URL } from "@/lib/jobPosting";
@@ -75,6 +76,7 @@ const JSON_LD = JSON.stringify({
 export default function CvWriting() {
   return (
     <>
+      <CvPageTracker />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON_LD }} />
       <section className="top">
         <div className="wrap hero cvx-hero">
@@ -85,8 +87,8 @@ export default function CvWriting() {
               revamp your CV or build you a portfolio, so employers can finally see what you can do.
             </p>
             <div className="cta">
-              <a className="btn sun" href={WA_CV} target="_blank" rel="noopener">Revamp my CV for {CV}</a>
-              <a className="btn ghost light" href={WA_PORTFOLIO} target="_blank" rel="noopener">Build my portfolio for {PORTFOLIO}</a>
+              <a data-cv-button="top-cv" className="btn sun" href={WA_CV} target="_blank" rel="noopener">Revamp my CV for {CV}</a>
+              <a data-cv-button="top-portfolio" className="btn ghost light" href={WA_PORTFOLIO} target="_blank" rel="noopener">Build my portfolio for {PORTFOLIO}</a>
             </div>
             <p className="cvx-small">Both buttons open WhatsApp.</p>
           </div>
@@ -135,7 +137,7 @@ export default function CvWriting() {
                 <li>Written for the kind of job you want</li>
                 <li>Final copy in Word and PDF</li>
               </ul>
-              <a className="btn wa" href={WA_CV} target="_blank" rel="noopener">Revamp my CV</a>
+              <a data-cv-button="price-cv" className="btn wa" href={WA_CV} target="_blank" rel="noopener">Revamp my CV</a>
             </div>
             <div>
               <h3>Portfolio building</h3>
@@ -147,11 +149,11 @@ export default function CvWriting() {
                 <li>Your skills and contact details, easy to find</li>
                 <li>Ready to send with your applications</li>
               </ul>
-              <a className="btn wa" href={WA_PORTFOLIO} target="_blank" rel="noopener">Build my portfolio</a>
+              <a data-cv-button="price-portfolio" className="btn wa" href={WA_PORTFOLIO} target="_blank" rel="noopener">Build my portfolio</a>
             </div>
           </div>
-          <p className="cvx-both">Want both? That&apos;s {BOTH} in total. <a href={WA_BOTH} target="_blank" rel="noopener">Order both on WhatsApp</a></p>
-          <p className="note">Need a cover letter or LinkedIn profile too? <a href={WA_ASK} target="_blank" rel="noopener">Ask us for a price</a>.</p>
+          <p className="cvx-both">Want both? That&apos;s {BOTH} in total. <a data-cv-button="price-both" href={WA_BOTH} target="_blank" rel="noopener">Order both on WhatsApp</a></p>
+          <p className="note">Need a cover letter or LinkedIn profile too? <a data-cv-button="price-ask" href={WA_ASK} target="_blank" rel="noopener">Ask us for a price</a>.</p>
         </section>
 
         <section>
@@ -170,10 +172,10 @@ export default function CvWriting() {
           <h2>The next job you want will be posted soon. Be ready for it.</h2>
           <p>You can send the same CV and hope for a different answer, or send one that shows who you really are.</p>
           <div className="cta" style={{ justifyContent: "center" }}>
-            <a className="btn wa" href={WA_CV} target="_blank" rel="noopener">Revamp my CV for {CV}</a>
-            <a className="btn wa" href={WA_PORTFOLIO} target="_blank" rel="noopener">Build my portfolio for {PORTFOLIO}</a>
+            <a data-cv-button="end-cv" className="btn wa" href={WA_CV} target="_blank" rel="noopener">Revamp my CV for {CV}</a>
+            <a data-cv-button="end-portfolio" className="btn wa" href={WA_PORTFOLIO} target="_blank" rel="noopener">Build my portfolio for {PORTFOLIO}</a>
           </div>
-          <p>Or call <a href={`tel:${SUPPORT_PHONE.replace(/\s/g, "")}`}>{SUPPORT_PHONE}</a>, or email <a href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("CV revamp or portfolio")}`}>{SUPPORT_EMAIL}</a>.</p>
+          <p>Or call <a data-cv-button="end-call" href={`tel:${SUPPORT_PHONE.replace(/\s/g, "")}`}>{SUPPORT_PHONE}</a>, or email <a data-cv-button="end-email" href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("CV revamp or portfolio")}`}>{SUPPORT_EMAIL}</a>.</p>
           <p className="note">This is an optional paid service. You never need it to apply for a job here, and employers on this site may not ask you for money. See our <Link prefetch={false} href="/terms">terms</Link>.</p>
         </section>
 
