@@ -158,7 +158,7 @@ export function closingDate(iso: string) {
  * A write-up of a job for sharing on WhatsApp, Telegram and other social apps, in the hiring format:
  *   Hiring: [Role] at [Company] · [Remote / City] · [Pay]
  *   We're / what the company does, from the description.
- *   What you'll own: [the area], from the responsibilities when the description lists them.
+ *   Job description: [the first duty], from the responsibilities when the description lists them.
  *   This is for you if [1–2 requirements].
  * A line is left out when the job has nothing to fill it with.
  */
@@ -191,7 +191,7 @@ export function shareSummary(j: Job): { long: string; short: string; headline: s
   const sentences = prose.join(" ").split(/(?<=[.!?])\s+/);
   const lead = firstBit(sentences.filter((x) => !howToApply.test(x)).join(" "), 240);
 
-  // "You'll own …": the first responsibility listed under a responsibilities heading, if there is one.
+  // "Job description": the first responsibility listed under a responsibilities heading, if there is one.
   let own = "";
   const respAt = lines.findIndex((l) => /responsibilit|your role|what you.?ll do|duties/i.test(l) && l.length < 60);
   if (respAt >= 0) {
@@ -204,7 +204,7 @@ export function shareSummary(j: Job): { long: string; short: string; headline: s
   const long = [
     headline,
     ...(lead ? ["", lead] : []),
-    ...(own ? ["", `What you'll own: ${own}`] : []),
+    ...(own ? ["", `Job description: ${own}`] : []),
     ...(reqs.length ? ["", "This is for you if you have:", ...reqs] : []),
     "",
     `${j.job_type} · ${j.level} · Closes ${closes}`,
