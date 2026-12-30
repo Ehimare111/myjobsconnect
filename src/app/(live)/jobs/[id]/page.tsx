@@ -26,7 +26,7 @@ async function getJob(id: string) {
 export async function generateMetadata({ params }: PageProps<"/jobs/[id]">): Promise<Metadata> {
   if (!supabaseConfigured) return {};
   const job = await getJob((await params).id);
-  // Link previews follow the same hiring format as the share text: the "Hiring: …" line, then what the company does.
+  // Link previews follow the same hiring format as the share text: the "We are hiring: …" line, then what the company does.
   const share = job && shareSummary(job);
   const preview = share ? (share.lead ? `${share.headline}. ${share.lead}` : share.headline).slice(0, 200) : "";
   return job ? {

@@ -156,7 +156,7 @@ export function closingDate(iso: string) {
 
 /**
  * A write-up of a job for sharing on WhatsApp, Telegram and other social apps, in the hiring format:
- *   Hiring: [Role] at [Company] · [Remote / City] · [Pay]
+ *   We are hiring: [Role] at [Company] · [Remote / City] · [Pay]
  *   We're / what the company does, from the description.
  *   Job description: [the first duty], from the responsibilities when the description lists them.
  *   This is for you if [1–2 requirements].
@@ -177,7 +177,7 @@ export function shareSummary(j: Job): { long: string; short: string; headline: s
   const closes = new Date(j.expires_at).toLocaleDateString("en-GB", { timeZone: "Africa/Lagos", day: "numeric", month: "short", year: "numeric" });
   const salary = pay(j);
   const where = j.city === "Remote" ? "Remote" : place(j);
-  const headline = ["Hiring: " + `${tidyCase(j.title)} at ${j.company}`, where, salary !== "Unspecified" ? `${salary} a month` : ""]
+  const headline = ["We are hiring: " + `${tidyCase(j.title)} at ${j.company}`, where, salary !== "Unspecified" ? `${salary} a month` : ""]
     .filter(Boolean).join(" · ");
 
   // The description, split into lines, without the "Location: …" / "Salary: …" fact lines and capitalised
