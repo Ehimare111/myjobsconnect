@@ -44,14 +44,14 @@ export default function DataJaraPopup({ place, onDone, doneLabel = "Continue" }:
           <h2 id="dj-h">{c.title}</h2>
           <p>{c.text}</p>
         </div>
-        <ul className="dj-prices" aria-label="Price of 1GB for 7 days">
-          {DATA_PRICES.map((p) => <li key={p.network}><span>{p.network} 1GB</span><b>{p.price}</b></li>)}
+        <ul className="dj-prices" aria-label="Data prices">
+          {DATA_PRICES.map((p) => <li key={p.network}><span>{p.network} {p.size}</span><b>{p.price}</b></li>)}
         </ul>
         <div style={{ display: "grid", gap: 8 }}>
           <a className="btn dj-btn" href={dataJaraLink(place)} target="_blank" rel="noopener" autoFocus onClick={() => logCvOffer("tap", place)}>Buy cheap data now</a>
           <button type="button" className="btn ghost" onClick={onDone}>{doneLabel}</button>
         </div>
-        <p className="dj-small">Prices are for 1GB lasting 7 days. 9mobile data is also available. No account needed, and a full refund if your data can&apos;t be delivered.</p>
+        <p className="dj-small">See more plans and full plan details on DataJara, including 9mobile. No account needed, and a full refund if your data can&apos;t be delivered.</p>
       </div>
     </div>
   );

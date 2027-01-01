@@ -9,7 +9,7 @@ export default function DataJaraLine() {
   if (!DATAJARA_URL) return null;
   return (
     <a className="dj-line" href={dataJaraLink("data-gate")} target="_blank" rel="noopener" onClick={() => logCvOffer("tap", "data-gate")}>
-      <span><strong>Data running low?</strong> Get 1GB from {DATA_FROM} on DataJara.</span> <b>Buy data →</b>
+      <span><strong>Data running low?</strong> Get {DATA_FROM} on DataJara.</span> <b>Buy data →</b>
     </a>
   );
 }
