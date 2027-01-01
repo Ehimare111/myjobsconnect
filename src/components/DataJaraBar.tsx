@@ -38,7 +38,7 @@ export default function DataJaraBar() {
     <aside className="djbar" aria-label="Buy cheap data on DataJara">
       <span className="djbar-icon" aria-hidden="true">📶</span>
       <div className="djbar-text">
-        <strong>Need cheap data? 1GB from {DATA_FROM}</strong>
+        <strong>Need cheap data? {DATA_FROM}</strong>
         <span>Buy MTN, Airtel, Glo or 9mobile data on DataJara. No account needed.</span>
       </div>
       <a className="djbar-btn" href={dataJaraLink("data-banner")} target="_blank" rel="noopener" onClick={() => { logCvOffer("tap", "data-banner"); close(); }}>

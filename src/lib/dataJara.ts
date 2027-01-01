@@ -4,16 +4,17 @@ import type { DataPlace } from "@/lib/cvOffer";
 export const DATAJARA_URL = "https://www.datajara.com.ng";
 
 /**
- * Prices shown in the adverts, for 1GB lasting 7 days. They don't update by themselves: when a price changes on
- * DataJara, change it here too. Last checked against datajara.com.ng on 1 January 2027.
+ * Plans shown in the adverts, chosen by the owner, who asked for their duration to be left out. They don't update by
+ * themselves: when a price changes on DataJara, change it here too. Checked against datajara.com.ng on 1 January 2027:
+ * MTN 1GB is its 7-day plan; Airtel 1.5GB and Glo 1.5GB are its 1-day plans.
  */
 export const DATA_PRICES = [
-  { network: "MTN", price: "₦500" },
-  { network: "Airtel", price: "₦395" },
-  { network: "Glo", price: "₦400" },
+  { network: "MTN", size: "1GB", price: "₦500" },
+  { network: "Airtel", size: "1.5GB", price: "₦460" },
+  { network: "Glo", size: "1.5GB", price: "₦290" },
 ] as const;
-/** The lowest of the prices above, for the one-line adverts. */
-export const DATA_FROM = "₦395";
+/** The best deal above, for the adverts with room for one price. */
+export const DATA_FROM = "1.5GB from ₦290";
 
 /** A link to DataJara that tells its analytics which advert the visitor came from. */
 export const dataJaraLink = (place: DataPlace) =>

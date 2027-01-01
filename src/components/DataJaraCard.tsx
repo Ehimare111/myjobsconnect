@@ -6,15 +6,15 @@ import { DATA_FROM, DATAJARA_URL, dataJaraLink } from "@/lib/dataJara";
 const COPY = {
   "data-apply-form": {
     title: "Don't run out of data before you hit send",
-    text: `Top up in minutes on DataJara. 1GB from ${DATA_FROM}, and this form stays open while you buy.`,
+    text: `Top up in minutes on DataJara. ${DATA_FROM}, and this form stays open while you buy.`,
   },
   "data-applied": {
     title: "Keep your data on for the next application",
-    text: `Get MTN, Airtel, Glo or 9mobile data on DataJara. 1GB from ${DATA_FROM}.`,
+    text: `Get MTN, Airtel, Glo or 9mobile data on DataJara. ${DATA_FROM}.`,
   },
   "data-download-card": {
     title: "Need data for more past questions?",
-    text: `Buy cheap data for any network on DataJara. 1GB from ${DATA_FROM}.`,
+    text: `Buy cheap data for any network on DataJara. ${DATA_FROM}.`,
   },
 } satisfies Partial<Record<DataPlace, { title: string; text: string }>>;
 
