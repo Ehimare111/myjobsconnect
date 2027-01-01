@@ -7,22 +7,22 @@ import { DATA_FROM, DATA_PRICES, DATAJARA_URL, dataJaraLink } from "@/lib/dataJa
 const CARD = {
   "data-apply": {
     title: "Don't let your data finish halfway through an application",
-    text: "Top up in minutes on DataJara, our sister site, then come back and apply.",
+    text: "Top up in minutes on DataJara, then come back and apply.",
   },
   "data-application": {
     title: "Application sent. Stay online for the reply.",
-    text: "Employers reply by email, call and WhatsApp. Keep your data on with DataJara, our sister site.",
+    text: "Employers reply by email, call and WhatsApp. Keep your data on with DataJara.",
   },
   "data-download": {
     title: "Downloads finish data fast. Top up for cheap.",
-    text: "Get data in minutes on DataJara, our sister site, and keep practising.",
+    text: "Get data in minutes on DataJara, and keep practising.",
   },
 } satisfies Partial<Record<DataPlace, { title: string; text: string }>>;
 
 /** The one-line adverts. */
 const LINE = {
-  "data-gate": { lead: "Data running low?", text: `Get 1GB from ${DATA_FROM} on DataJara, our sister site.` },
-  "data-banner": { lead: "Need cheap data?", text: `1GB from ${DATA_FROM} on DataJara, our sister site.` },
+  "data-gate": { lead: "Data running low?", text: `Get 1GB from ${DATA_FROM} on DataJara.` },
+  "data-banner": { lead: "Need cheap data?", text: `1GB from ${DATA_FROM} on DataJara.` },
 } satisfies Partial<Record<DataPlace, { lead: string; text: string }>>;
 
 function useSeen(place: DataPlace) {
