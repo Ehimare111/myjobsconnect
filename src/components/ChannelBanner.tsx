@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { WHATSAPP_CHANNEL } from "@/components/WhatsAppFollow";
+import { DataJaraLine } from "@/components/DataJaraAd";
 import { logCvOffer } from "@/lib/cvOffer";
 
 const CLOSED_KEY = "mjc-chbar-closed";
@@ -12,6 +13,7 @@ const SHOW_ON = /^\/(jobs|blog|past-questions)\/[^/]+/;
  * A green "join our WhatsApp Channel" bar that slides up from the bottom of the screen 2 seconds after a
  * visitor opens a job, a blog post or scholarship, or a past questions page (never on the home page or lists).
  * It's a bar, not a full-screen popup, so it doesn't hide the page (Google penalises intrusive mobile popups).
+ * A one-line advert for DataJara, our sister site, sits under the invite.
  * Closing it, or tapping the button, hides it for the rest of the visit.
  */
 export default function ChannelBanner() {
@@ -45,6 +47,7 @@ export default function ChannelBanner() {
         Join the channel →
       </a>
       <button type="button" className="chbar-x" aria-label="Close" onClick={close}>×</button>
+      <DataJaraLine place="data-banner" />
     </aside>
   );
 }

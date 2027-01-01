@@ -1,14 +1,18 @@
 "use client";
 import { useEffect, useState } from "react";
 import { WHATSAPP_CHANNEL } from "@/components/WhatsAppFollow";
-import { logCvOffer, type ChannelPlace } from "@/lib/cvOffer";
+import { DataJaraCard } from "@/components/DataJaraAd";
+import { logCvOffer } from "@/lib/cvOffer";
+
+const DATA_AD = { "channel-apply": "data-apply", "channel-application": "data-application", "channel-download": "data-download" } as const;
 
 /**
- * Shown after every form a job seeker submits: invites them to follow our WhatsApp Channel.
+ * Shown after every form a job seeker submits: invites them to follow our WhatsApp Channel,
+ * with an advert for DataJara, our sister site, underneath.
  * Counts each time it's seen and each tap of the join button (see the admin page).
  * `onDone` runs when they close it, whether or not they joined.
  */
-export default function ChannelPopup({ place, onDone, doneLabel = "Continue" }: { place: ChannelPlace; onDone: () => void; doneLabel?: string }) {
+export default function ChannelPopup({ place, onDone, doneLabel = "Continue" }: { place: keyof typeof DATA_AD; onDone: () => void; doneLabel?: string }) {
   const [joined, setJoined] = useState(false);
   useEffect(() => { if (WHATSAPP_CHANNEL) logCvOffer("shown", place); }, [place]);
   useEffect(() => {
@@ -52,6 +56,7 @@ export default function ChannelPopup({ place, onDone, doneLabel = "Continue" }: 
             </>
           )}
         </div>
+        <DataJaraCard place={DATA_AD[place]} />
       </div>
     </div>
   );

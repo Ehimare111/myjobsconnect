@@ -5,6 +5,7 @@ import { cleanPhone, NG_STATES } from "@/lib/jobs";
 import { joinTalent } from "@/app/talentActions";
 import { WHATSAPP_CHANNEL } from "@/components/WhatsAppFollow";
 import ChannelPopup from "@/components/ChannelPopup";
+import { DataJaraLine } from "@/components/DataJaraAd";
 import { trackPixel } from "@/components/MetaPixel";
 import { visitSource } from "@/lib/visitSource";
 import { logCvOffer } from "@/lib/cvOffer";
@@ -114,6 +115,7 @@ export default function ApplyGate() {
               <span aria-hidden="true">🔔</span> Want to hear about jobs like this earlier? <strong>Join our free WhatsApp Channel</strong>
             </a>
           )}
+          <DataJaraLine place="data-gate" />
         </form>
       </div>
     </div>
