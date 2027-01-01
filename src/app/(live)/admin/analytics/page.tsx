@@ -7,8 +7,6 @@ export const metadata = { title: "Analytics" };
 
 type Row = { place: string; shown: number; taps: number; shown_7d: number; taps_7d: number };
 
-const CV_PLACES: Record<string, string> = { "apply-popup": "Popup after the Apply details form (old)", "apply-gate": "Link in the Apply details form", "job-page": "Job page card", "apply-form": "Email apply form", "past-questions": "Past questions pages", home: "Home page", download: "After a PDF download", banner: "Red bar on job, blog and past questions pages" };
-const CHANNEL_PLACES: Record<string, string> = { "channel-apply": "Popup after the Apply details form (old)", "channel-application": "Popup after sending a CV application (old)", "channel-download": "Popup after a PDF download (old)", "channel-banner": "Green bar on job, blog and past questions pages (old)", "channel-gate": "Link in the Apply details form (old)", "channel-home": "Home page card", "channel-job-page": "Job page card", "channel-apply-form": "Card in the email apply form (old)", "channel-applied": "Card after sending a CV application (old)", "channel-past-questions": "Past questions pages card", "channel-download-card": "Card after a PDF download (old)" };
 const DATA_PLACES: Record<string, string> = { "data-apply": "Popup after the Apply details form", "data-application": "Popup after sending a CV application", "data-download": "Popup after a PDF download", "data-banner": "Bar on job, blog and past questions pages", "data-gate": "Line in the Apply details form", "data-apply-form": "Card in the email apply form", "data-applied": "Card after sending a CV application", "data-download-card": "Card after a PDF download" };
 
 const num = (n: number) => n.toLocaleString("en-NG");
@@ -24,8 +22,8 @@ export default async function Analytics() {
     supabase.from("posts").select("id, title, slug, views").eq("published", true).gt("views", 0).order("views", { ascending: false }).limit(20),
   ]);
 
-  // One table holds four kinds of rows: "cvpage-" (the CV and portfolio page), "channel-" (WhatsApp Channel
-  // invites), "data-" (DataJara adverts), and no prefix (the old CV revamp offers, which are no longer shown).
+  // One table holds "cvpage-" rows (the CV and portfolio page) and "data-" rows (DataJara adverts), shown here. It also holds
+  // "channel-" rows (WhatsApp Channel invites) and rows with no prefix (the old CV revamp offers), which are kept but not shown.
   const rows = (events.data ?? []) as Row[];
   const byPlace = new Map(rows.map((r) => [r.place, r]));
   const get = (place: string): Row => byPlace.get(place) ?? { place, shown: 0, taps: 0, shown_7d: 0, taps_7d: 0 };
@@ -35,9 +33,7 @@ export default async function Analytics() {
   const buttonNames = Object.fromEntries(Object.entries(CV_PAGE_BUTTONS).map(([b, name]) => [`cvpage-${b}`, name]));
   const clicks = buttons.reduce((n, r) => n + r.taps, 0);
   const clicks7 = buttons.reduce((n, r) => n + r.taps_7d, 0);
-  const channelRows = rows.filter((r) => r.place.startsWith("channel-"));
   const dataRows = rows.filter((r) => r.place.startsWith("data-"));
-  const oldRows = rows.filter((r) => !r.place.startsWith("channel-") && !r.place.startsWith("data-") && !r.place.startsWith("cvpage-"));
 
   // Apply clicks and CV applications by where the visitor came from.
   const sources = (bySource.data ?? []) as { source: string | null; clicks: number; applications: number }[];
@@ -61,10 +57,6 @@ export default async function Analytics() {
             <PlaceTable rows={buttons} names={buttonNames} where="Button" />
           </>
         )}
-      </Section>
-
-      <Section title="WhatsApp Channel invites" note="How many people tapped to join your WhatsApp Channel, by where they saw the invite. Rows marked old are the popups, bar and cards that DataJara adverts replaced; their past numbers are kept.">
-        {events.error ? <LoadError /> : <PlaceTable rows={channelRows} names={CHANNEL_PLACES} where="Where" />}
       </Section>
 
       <Section title="DataJara adverts" note="How many people saw and tapped the adverts for your sister site, datajara.com.ng, by where they saw them. Cards count taps only, so they have no click rate.">
@@ -99,10 +91,6 @@ export default async function Analytics() {
             <tbody>{apiTop.map(([name, n]) => <tr key={name}><td data-l="API job">{name}</td><td data-l="Data submissions">{num(n)}</td></tr>)}</tbody>
           </table>
         ) : <p className="co">No clicks on API jobs yet.</p>}
-      </Section>
-
-      <Section title="Old CV revamp offer taps" note="Taps on the ₦1,000 CV revamp offers before WhatsApp Channel invites replaced them. Kept for your records.">
-        {events.error ? <LoadError /> : <PlaceTable rows={oldRows} names={CV_PLACES} where="Where" />}
       </Section>
     </>
   );
