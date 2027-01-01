@@ -3,12 +3,11 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { cleanPhone, NG_STATES } from "@/lib/jobs";
 import { joinTalent } from "@/app/talentActions";
-import { WHATSAPP_CHANNEL } from "@/components/WhatsAppFollow";
-import ChannelPopup from "@/components/ChannelPopup";
-import { DataJaraLine } from "@/components/DataJaraAd";
+import DataJaraPopup from "@/components/DataJaraPopup";
+import DataJaraLine from "@/components/DataJaraLine";
+import { DATAJARA_URL } from "@/lib/dataJara";
 import { trackPixel } from "@/components/MetaPixel";
 import { visitSource } from "@/lib/visitSource";
-import { logCvOffer } from "@/lib/cvOffer";
 
 export const TALENT_KEY = "mjc-talent";
 export type Talent = { name: string; email: string; phone: string; profession: string; state?: string };
@@ -28,7 +27,7 @@ export default function ApplyGate() {
   const [target, setTarget] = useState<HTMLElement | null>(null);
   const [error, setError] = useState("");
   const passing = useRef(false);
-  // After the details form, invite them to the WhatsApp Channel before carrying on.
+  // After the details form, show the DataJara advert before carrying on.
   const [promo, setPromo] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -59,10 +58,10 @@ export default function ApplyGate() {
     try { el.click(); } finally { passing.current = false; }
   }
 
-  // After the details form, every time, invite them to the WhatsApp Channel before carrying on.
+  // After the details form, every time, show the DataJara advert before carrying on.
   if (promo) {
     const el = promo;
-    return <ChannelPopup place="channel-apply" doneLabel="Continue to apply" onDone={() => { setPromo(null); proceed(el); }} />;
+    return <DataJaraPopup place="data-apply" doneLabel="Continue to apply" onDone={() => { setPromo(null); proceed(el); }} />;
   }
 
   if (!target) return null;
@@ -85,9 +84,9 @@ export default function ApplyGate() {
     // On ad landing pages (where the Meta pixel is loaded) this counts as a lead; elsewhere it does nothing.
     trackPixel("Lead", { content_name: job, content_category: "Job application" });
     setTarget(null);
-    // The WhatsApp Channel popup shows every time someone submits their details
-    // (if the channel is switched off, carry straight on).
-    if (WHATSAPP_CHANNEL) setPromo(el); else proceed(el);
+    // The DataJara popup shows every time someone submits their details
+    // (if the adverts are switched off, carry straight on).
+    if (DATAJARA_URL) setPromo(el); else proceed(el);
   }
 
   return (
@@ -110,12 +109,7 @@ export default function ApplyGate() {
           {error && <p className="err" role="alert">{error}</p>}
           <button className="btn blue" type="submit">Continue to apply</button>
           <p className="note">We may contact you about jobs that match your profession. See our <Link href="/privacy">privacy policy</Link>.</p>
-          {WHATSAPP_CHANNEL && (
-            <a className="wa-inline" href={WHATSAPP_CHANNEL} target="_blank" rel="noopener" onClick={() => logCvOffer("tap", "channel-gate")}>
-              <span aria-hidden="true">🔔</span> Want to hear about jobs like this earlier? <strong>Join our free WhatsApp Channel</strong>
-            </a>
-          )}
-          <DataJaraLine place="data-gate" />
+          <DataJaraLine />
         </form>
       </div>
     </div>

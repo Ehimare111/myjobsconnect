@@ -4,14 +4,14 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { whatsappNumber } from "@/lib/jobs";
 import { apply, coverLetter, type ApplyState } from "./actions";
 import { savedTalent } from "@/components/ApplyGate";
-import { WHATSAPP_CHANNEL } from "@/components/WhatsAppFollow";
-import ChannelPopup from "@/components/ChannelPopup";
+import DataJaraPopup from "@/components/DataJaraPopup";
+import { DATAJARA_URL } from "@/lib/dataJara";
 import { visitSource } from "@/lib/visitSource";
 
 export default function ApplyForm({ jobId, hasLink = false, mjc = false, onApplied }: { jobId: string; hasLink?: boolean; mjc?: boolean; onApplied?: () => void }) {
   const [open, setOpen] = useState(false);
-  // After the application is sent, the WhatsApp Channel popup shows until they close it.
-  const [popupDone, setPopupDone] = useState(!WHATSAPP_CHANNEL);
+  // After the application is sent, the DataJara popup shows until they close it.
+  const [popupDone, setPopupDone] = useState(!DATAJARA_URL);
   const [state, action, pending] = useActionState<ApplyState, FormData>(apply, {});
   const cvRef = useRef<HTMLInputElement>(null);
   const noteRef = useRef<HTMLTextAreaElement>(null);
@@ -32,7 +32,7 @@ export default function ApplyForm({ jobId, hasLink = false, mjc = false, onAppli
   }
   // Lets a page record the application, e.g. as a Meta pixel Lead on an ad landing page.
   useEffect(() => { if (state.ok) onApplied?.(); }, [state.ok]); // eslint-disable-line react-hooks/exhaustive-deps
-  // After a successful application (and the channel popup), send the applicant on to the employer's own application page.
+  // After a successful application (and the DataJara popup), send the applicant on to the employer's own application page.
   useEffect(() => {
     if (!state.ok || !state.applyUrl || !popupDone) return;
     const t = setTimeout(() => window.location.assign(state.applyUrl!), 4000);
@@ -41,7 +41,7 @@ export default function ApplyForm({ jobId, hasLink = false, mjc = false, onAppli
 
   if (state.ok) return (
     <div className="ok">
-      {!popupDone && <ChannelPopup place="channel-application" doneLabel={state.applyUrl ? "Continue to the employer's page" : "Continue"} onDone={() => setPopupDone(true)} />}
+      {!popupDone && <DataJaraPopup place="data-application" doneLabel={state.applyUrl ? "Continue to the employer's page" : "Continue"} onDone={() => setPopupDone(true)} />}
       Thanks, {state.name}. Your application has been sent to the employer.
       {state.applyUrl && (
         <p style={{ margin: "10px 0 0" }}>

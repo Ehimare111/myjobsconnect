@@ -8,8 +8,8 @@ export const metadata = { title: "Analytics" };
 type Row = { place: string; shown: number; taps: number; shown_7d: number; taps_7d: number };
 
 const CV_PLACES: Record<string, string> = { "apply-popup": "Popup after the Apply details form (old)", "apply-gate": "Link in the Apply details form", "job-page": "Job page card", "apply-form": "Email apply form", "past-questions": "Past questions pages", home: "Home page", download: "After a PDF download", banner: "Red bar on job, blog and past questions pages" };
-const CHANNEL_PLACES: Record<string, string> = { "channel-apply": "Popup after the Apply details form", "channel-application": "Popup after sending a CV application", "channel-download": "Popup after a PDF download", "channel-banner": "Green bar on job, blog and past questions pages", "channel-gate": "Link in the Apply details form", "channel-home": "Home page card", "channel-job-page": "Job page card", "channel-apply-form": "Card in the email apply form", "channel-applied": "Card after sending a CV application", "channel-past-questions": "Past questions pages card", "channel-download-card": "Card after a PDF download" };
-const DATA_PLACES: Record<string, string> = { "data-apply": "Popup after the Apply details form", "data-application": "Popup after sending a CV application", "data-download": "Popup after a PDF download", "data-banner": "Line in the green bar on job, blog and past questions pages", "data-gate": "Line in the Apply details form" };
+const CHANNEL_PLACES: Record<string, string> = { "channel-apply": "Popup after the Apply details form (old)", "channel-application": "Popup after sending a CV application (old)", "channel-download": "Popup after a PDF download (old)", "channel-banner": "Green bar on job, blog and past questions pages (old)", "channel-gate": "Link in the Apply details form (old)", "channel-home": "Home page card", "channel-job-page": "Job page card", "channel-apply-form": "Card in the email apply form", "channel-applied": "Card after sending a CV application", "channel-past-questions": "Past questions pages card", "channel-download-card": "Card after a PDF download" };
+const DATA_PLACES: Record<string, string> = { "data-apply": "Popup after the Apply details form", "data-application": "Popup after sending a CV application", "data-download": "Popup after a PDF download", "data-banner": "Bar on job, blog and past questions pages", "data-gate": "Line in the Apply details form" };
 
 const num = (n: number) => n.toLocaleString("en-NG");
 const rate = (taps: number, shown: number) => (shown ? `${Math.round((taps / shown) * 1000) / 10}%` : "–");
@@ -63,7 +63,7 @@ export default async function Analytics() {
         )}
       </Section>
 
-      <Section title="WhatsApp Channel invites" note="How many people tapped to join your WhatsApp Channel, by where they saw the invite. Only the popups and the green bar count how often they were seen, so only they have a click rate.">
+      <Section title="WhatsApp Channel invites" note="How many people tapped to join your WhatsApp Channel, by where they saw the invite. Rows marked old are the popups and the bar that DataJara adverts replaced; their past numbers are kept.">
         {events.error ? <LoadError /> : <PlaceTable rows={channelRows} names={CHANNEL_PLACES} where="Where" />}
       </Section>
 

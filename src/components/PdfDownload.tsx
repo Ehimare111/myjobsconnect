@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useActionState, useEffect, useId, useState } from "react";
-import ChannelPopup from "@/components/ChannelPopup";
+import DataJaraPopup from "@/components/DataJaraPopup";
+import { DATAJARA_URL } from "@/lib/dataJara";
 import ChannelCard from "@/components/ChannelCard";
 import { requestDownload, type DownloadState } from "@/app/(saved)/blog/[slug]/actions";
 
@@ -9,7 +10,7 @@ export default function PdfDownload({ postId, fileName }: { postId: string; file
   const id = useId(); // Several downloads can share a page, so each form needs its own field ids.
   const [state, run, pending] = useActionState<DownloadState, FormData>(requestDownload, {});
   useEffect(() => { if (state.url) window.location.assign(state.url); }, [state.url]);
-  // After the download starts, invite them to the WhatsApp Channel. Shows again for each new download.
+  // After the download starts, show the DataJara advert. Shows again for each new download.
   const [popupFor, setPopupFor] = useState<string | undefined>();
 
   return (
@@ -18,7 +19,7 @@ export default function PdfDownload({ postId, fileName }: { postId: string; file
       <p className="co"><strong>{fileName}</strong>. Enter your details and the download starts straight away. It&apos;s free.</p>
       {state.url ? (
         <div className="ok" role="status">
-          {popupFor !== state.url && <ChannelPopup place="channel-download" onDone={() => setPopupFor(state.url)} />}
+          {DATAJARA_URL && popupFor !== state.url && <DataJaraPopup place="data-download" onDone={() => setPopupFor(state.url)} />}
           Your download has started. If it didn&apos;t, <a href={state.url}>tap here to download</a>.
           <ChannelCard compact place="channel-download-card" />
         </div>
