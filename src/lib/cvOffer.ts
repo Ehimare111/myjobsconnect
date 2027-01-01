@@ -4,7 +4,7 @@ import { visitSource } from "@/lib/visitSource";
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|headless|lighthouse|pingdom/i;
 
 /**
- * Where a WhatsApp Channel invite appears, as shown in the admin page. Stored in cv_offer_events with a
+ * Where a WhatsApp Channel invite appears. Stored in cv_offer_events with a
  * "channel-" prefix (also used by the channel popups, bar and cards that DataJara adverts replaced); rows with no prefix are taps on the old CV revamp offers.
  */
 export type ChannelPlace =
