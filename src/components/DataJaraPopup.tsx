@@ -39,9 +39,11 @@ export default function DataJaraPopup({ place, onDone, doneLabel = "Continue" }:
   return (
     <div className="gate-bg">
       <div className="gate dj" role="dialog" aria-modal="true" aria-labelledby="dj-h">
-        <span className="dj-badge">{c.badge}</span>
-        <h2 id="dj-h">{c.title}</h2>
-        <p>{c.text}</p>
+        <div className="dj-head">
+          <span className="dj-badge">{c.badge}</span>
+          <h2 id="dj-h">{c.title}</h2>
+          <p>{c.text}</p>
+        </div>
         <ul className="dj-prices" aria-label="Price of 1GB for 7 days">
           {DATA_PRICES.map((p) => <li key={p.network}><span>{p.network} 1GB</span><b>{p.price}</b></li>)}
         </ul>
