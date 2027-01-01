@@ -3,7 +3,7 @@ import { Archivo } from "next/font/google";
 import SupportChat from "@/components/SupportChat";
 import SiteAnalytics from "@/components/SiteAnalytics";
 import ApplyGate from "@/components/ApplyGate";
-import ChannelBanner from "@/components/ChannelBanner";
+import DataJaraBar from "@/components/DataJaraBar";
 import "@/app/globals.css";
 
 /** Google Analytics measurement ID, only if it looks like G-XXXX. */
@@ -55,7 +55,7 @@ export default function SiteDocument({ htmlLang, header, footer, children }: { h
         <SupportChat />
         <SiteAnalytics />
         <ApplyGate />
-        <ChannelBanner />
+        <DataJaraBar />
       </body>
     </html>
   );
