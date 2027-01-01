@@ -5,13 +5,14 @@ const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegra
 
 /**
  * Where a WhatsApp Channel invite appears, as shown in the admin page. Stored in cv_offer_events with a
- * "channel-" prefix (also used by the channel popups and bar that DataJara adverts replaced); rows with no prefix are taps on the old CV revamp offers.
+ * "channel-" prefix (also used by the channel popups, bar and cards that DataJara adverts replaced); rows with no prefix are taps on the old CV revamp offers.
  */
 export type ChannelPlace =
-  | "channel-home" | "channel-job-page" | "channel-apply-form" | "channel-applied" | "channel-past-questions" | "channel-download-card";
+  | "channel-home" | "channel-job-page" | "channel-past-questions";
 
 /** Where a DataJara (our sister site) advert appears. Stored in cv_offer_events too, with a "data-" prefix. */
-export type DataPlace = "data-apply" | "data-application" | "data-download" | "data-gate" | "data-banner";
+export type DataPlace = "data-apply" | "data-application" | "data-download" | "data-gate" | "data-banner"
+  | "data-apply-form" | "data-applied" | "data-download-card"; // cards
 
 /**
  * Buttons and links on the CV and portfolio page (/cv-writing), with the names shown in Admin > Analytics.

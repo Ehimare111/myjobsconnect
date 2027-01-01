@@ -17,4 +17,4 @@ export const DATA_FROM = "₦395";
 
 /** A link to DataJara that tells its analytics which advert the visitor came from. */
 export const dataJaraLink = (place: DataPlace) =>
-  `${DATAJARA_URL}/?utm_source=myjobsconnect&utm_medium=popup&utm_campaign=${place}`;
+  `${DATAJARA_URL}/?utm_source=myjobsconnect&utm_medium=website&utm_campaign=${place}`;

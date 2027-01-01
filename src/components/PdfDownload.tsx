@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useActionState, useEffect, useId, useState } from "react";
 import DataJaraPopup from "@/components/DataJaraPopup";
 import { DATAJARA_URL } from "@/lib/dataJara";
-import ChannelCard from "@/components/ChannelCard";
+import DataJaraCard from "@/components/DataJaraCard";
 import { requestDownload, type DownloadState } from "@/app/(saved)/blog/[slug]/actions";
 
 export default function PdfDownload({ postId, fileName }: { postId: string; fileName: string }) {
@@ -21,7 +21,7 @@ export default function PdfDownload({ postId, fileName }: { postId: string; file
         <div className="ok" role="status">
           {DATAJARA_URL && popupFor !== state.url && <DataJaraPopup place="data-download" onDone={() => setPopupFor(state.url)} />}
           Your download has started. If it didn&apos;t, <a href={state.url}>tap here to download</a>.
-          <ChannelCard compact place="channel-download-card" />
+          <DataJaraCard place="data-download-card" />
         </div>
       ) : (
         <form action={run}>

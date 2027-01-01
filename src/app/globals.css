@@ -400,6 +400,7 @@ footer .btn.wa{margin-top:12px;min-height:40px}
 .dj .dj-small{margin-top:12px;font-size:13px}
 .dj-line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:8px;background:#eef0ff;border:1px solid #c9cdf5;color:#1d2160;text-decoration:none;font-size:14px;line-height:1.35}
 .dj-line:hover{background:#e0e3ff}.dj-line b{flex:none;color:#2a2f86}
+.djc{background:#eef0ff;border-color:#c9cdf5}.djc strong{color:#1d2160}.djc .chc-free{color:#2a2f86}.btn.dj-btn.small{min-height:44px}
 /* DataJara bar: slides up from the bottom 2 seconds after arrival */
 .djbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;gap:12px;padding:12px max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:#2a2f86;color:#fff;border-top:3px solid #ffc93c;box-shadow:0 -8px 28px rgb(20 23 70/.4);animation:djbar-in .45s cubic-bezier(.2,.9,.3,1.2)}
 .djbar-icon{font-size:28px;line-height:1}
