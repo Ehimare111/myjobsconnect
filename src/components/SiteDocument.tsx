@@ -56,6 +56,8 @@ export default function SiteDocument({ htmlLang, header, footer, children }: { h
         <SiteAnalytics />
         <ApplyGate />
         <DataJaraBar />
+        {/* Turns the "Listed on yourhack" link in the footer into their badge, which also counts visitors. Its address is allowed in next.config.ts. */}
+        <script async src="https://yourhack.ai/snippet.js" data-listing="myjobsconnect" />
       </body>
     </html>
   );

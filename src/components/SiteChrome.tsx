@@ -86,6 +86,9 @@ export function SiteFooter({ t, year }: { t: Dict; year: number }) {
         <div><h2>{t.language}</h2><Link prefetch={false} href="/" hrefLang="en-NG">{LANG_NAMES.en}</Link>{OTHER_LANGS.map((l) => <Link prefetch={false} key={l} href={`/${l}`} hrefLang={l}>{LANG_NAMES[l]}</Link>)}</div>
       </div>
       <div className="wrap" style={{ marginTop: 22, fontSize: 14 }}>© {year} myjobsconnect. {t.neverPay}</div>
+      <div className="wrap" style={{ marginTop: 10, fontSize: 14 }}>
+        <a href="https://yourhack.ai/directory/myjobsconnect" data-yh-badge="myjobsconnect" target="_blank" rel="noopener">Listed on yourhack</a>
+      </div>
     </footer>
   );
 }
