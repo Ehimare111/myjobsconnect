@@ -46,7 +46,7 @@ export default async function EditJob({ params, searchParams }: PageProps<"/admi
       <aside className="box" style={{ position: "static" }}>
         <p style={{ marginTop: 0 }}><span className={`status ${job.status === "live" ? "live" : ""}`}>{job.status[0].toUpperCase() + job.status.slice(1)}</span> · posted {daysAgo(job.created_at).toLowerCase()} · closes {closingDate(job.expires_at)}</p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", margin: "0 0 14px" }}>
-          <Link href={`/jobs/${job.id}`}>View on the site</Link>
+          {job.status === "live" && new Date(job.expires_at) > new Date() && <Link href={`/jobs/${job.id}`}>View on the site</Link>}
           <AdminShare {...shareProps} />
         </div>
         <StatusButtons job={job} back />

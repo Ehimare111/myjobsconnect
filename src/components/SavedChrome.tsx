@@ -13,7 +13,7 @@ const cookieLang = (): Lang => {
   return isLang(v) ? v : "en";
 };
 /** The language the visitor picked. The saved page is in English, so that is what shows until the browser takes over. */
-const useLang = () => useSyncExternalStore(subscribe, cookieLang, () => "en" as const);
+export const useLang = () => useSyncExternalStore(subscribe, cookieLang, () => "en" as const);
 
 /** Supabase keeps the login in a cookie named sb-…-auth-token, split into .0, .1 … when it is long. */
 const hasLoginCookie = () => /(?:^|; )sb-[^=;]+-auth-token(?:\.\d+)?=/.test(document.cookie);
