@@ -4,8 +4,8 @@ import { useState, useSyncExternalStore } from "react";
 const enc = encodeURIComponent;
 const noop = () => () => {};
 
-/** Added under the job link by the "Copy job & link" button only, to promote the paid CV and portfolio services. */
-const CV_PROMO = "Need a stronger CV, or a portfolio that shows off your work? Click the link below and we'll revamp your CV or build your portfolio for you:";
+/** Added under the job link by the "Copy job & link" button only, to advertise DataJara. The owner chose the .top address for this text. */
+const DATA_PROMO = "Buy cheap MTN, Airtel, Glo or 9mobile data for any number in minutes on DataJara: https://www.datajara.top";
 
 /** Share buttons for a job or an article: the phone's own share sheet where available, plus direct links and copy. */
 export default function ShareJob({ url, title, summary, short, kind = "job" }: { url: string; title: string; summary?: string; short?: string; kind?: "job" | "article" }) {
@@ -17,7 +17,7 @@ export default function ShareJob({ url, title, summary, short, kind = "job" }: {
   const canShare = useSyncExternalStore(noop, () => "share" in navigator, () => false);
   const text = summary || `${title}: ${words.fallback}`;
   const full = `${text}\n${url}`;
-  const copyText = kind === "job" ? `${full}\n\n${CV_PROMO}\n${new URL("/cv-writing", url).href}` : full;
+  const copyText = kind === "job" ? `${full}\n\n${DATA_PROMO}` : full;
   // Facebook and LinkedIn only accept a link, so the write-up is copied first for the user to paste.
   const links = [
     { name: "WhatsApp", href: `https://wa.me/?text=${enc(full)}` },
