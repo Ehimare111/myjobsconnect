@@ -122,13 +122,13 @@ export function pay(j: Pick<Job, "salary_min" | "salary_max">, t?: Pick<When, "u
   return t?.unspecified ?? "Unspecified";
 }
 
-export function daysAgo(iso: string, t?: When) {
-  const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
+export function daysAgo(iso: string, t?: When, now = Date.now()) {
+  const d = Math.floor((now - new Date(iso).getTime()) / 86_400_000);
   if (t) return d <= 0 ? t.today : d === 1 ? t.yesterday : t.daysAgo(d);
   return d <= 0 ? "Today" : d === 1 ? "Yesterday" : `${d} days ago`;
 }
 
-export const isNew = (iso: string) => Date.now() - new Date(iso).getTime() < 2 * 86_400_000;
+export const isNew = (iso: string, now = Date.now()) => now - new Date(iso).getTime() < 2 * 86_400_000;
 
 const COLORS = ["#0f4c9c", "#c93a23", "#2b59c3", "#8a3ffc", "#b35c00", "#007a87", "#a3195b", "#3b6e00"];
 export function avatar(company: string) {

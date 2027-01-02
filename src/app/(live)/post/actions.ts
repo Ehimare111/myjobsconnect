@@ -6,6 +6,7 @@ import { parseJobForm } from "@/lib/jobForm";
 import { getIndustries } from "@/lib/industries";
 import { createClient } from "@/lib/supabase/server";
 import { pingIndexNow } from "@/lib/indexNow";
+import { refreshJobPage } from "@/lib/refreshJobs";
 import { announceJobToGoogle } from "@/lib/googleIndexing";
 import { cleanPhone } from "@/lib/jobs";
 
@@ -19,6 +20,7 @@ export async function postJob(_: FormState, form: FormData): Promise<FormState> 
   if (error?.code === "42501") return { error: "Your account hasn't been verified yet. Please message us on WhatsApp to verify it, then try again." };
   if (error) return { error: error.message.includes("limit") ? "You've reached today's posting limit. Please try again tomorrow." : "We couldn't publish the job. Please try again." };
   revalidatePath("/");
+  refreshJobPage(data.id);
   pingIndexNow([`/jobs/${data.id}`, "/"]);
   announceJobToGoogle(data.id);
   redirect(`/jobs/${data.id}`);

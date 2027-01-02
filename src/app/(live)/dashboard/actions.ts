@@ -7,6 +7,7 @@ import { parseJobForm } from "@/lib/jobForm";
 import { getIndustries } from "@/lib/industries";
 import { createClient } from "@/lib/supabase/server";
 import { pingIndexNow } from "@/lib/indexNow";
+import { refreshAllJobPages, refreshJobPage } from "@/lib/refreshJobs";
 import { announceJobToGoogle } from "@/lib/googleIndexing";
 
 export async function setStatus(form: FormData) {
@@ -24,6 +25,7 @@ export async function setStatus(form: FormData) {
   await supabase.from("jobs").update(patch).eq("id", id).eq("employer_id", user.id);
   revalidatePath("/dashboard");
   revalidatePath("/");
+  refreshAllJobPages();
   pingIndexNow([`/jobs/${id}`]);
   announceJobToGoogle(id);
 }
@@ -46,7 +48,7 @@ export async function updateMyJob(_: FormState, form: FormData): Promise<FormSta
   if (error) return { error: "We couldn't save your changes. Please try again." };
   revalidatePath("/dashboard");
   revalidatePath("/");
-  revalidatePath(`/jobs/${id}`);
+  refreshJobPage(id);
   pingIndexNow([`/jobs/${id}`, "/"]);
   announceJobToGoogle(id);
   redirect(`/dashboard/jobs/${id}?saved=1`);

@@ -36,5 +36,5 @@ export async function proxy(request: NextRequest) {
 
 // Saved pages (src/app/(saved)) are the same for everyone, so they skip this check. Keep the list in step with that folder.
 export const config = {
-  matcher: ["/((?!(?:blog|scholarships|past-questions|about|contact|cv-writing|employers|terms|privacy)(?:/|$)|robots\\.txt$|sitemap\\.xml$|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
+  matcher: ["/((?!(?:jobs|blog|scholarships|past-questions|about|contact|cv-writing|employers|terms|privacy)(?:/|$)|robots\\.txt$|sitemap\\.xml$|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)"],
 };

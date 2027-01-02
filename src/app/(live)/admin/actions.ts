@@ -13,6 +13,7 @@ import { isCategory, PDF_BUCKET, slugify } from "@/lib/posts";
 import { pingIndexNow } from "@/lib/indexNow";
 import { sendEmail } from "@/lib/email";
 import { offerEmail, offerRecipients, OFFER_REPLY_TO, OFFER_SUBJECT, type OfferAccount } from "@/lib/featuredOffer";
+import { refreshAllJobPages, refreshJobPage } from "@/lib/refreshJobs";
 import { announceJobToGoogle, googleReceived, sendToGoogle } from "@/lib/googleIndexing";
 
 /** Rebuilds the saved public pages (articles, scholarships, past questions …). The path has to name the (saved) folder. */
@@ -28,6 +29,7 @@ export async function saveJob(_: FormState, form: FormData): Promise<FormState> 
     const { error } = await supabase.from("jobs").update(parsed.fields).eq("id", id);
     if (error) return { error: "Couldn't save the changes. Please try again." };
     refresh();
+    refreshJobPage(id);
     pingIndexNow([`/jobs/${id}`]);
     announceJobToGoogle(id);
     return { ok: "Changes saved." };
@@ -36,6 +38,7 @@ export async function saveJob(_: FormState, form: FormData): Promise<FormState> 
   if (error?.code === "42501") return { error: "Your account hasn't been verified to post jobs yet. Ask the site owner to verify it." };
   if (error) return { error: "Couldn't publish the job. Please try again." };
   refresh();
+  refreshJobPage(data.id);
   pingIndexNow([`/jobs/${data.id}`, "/"]);
   announceJobToGoogle(data.id);
   redirect(`/admin/jobs/${data.id}?created=1`);
@@ -54,6 +57,7 @@ export async function setJobStatus(form: FormData) {
   }
   await supabase.from("jobs").update(patch).eq("id", id);
   refresh();
+  refreshAllJobPages();
   pingIndexNow([`/jobs/${id}`]);
   announceJobToGoogle(id, status === "hidden" ? "URL_DELETED" : "URL_UPDATED");
 }
@@ -81,6 +85,7 @@ export async function featureJob(form: FormData) {
   const until = days ? endOfLagosDay(addDays(lagosDay(), days)) : null;
   await supabase.from("jobs").update({ featured_until: until }).eq("id", id);
   refresh();
+  refreshAllJobPages();
   revalidatePath(`/admin/jobs/${id}`);
 }
 
@@ -91,6 +96,7 @@ export async function deleteJob(form: FormData) {
   if (apps?.length) await supabase.storage.from("cvs").remove(apps.map((a) => a.cv_path));
   await supabase.from("jobs").delete().eq("id", id);
   refresh();
+  refreshAllJobPages();
   pingIndexNow([`/jobs/${id}`]);
   announceJobToGoogle(id, "URL_DELETED");
   if (form.get("back")) redirect("/admin");
@@ -112,6 +118,8 @@ export async function accountAction(form: FormData) {
     const { error } = await call;
     if (error) redirect(`/admin/accounts?error=${encodeURIComponent(error.message)}`);
   }
+  // Banning or deleting an account also takes its jobs down.
+  if (op === "ban" || op === "delete") refreshAllJobPages();
   if (form.get("back") === "verify") { revalidatePath("/admin/verify"); redirect("/admin/verify"); }
   refresh();
 }

@@ -45,7 +45,7 @@ export default async function Dashboard() {
           <section className="dash-job" key={j.id}>
             <header>
               <div>
-                <h3><Link href={`/jobs/${j.id}`}>{j.title}</Link></h3>
+                <h3>{label === "Live" ? <Link href={`/jobs/${j.id}`}>{j.title}</Link> : j.title}</h3>
                 <div className="co">{j.city} · posted {daysAgo(j.created_at).toLowerCase()} · {mine.length} {mine.length === 1 ? "applicant" : "applicants"}</div>
               </div>
               <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
