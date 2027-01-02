@@ -1,4 +1,5 @@
 import { after } from "next/server";
+import { isLiveSite } from "@/lib/host";
 
 /** IndexNow key. It is public by design: Bing checks it against /<key>.txt on the site. */
 export const INDEXNOW_KEY = "926e04a234402ddd414b61d2fbff5382";
@@ -9,7 +10,7 @@ const SITE = "https://myjobsconnect.co";
  * so they are crawled within hours. Runs after the response is sent; only on the live site.
  */
 export function pingIndexNow(paths: string[]) {
-  if (process.env.VERCEL_ENV !== "production" || !paths.length) return;
+  if (!isLiveSite() || !paths.length) return;
   after(async () => {
     try {
       const res = await fetch("https://api.indexnow.org/indexnow", {

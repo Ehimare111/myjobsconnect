@@ -9,6 +9,8 @@ const KEY = "mjc-no-track";
 export default function SiteAnalytics() {
   // Note where this visit came from (Google, X, Facebook, ...) so applications can be credited to it.
   useEffect(() => { rememberSource(); }, []);
+  // Vercel only collects visits for sites it hosts; anywhere else its script is missing.
+  if (!process.env.NEXT_PUBLIC_ON_VERCEL) return null;
   return <Analytics beforeSend={(e) => { try { if (localStorage.getItem(KEY)) return null; } catch {} return e; }} />;
 }
 

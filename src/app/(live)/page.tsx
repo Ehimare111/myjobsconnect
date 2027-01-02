@@ -20,6 +20,7 @@ import { SITE_URL } from "@/lib/jobPosting";
 import { getT } from "@/lib/lang";
 import { COMPANY_PQ, companyPQLabel } from "@/lib/companyPQ";
 import { hreflangs } from "@/lib/langLandings";
+import { visitorIp } from "@/lib/host";
 
 const SITE_JSON_LD = JSON.stringify([
   { "@context": "https://schema.org", "@type": "Organization", name: "myjobsconnect", alternateName: "MJC", url: SITE_URL, logo: `${SITE_URL}/logo.png` },
@@ -83,7 +84,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     : query.order("created_at", { ascending: false });
   const h = await headers();
   const visitor = {
-    ip: (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || "0.0.0.0",
+    ip: visitorIp(h) || "0.0.0.0",
     userAgent: h.get("user-agent") || "Mozilla/5.0",
   };
   const searching = Boolean(q || city || industries.length || types.length || level);

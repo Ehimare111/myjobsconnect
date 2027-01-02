@@ -1,6 +1,7 @@
 import { streamText } from "ai";
 import { SUPPORT_FALLBACKS, SUPPORT_MODEL, supportInstructions } from "@/lib/support";
 import { getIndustries } from "@/lib/industries";
+import { visitorIp } from "@/lib/host";
 
 export const maxDuration = 30;
 
@@ -22,7 +23,7 @@ function overLimit(ip: string) {
 type Msg = { role: "user" | "assistant"; content: string };
 
 export async function POST(req: Request) {
-  const ip = (req.headers.get("x-forwarded-for") ?? "unknown").split(",")[0].trim();
+  const ip = visitorIp(req.headers) || "unknown";
   if (overLimit(ip)) return new Response("You've reached today's limit for the help chat. Please try again tomorrow.", { status: 429 });
 
   let body: { messages?: unknown };

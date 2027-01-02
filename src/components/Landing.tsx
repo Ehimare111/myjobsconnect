@@ -8,6 +8,7 @@ import { SITE_URL } from "@/lib/jobPosting";
 import { partnerJobs, partnersConfigured, type PartnerJob, type PartnerQuery } from "@/lib/partners";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/lang";
+import { visitorIp } from "@/lib/host";
 
 const PER_PAGE = 15;
 
@@ -35,7 +36,7 @@ export default async function Landing({ path, h1, intro, jobFilter, partner, pag
   const now = new Date().toISOString();
   const h = await headers();
   const visitor = {
-    ip: (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || "0.0.0.0",
+    ip: visitorIp(h) || "0.0.0.0",
     userAgent: h.get("user-agent") || "Mozilla/5.0",
   };
   const own = () => supabase.from("jobs").select("*", { count: "exact" }).eq("status", "live").gt("expires_at", now).or(jobFilter);

@@ -30,6 +30,10 @@ npm run dev
 - Site: https://myjobsconnect.co (www redirects to it; also https://myjobsconnect.vercel.app). Vercel project `myjobsconnect`, functions in London `lhr1`)
 - Database: Supabase project `myjobsconnect` (`rdmcgjsyjlagpnappcwz`, region eu-west-2). Migration `0001_init.sql` is applied.
 
+## Cloudflare
+
+The site can also run on Cloudflare Workers. Setup and switch-over steps: [docs/cloudflare.md](docs/cloudflare.md).
+
 ## Saved and live pages
 
 - `src/app/(saved)`: pages that are the same for everyone (job pages, articles, scholarships, past questions, information pages). Vercel saves one copy and reuses it, which keeps usage low. Don't read cookies, headers or the signed-in user on the server here; `next build` should list these pages with ○ or ●, not ƒ. The browser fills in the visitor's language and sign-in button (`src/components/SavedChrome.tsx`). Publishing or editing a post in Admin refreshes them straight away. So does posting, editing, closing or deleting a job on the site; a job changed directly in Supabase can take up to a day to update on its page.

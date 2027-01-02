@@ -29,6 +29,11 @@ const csp = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_ON_VERCEL: process.env.VERCEL ? "1" : "" },
+  // Vercel sends www to the main address by itself. On Cloudflare the site has to do it.
+  async redirects() {
+    return [{ source: "/:path*", has: [{ type: "host", value: "www.myjobsconnect.co" }], destination: "https://myjobsconnect.co/:path*", permanent: true }];
+  },
   experimental: {
     // The site has two root layouts, (live) and (saved), so addresses that match no page need their own 404 page.
     globalNotFound: true,
