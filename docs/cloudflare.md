@@ -3,18 +3,22 @@
 The same code runs on Vercel (`next build`) and on Cloudflare Workers (`npm run build:vinext`, using [vinext](https://developers.cloudflare.com/workers/framework-guides/web-apps/nextjs/), Cloudflare's recommended way to run Next.js). Until the domain is switched, Vercel serves the live site.
 
 - `vite.config.ts`: the Cloudflare build and the public Supabase and site addresses.
-- `cloudflare.config.ts`: the Worker. It runs next to the database in London and keeps saved pages in an R2 bucket.
+- `cloudflare.config.ts`: the Worker. It runs next to the database in London. Saved pages are kept in Cloudflare's cache and saved data in KV, both free.
+- `cloudflare.worker.ts` and `src/lib/sharedPages.ts`: signed-out visitors share one copy of the home page, searches and job lists for 5 minutes.
 - `src/lib/host.ts`: the differences between the two hosts.
 
-Needs Workers Paid: pages use more than the free plan's 10 ms of processing. Needs R2 switched on.
+## The free plan
+
+It allows 10 ms of processing per request and 100,000 requests a day. Building a page takes more than 10 ms, and Cloudflare only forgives that now and then, so shared and saved copies carry most visits. Pages built for one person (sign-in, My jobs, posting, Admin), a first visit to a page with no copy yet, and reading a CV for the AI cover letter can fail with "Worker exceeded resource limits" (error 1102). Look for `exceededCpu` in the Worker's Metrics. Workers Paid ($5 a month) removes this limit: upgrade, then deploy again.
+
+`CAREERJET_API_KEY` is left out on purpose: Careerjet wants each visitor's own details, which shared copies can't give.
 
 ## 1. Put a test copy on Cloudflare
 
-1. Cloudflare dashboard: turn on Workers Paid and R2.
-2. Workers & Pages > Create application > GitHub > `myjobsconnect`. Name: `myjobsconnect`. Production branch: `main`. Build command: none. Deploy command: `npm run deploy:vinext` (it builds too). Turn off builds for other branches.
-3. Worker > Settings > Variables and Secrets. Add each as type **Secret**, which later deploys keep:
-   `RESEND_API_KEY`, `GOOGLE_INDEXING_KEY`, `GA_MEASUREMENT_ID`, `JSEARCH_API_KEY`, `CAREERJET_API_KEY`, `JOOBLE_API_KEY`, and `AI_GATEWAY_API_KEY` (new, from Vercel > AI Gateway; the help chat and other AI features sign in with it).
-4. Check the `workers.dev` copy. **It uses the live database and sends real emails.** Check: pages, job search, applying with a CV, publishing a post and closing a job (the public page must change at once), the help chat, filling a job from a link, sign-in. Sign in with the emailed code, because the emailed link opens the live site.
+1. Workers & Pages > Create application > GitHub > `myjobsconnect`. Name: `myjobsconnect`. Production branch: `main`. Build command: none. Deploy command: `npm run deploy` (it builds too). Turn off builds for other branches.
+2. Worker > Settings > Variables and Secrets. Add each as type **Secret**, which later deploys keep:
+   `RESEND_API_KEY`, `GOOGLE_INDEXING_KEY`, `GA_MEASUREMENT_ID`, `JSEARCH_API_KEY`, `JOOBLE_API_KEY`, and `AI_GATEWAY_API_KEY` (new, from Vercel > AI Gateway; the help chat and other AI features sign in with it).
+3. Check the `workers.dev` copy. **It uses the live database and sends real emails.** Check: pages, job search, applying with a CV, publishing a post and closing a job (the public page must change at once), the help chat, filling a job from a link, sign-in. Sign in with the emailed code, because the emailed link opens the live site.
 
 ## 2. Switch the domain
 
