@@ -13,7 +13,7 @@ export default function GlobalNotFound() {
       <div className="wrap page">
         <h1>Page not found</h1>
         <p className="lead">This page doesn&apos;t exist, or it has moved.</p>
-        <Link className="btn blue" href="/">Find jobs</Link>
+        <Link prefetch={false} className="btn blue" href="/">Find jobs</Link>
       </div>
     </SavedLayout>
   );

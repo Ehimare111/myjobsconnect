@@ -20,7 +20,7 @@ export default async function Post() {
   if (!meta.full_name || !meta.phone) {
     return (
       <div className="wrap form">
-        <Link className="back" href="/">← All jobs</Link>
+        <Link prefetch={false} className="back" href="/">← All jobs</Link>
         <h1>Your details</h1>
         <p style={{ marginTop: 0 }}>Before you post, tell us who you are so we can reach you about your listings.</p>
         <EmployerDetails name={meta.full_name} phone={meta.phone} />
@@ -32,7 +32,7 @@ export default async function Post() {
   if (!approvalError && approved !== true) {
     return (
       <div className="wrap form">
-        <Link className="back" href="/">← All jobs</Link>
+        <Link prefetch={false} className="back" href="/">← All jobs</Link>
         <h1>Post a job</h1>
         <VerifyWall email={user.email ?? ""} name={meta.full_name} phone={meta.phone} />
       </div>
@@ -40,7 +40,7 @@ export default async function Post() {
   }
   return (
     <div className="wrap form">
-      <Link className="back" href="/">← All jobs</Link>
+      <Link prefetch={false} className="back" href="/">← All jobs</Link>
       <h1>Post a job</h1>
       <p style={{ marginTop: 0 }}>Reach job seekers across Nigeria. Your listing goes live straight away.</p>
       <JobForm action={postJob} industries={await getIndustries()} email={user.email ?? ""} submitLabel="Publish job" pendingLabel="Publishing…"

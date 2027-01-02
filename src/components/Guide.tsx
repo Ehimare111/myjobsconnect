@@ -8,7 +8,7 @@ function withLinks(text: string) {
   return parts.map((part, i) => {
     const m = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
     if (!m) return <Fragment key={i}>{part}</Fragment>;
-    return m[2].startsWith("/") ? <Link key={i} href={m[2]}>{m[1]}</Link> : <a key={i} href={m[2]} target="_blank" rel="noopener">{m[1]}</a>;
+    return m[2].startsWith("/") ? <Link prefetch={false} key={i} href={m[2]}>{m[1]}</Link> : <a key={i} href={m[2]} target="_blank" rel="noopener">{m[1]}</a>;
   });
 }
 

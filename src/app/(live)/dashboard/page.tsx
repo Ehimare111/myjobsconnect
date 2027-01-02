@@ -31,12 +31,12 @@ export default async function Dashboard() {
       <div className="bar">
         <h1 style={{ margin: 0 }}>My jobs</h1>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <Link className="btn blue" href="/post">Post a new job</Link>
+          <Link prefetch={false} className="btn blue" href="/post">Post a new job</Link>
           <form action={signOut}><button className="btn ghost">Sign out</button></form>
         </div>
       </div>
       <p className="co">Signed in as {user.email}</p>
-      {!jobs.length && <div className="empty">You haven&apos;t posted any jobs yet.<br /><br /><Link className="btn blue" href="/post">Post your first job</Link></div>}
+      {!jobs.length && <div className="empty">You haven&apos;t posted any jobs yet.<br /><br /><Link prefetch={false} className="btn blue" href="/post">Post your first job</Link></div>}
       {jobs.map((j) => {
         const mine = apps.filter((a) => a.job_id === j.id);
         const expired = new Date(j.expires_at) < new Date();
@@ -45,12 +45,12 @@ export default async function Dashboard() {
           <section className="dash-job" key={j.id}>
             <header>
               <div>
-                <h3>{label === "Live" ? <Link href={`/jobs/${j.id}`}>{j.title}</Link> : j.title}</h3>
+                <h3>{label === "Live" ? <Link prefetch={false} href={`/jobs/${j.id}`}>{j.title}</Link> : j.title}</h3>
                 <div className="co">{j.city} · posted {daysAgo(j.created_at).toLowerCase()} · {mine.length} {mine.length === 1 ? "applicant" : "applicants"}</div>
               </div>
               <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
                 <span className={`status ${label === "Live" ? "live" : ""}`}>{label}</span>
-                {j.status !== "hidden" && <Link className="btn blue small" href={`/dashboard/jobs/${j.id}`}>Edit / repost</Link>}
+                {j.status !== "hidden" && <Link prefetch={false} className="btn blue small" href={`/dashboard/jobs/${j.id}`}>Edit / repost</Link>}
                 {j.status !== "hidden" && (
                   <form action={setStatus}>
                     <input type="hidden" name="id" value={j.id} />

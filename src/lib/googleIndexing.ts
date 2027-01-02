@@ -1,5 +1,6 @@
 import { createSign } from "node:crypto";
 import { after } from "next/server";
+import { isLiveSite } from "@/lib/host";
 
 const SITE = "https://myjobsconnect.co";
 type Key = { client_email: string; private_key: string };
@@ -96,6 +97,6 @@ export async function googleReceived(jobIds: string[]): Promise<{ received: Reco
 
 /** Fire-and-forget after the response, on the live site only. */
 export function announceJobToGoogle(id: string, type: "URL_UPDATED" | "URL_DELETED" = "URL_UPDATED") {
-  if (process.env.VERCEL_ENV !== "production" || !process.env.GOOGLE_INDEXING_KEY) return;
+  if (!isLiveSite() || !process.env.GOOGLE_INDEXING_KEY) return;
   after(() => sendToGoogle([id], type).then(() => {}));
 }

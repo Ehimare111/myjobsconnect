@@ -75,7 +75,7 @@ export default async function Analytics() {
         ) : <p className="co">No applications yet.</p>}
       </Section>
 
-      <Section title="Most viewed articles" note={<>The top 20. Views for every article are in <Link href="/admin/posts">Blog, past questions &amp; scholarships</Link>.</>}>
+      <Section title="Most viewed articles" note={<>The top 20. Views for every article are in <Link prefetch={false} href="/admin/posts">Blog, past questions &amp; scholarships</Link>.</>}>
         {articles.error ? <LoadError /> : articles.data?.length ? (
           <table className="table stack">
             <thead><tr><th>Article</th><th>Views</th></tr></thead>
@@ -84,7 +84,7 @@ export default async function Analytics() {
         ) : <p className="co">No views yet.</p>}
       </Section>
 
-      <Section title={`API data submissions (${num(api.data?.length ?? 0)})`} note={<>Clicks on jobs from Jooble, Careerjet, JSearch and Active Jobs DB. People apply on the job site itself. See who in <Link href="/admin/talent">Applicants list</Link>.</>}>
+      <Section title={`API data submissions (${num(api.data?.length ?? 0)})`} note={<>Clicks on jobs from Jooble, Careerjet, JSearch and Active Jobs DB. People apply on the job site itself. See who in <Link prefetch={false} href="/admin/talent">Applicants list</Link>.</>}>
         {api.error ? <LoadError /> : apiTop.length ? (
           <table className="table stack">
             <thead><tr><th>API job</th><th>Data submissions</th></tr></thead>

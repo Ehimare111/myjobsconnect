@@ -22,7 +22,7 @@ export default async function EditMyJob({ params, searchParams }: { params: Prom
   if (job.status === "hidden") {
     return (
       <div className="wrap form">
-        <Link className="back" href="/dashboard">← My jobs</Link>
+        <Link prefetch={false} className="back" href="/dashboard">← My jobs</Link>
         <h1>Edit your job</h1>
         <p className="err">This job was removed by our moderators, so it can&apos;t be edited. Please contact us if you think this is a mistake.</p>
       </div>
@@ -30,9 +30,9 @@ export default async function EditMyJob({ params, searchParams }: { params: Prom
   }
   return (
     <div className="wrap form">
-      <Link className="back" href="/dashboard">← My jobs</Link>
+      <Link prefetch={false} className="back" href="/dashboard">← My jobs</Link>
       <h1>Edit and repost your job</h1>
-      {saved && <div className="ok" style={{ marginBottom: 14 }}>Saved. <Link href={`/jobs/${job.id}`}>View your job</Link></div>}
+      {saved && <div className="ok" style={{ marginBottom: 14 }}>Saved. <Link prefetch={false} href={`/jobs/${job.id}`}>View your job</Link></div>}
       <p style={{ marginTop: 0 }}>Change anything below, choose a new closing date if it has expired, then save. Your job goes live again straight away.</p>
       <JobForm action={updateMyJob} job={job} industries={await getIndustries()} submitLabel="Save and repost" pendingLabel="Saving…"
         note={

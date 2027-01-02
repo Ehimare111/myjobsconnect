@@ -21,12 +21,12 @@ export default async function EditPost({ params, searchParams }: PageProps<"/adm
   const shareProps = { url: `${SITE_URL}/blog/${post.slug}`, title: post.title, summary: share.long, short: share.short, kind: "article" as const };
   return (
     <div style={{ maxWidth: 860 }}>
-      <Link className="back" href="/admin/posts">← All posts</Link>
+      <Link prefetch={false} className="back" href="/admin/posts">← All posts</Link>
       <h1>Edit post</h1>
       {saved && !post.published && <div className="ok" style={{ marginBottom: 14 }}>Draft saved.</div>}
       {post.published && (
         <div className={saved ? "ok" : ""} style={{ marginBottom: 14, display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
-          <span>{saved ? "Published. Share it now: " : ""}<Link href={`/blog/${post.slug}`} target="_blank">View it on the site ↗</Link></span>
+          <span>{saved ? "Published. Share it now: " : ""}<Link prefetch={false} href={`/blog/${post.slug}`} target="_blank">View it on the site ↗</Link></span>
           <AdminShare {...shareProps} startOpen={Boolean(saved)} />
         </div>
       )}

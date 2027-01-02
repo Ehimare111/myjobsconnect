@@ -20,6 +20,7 @@ import { SITE_URL } from "@/lib/jobPosting";
 import { getT } from "@/lib/lang";
 import { COMPANY_PQ, companyPQLabel } from "@/lib/companyPQ";
 import { hreflangs } from "@/lib/langLandings";
+import { visitorIp } from "@/lib/host";
 
 const SITE_JSON_LD = JSON.stringify([
   { "@context": "https://schema.org", "@type": "Organization", name: "myjobsconnect", alternateName: "MJC", url: SITE_URL, logo: `${SITE_URL}/logo.png` },
@@ -83,7 +84,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     : query.order("created_at", { ascending: false });
   const h = await headers();
   const visitor = {
-    ip: (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || "0.0.0.0",
+    ip: visitorIp(h) || "0.0.0.0",
     userAgent: h.get("user-agent") || "Mozilla/5.0",
   };
   const searching = Boolean(q || city || industries.length || types.length || level);
@@ -128,7 +129,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     <div className="empty">
       <strong>{anyJobs ? t.noMatch : t.noJobs}</strong><br />
       {anyJobs ? t.tryDifferent : t.beFirst}<br /><br />
-      <Link className="btn ghost" href={anyJobs ? "/" : "/post"}>{anyJobs ? t.clearFilters : t.postJob}</Link>
+      <Link prefetch={false} className="btn ghost" href={anyJobs ? "/" : "/post"}>{anyJobs ? t.clearFilters : t.postJob}</Link>
     </div>
   );
 
@@ -154,7 +155,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
           <h1 className="heroX-h"><span>{t.hero1}</span> <span>{t.hero2}</span> <span className="hl">{t.hero3}</span></h1>
           <p className="heroX-sub">{t.heroSub}</p>
           </div>
-          <Form action="/" className="search glass" role="search">
+          <Form prefetch={false} action="/" className="search glass" role="search">
             <input name="q" type="search" placeholder={t.searchPlaceholder} defaultValue={q} aria-label={t.keyword} />
             <select name="city" defaultValue={city} aria-label={t.location}>
               <option value="">{t.allLocations}</option>
@@ -210,7 +211,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
                   {LEVELS.map((l) => <option key={l}>{l}</option>)}
                 </select>
                 <noscript><button className="btn blue" type="submit" style={{ marginTop: 12 }}>{t.applyFilters}</button></noscript>
-                <p><Link className="btn ghost" href="/" style={{ width: "100%", marginTop: 14 }}>{t.clearAllFilters}</Link></p>
+                <p><Link prefetch={false} className="btn ghost" href="/" style={{ width: "100%", marginTop: 14 }}>{t.clearAllFilters}</Link></p>
               </aside>
             </details>
           </AutoForm>
@@ -219,7 +220,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             <div className="bar">
               <h2>{city ? t.jobsIn(city) : t.jobs}{q ? t.jobsFor(q) : ""}</h2>
               <div style={{ display: "flex", gap: 8 }}>
-                <Link className="btn ghost small" href={link({ sort: sort === "pay" ? "new" : "pay" })}>
+                <Link prefetch={false} className="btn ghost small" href={link({ sort: sort === "pay" ? "new" : "pay" })}>
                   {sort === "pay" ? t.sortPay : t.sortNew}
                 </Link>
               </div>
@@ -235,11 +236,11 @@ export default async function Home({ searchParams }: PageProps<"/">) {
             {!jobs.length && !featured.length && !pagePartners.length && emptyBox}
             {total > PER_PAGE && (
               <div className="pager">
-                {page > 1 && <Link className="btn ghost" href={pageLink(1)}>{t.first}</Link>}
-                {page > 1 && <Link className="btn ghost" href={pageLink(page - 1)}>{t.previous}</Link>}
+                {page > 1 && <Link prefetch={false} className="btn ghost" href={pageLink(1)}>{t.first}</Link>}
+                {page > 1 && <Link prefetch={false} className="btn ghost" href={pageLink(page - 1)}>{t.previous}</Link>}
                 <span style={{ alignSelf: "center" }}>{t.pageOf(page, lastPage)}</span>
-                {page < lastPage && <Link className="btn ghost" href={pageLink(page + 1)}>{t.next}</Link>}
-                {page < lastPage && <Link className="btn ghost" href={pageLink(lastPage)}>{t.last}</Link>}
+                {page < lastPage && <Link prefetch={false} className="btn ghost" href={pageLink(page + 1)}>{t.next}</Link>}
+                {page < lastPage && <Link prefetch={false} className="btn ghost" href={pageLink(lastPage)}>{t.last}</Link>}
               </div>
             )}
             <p className="note">{t.salaryNote}</p>

@@ -33,11 +33,11 @@ export default async function EditJob({ params, searchParams }: PageProps<"/admi
   return (
     <div className="admin2">
       <div>
-        <Link className="back" href="/admin">← All jobs</Link>
+        <Link prefetch={false} className="back" href="/admin">← All jobs</Link>
         <h1>Edit job</h1>
         {created && (
           <div className="ok" style={{ marginBottom: 14, display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
-            <span>Job published. <Link href={`/jobs/${job.id}`}>View it on the site</Link></span>
+            <span>Job published. <Link prefetch={false} href={`/jobs/${job.id}`}>View it on the site</Link></span>
             <AdminShare {...shareProps} />
           </div>
         )}
@@ -46,7 +46,7 @@ export default async function EditJob({ params, searchParams }: PageProps<"/admi
       <aside className="box" style={{ position: "static" }}>
         <p style={{ marginTop: 0 }}><span className={`status ${job.status === "live" ? "live" : ""}`}>{job.status[0].toUpperCase() + job.status.slice(1)}</span> · posted {daysAgo(job.created_at).toLowerCase()} · closes {closingDate(job.expires_at)}</p>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", margin: "0 0 14px" }}>
-          {job.status === "live" && new Date(job.expires_at) > new Date() && <Link href={`/jobs/${job.id}`}>View on the site</Link>}
+          {job.status === "live" && new Date(job.expires_at) > new Date() && <Link prefetch={false} href={`/jobs/${job.id}`}>View on the site</Link>}
           <AdminShare {...shareProps} />
         </div>
         <StatusButtons job={job} back />

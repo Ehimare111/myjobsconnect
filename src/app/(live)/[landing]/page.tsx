@@ -58,7 +58,7 @@ export default async function LandingPage({ params, searchParams }: PageProps<"/
         <p>{l.tips.intro}</p>
         <ul>
           {l.tips.items.map((t) => (
-            <li key={t.strong}><strong>{t.strong}</strong> {t.text}{t.link && <> <Link href={t.link.href}>{t.link.label}</Link></>}</li>
+            <li key={t.strong}><strong>{t.strong}</strong> {t.text}{t.link && <> <Link prefetch={false} href={t.link.href}>{t.link.label}</Link></>}</li>
           ))}
         </ul>
       </section>

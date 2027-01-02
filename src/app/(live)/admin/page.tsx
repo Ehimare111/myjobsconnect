@@ -73,16 +73,16 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
       {employer && (
         <div className="ok" style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", justifyContent: "space-between" }}>
           <span>Showing only the jobs posted by <strong>{who || "this employer"}</strong>.</span>
-          <span><Link href="/admin/accounts">← Back to accounts</Link> · <Link href="/admin">Show all jobs</Link></span>
+          <span><Link prefetch={false} href="/admin/accounts">← Back to accounts</Link> · <Link prefetch={false} href="/admin">Show all jobs</Link></span>
         </div>
       )}
       {industry && (
         <div className="ok" style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", justifyContent: "space-between" }}>
           <span>Showing only jobs in <strong>{industry}</strong>.</span>
-          <span><Link href="/admin/industries">← Back to industries</Link> · <Link href="/admin">Show all jobs</Link></span>
+          <span><Link prefetch={false} href="/admin/industries">← Back to industries</Link> · <Link prefetch={false} href="/admin">Show all jobs</Link></span>
         </div>
       )}
-      <Form action="/admin" className="toolbar">
+      <Form prefetch={false} action="/admin" className="toolbar">
         {employer && <><input type="hidden" name="employer" value={employer} /><input type="hidden" name="who" value={who} /></>}
         {industry && <input type="hidden" name="industry" value={industry} />}
         <input name="q" type="search" defaultValue={q} placeholder="Search title, company or email" aria-label="Search jobs" />
@@ -100,12 +100,12 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
               const expired = j.status === "live" && new Date(j.expires_at) < new Date();
               return (
                 <tr key={j.id}>
-                  <td data-l="Job"><Link href={`/admin/jobs/${j.id}`}><strong>{j.title}</strong></Link><div className="co">{j.company} · {j.city} · {j.contact_email}</div></td>
+                  <td data-l="Job"><Link prefetch={false} href={`/admin/jobs/${j.id}`}><strong>{j.title}</strong></Link><div className="co">{j.company} · {j.city} · {j.contact_email}</div></td>
                   <td data-l="Status"><span className={`status ${j.status === "live" && !expired ? "live" : ""}`}>{expired ? "Expired" : j.status[0].toUpperCase() + j.status.slice(1)}</span>{isFeatured(j) && !expired && <> <span className="tag feat">★ Featured</span></>}</td>
                   <td data-l="Applicants">{j.apply_url ? <span className="co" title="Applicants apply on the employer's website">On employer site</span> : j.applications?.[0]?.count ?? 0}</td>
                   <td data-l="Data submissions">{clicks.get(j.id) ?? 0}</td>
                   <td data-l="Posted" style={{ whiteSpace: "nowrap" }}>{daysAgo(j.created_at)}</td>
-                  <td data-l="Actions"><div className="acts"><Link className="btn ghost small" href={`/admin/jobs/${j.id}`}>Edit</Link><StatusButtons job={j} /><AdminShare url={`${SITE_URL}/jobs/${j.id}`} title={`${j.title} at ${j.company}, ${j.city}`} summary={shareSummary(j).long} short={shareSummary(j).short} /></div></td>
+                  <td data-l="Actions"><div className="acts"><Link prefetch={false} className="btn ghost small" href={`/admin/jobs/${j.id}`}>Edit</Link><StatusButtons job={j} /><AdminShare url={`${SITE_URL}/jobs/${j.id}`} title={`${j.title} at ${j.company}, ${j.city}`} summary={shareSummary(j).long} short={shareSummary(j).short} /></div></td>
                 </tr>
               );
             })}
@@ -115,9 +115,9 @@ export default async function AdminJobs({ searchParams }: PageProps<"/admin">) {
       {!jobs.length && <div className="empty">No jobs match.</div>}
       {total > PER && (
         <div className="pager">
-          {page > 1 && <Link className="btn ghost" href={link(page - 1)}>Previous</Link>}
+          {page > 1 && <Link prefetch={false} className="btn ghost" href={link(page - 1)}>Previous</Link>}
           <span style={{ alignSelf: "center" }}>Page {page} of {Math.ceil(total / PER)}</span>
-          {page * PER < total && <Link className="btn ghost" href={link(page + 1)}>Next</Link>}
+          {page * PER < total && <Link prefetch={false} className="btn ghost" href={link(page + 1)}>Next</Link>}
         </div>
       )}
     </>

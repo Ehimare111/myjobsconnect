@@ -21,7 +21,7 @@ export default async function Accounts({ searchParams }: PageProps<"/admin/accou
   return (
     <>
       <h1>Accounts</h1>
-      <p className="co">Everyone who has signed in to post jobs. Job seekers don&apos;t need accounts, so they aren&apos;t listed here. Employers must be verified before they can post. Manage this under <Link href="/admin/verify">Verification</Link>.</p>
+      <p className="co">Everyone who has signed in to post jobs. Job seekers don&apos;t need accounts, so they aren&apos;t listed here. Employers must be verified before they can post. Manage this under <Link prefetch={false} href="/admin/verify">Verification</Link>.</p>
       {(err || error) && <p className="err" role="alert">{typeof err === "string" ? err : "Couldn't load accounts."}</p>}
       <div className="scroll">
         <table className="table stack">

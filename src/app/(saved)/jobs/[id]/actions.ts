@@ -7,6 +7,7 @@ import { esc, layout, sendEmail } from "@/lib/email";
 import { writeCoverLetter, type CvInput } from "@/lib/coverLetter";
 import type { Job } from "@/lib/jobs";
 import { cleanSource } from "@/lib/visitSource";
+import { visitorIp } from "@/lib/host";
 
 // phone is the employer's contact number, revealed only after a successful application.
 export type ApplyState = { ok?: boolean; error?: string; name?: string; phone?: string; applyUrl?: string };
@@ -127,7 +128,7 @@ export async function coverLetter(form: FormData): Promise<CoverResult> {
 
   // Daily limits (5 per person, 400 for the site) keep AI costs in check.
   const h = await headers();
-  const ip = (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || "unknown";
+  const ip = visitorIp(h) || "unknown";
   const who = createHash("sha256").update(`myjobsconnect-tailor:${ip}`).digest("hex").slice(0, 32);
   const { data: allowed, error: limitError } = await supabase.rpc("use_tailor", { p_who: who, p_job: jobId });
   if (limitError) console.error("use_tailor:", limitError.message);

@@ -143,14 +143,14 @@ export default async function Employers() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON_LD }} />
       <section className="top">
         <div className="wrap hero emphero">
-          <nav className="crumbs" aria-label="Breadcrumb"><Link href="/">Home</Link> <span aria-hidden="true">›</span> <span>For employers</span></nav>
+          <nav className="crumbs" aria-label="Breadcrumb"><Link prefetch={false} href="/">Home</Link> <span aria-hidden="true">›</span> <span>For employers</span></nav>
           <h1>Post jobs in Nigeria and hire faster</h1>
           <p>
             Reach job seekers in every industry and state, get applications with CVs straight to your inbox, and have your
             vacancy seen on Google. Every employer is verified, so candidates trust your ad.
           </p>
           <div className="cta">
-            <Link className="btn sun" href="/post">Post a job</Link>
+            <Link prefetch={false} className="btn sun" href="/post">Post a job</Link>
             <a className="btn ghost light" href={WA} target="_blank" rel="noopener">Send us your advert on WhatsApp</a>
           </div>
           {stats && (
@@ -188,9 +188,9 @@ export default async function Employers() {
             {STEPS.map((s) => <li key={s.t}><strong>{s.t}</strong> {s.d}</li>)}
           </ol>
           <div className="cta">
-            <Link className="btn blue" href="/post">Post your first job</Link>
+            <Link prefetch={false} className="btn blue" href="/post">Post your first job</Link>
             <a className="btn wa" href={VERIFY_WA} target="_blank" rel="noopener">Verify on WhatsApp</a>
-            <Link className="btn ghost" href="/dashboard">Go to my jobs</Link>
+            <Link prefetch={false} className="btn ghost" href="/dashboard">Go to my jobs</Link>
           </div>
         </section>
 
@@ -201,7 +201,7 @@ export default async function Employers() {
             Job seekers find roles through pages like these:
           </p>
           <ul className="emptags">
-            {REACH.map((s) => <li key={s}><Link href={`/${s}`}>{LANDINGS[s].label}</Link></li>)}
+            {REACH.map((s) => <li key={s}><Link prefetch={false} href={`/${s}`}>{LANDINGS[s].label}</Link></li>)}
           </ul>
         </section>
 
@@ -226,7 +226,7 @@ export default async function Employers() {
             {TIPS.map((t) => <li key={t.s}><strong>{t.s}</strong> {t.d}</li>)}
           </ul>
           <p>
-            Please read our <Link href="/terms">posting rules</Link>. Asking candidates for money is never allowed, and helps
+            Please read our <Link prefetch={false} href="/terms">posting rules</Link>. Asking candidates for money is never allowed, and helps
             keep myjobsconnect a place job seekers trust.
           </p>
         </section>
@@ -240,7 +240,7 @@ export default async function Employers() {
           <h2>Ready to find your next hire?</h2>
           <p>Post your vacancy today and start receiving CVs from candidates across Nigeria.</p>
           <div className="cta" style={{ justifyContent: "center" }}>
-            <Link className="btn blue" href="/post">Post a job</Link>
+            <Link prefetch={false} className="btn blue" href="/post">Post a job</Link>
             <a className="btn wa" href={WA} target="_blank" rel="noopener">Chat on WhatsApp</a>
           </div>
         </section>

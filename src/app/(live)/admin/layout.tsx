@@ -18,20 +18,20 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
       <MarkOwnerBrowser />
       <nav className="adminnav" aria-label="Admin">
         <strong>Admin</strong>
-        <Link href="/admin">Jobs</Link>
-        <Link href="/admin/analytics">Analytics</Link>
-        <Link href="/admin/accounts">Accounts</Link>
-        <Link href="/admin/verify">Verification{waiting > 0 && <span className="badge">{waiting}</span>}</Link>
-        <Link href="/admin/messages">Messages{(unread ?? 0) > 0 && <span className="badge">{unread}</span>}</Link>
-        <Link href="/admin/industries">Industries</Link>
-        <Link href="/admin/posts">Blog, past questions &amp; scholarships</Link>
-        <Link href="/admin/scholarship-leads">Scholarship leads</Link>
-        <Link href="/admin/downloads">Downloads</Link>
-        <Link href="/admin/talent">Applicants list</Link>
-        <Link href="/admin/mjc">MJC recruitment list</Link>
-        <Link href="/admin/offer">Featured offer</Link>
-        <Link href="/admin/landing-pages">Landing pages</Link>
-        <Link className="btn blue small" href="/admin/jobs/new">Add a job</Link>
+        <Link prefetch={false} href="/admin">Jobs</Link>
+        <Link prefetch={false} href="/admin/analytics">Analytics</Link>
+        <Link prefetch={false} href="/admin/accounts">Accounts</Link>
+        <Link prefetch={false} href="/admin/verify">Verification{waiting > 0 && <span className="badge">{waiting}</span>}</Link>
+        <Link prefetch={false} href="/admin/messages">Messages{(unread ?? 0) > 0 && <span className="badge">{unread}</span>}</Link>
+        <Link prefetch={false} href="/admin/industries">Industries</Link>
+        <Link prefetch={false} href="/admin/posts">Blog, past questions &amp; scholarships</Link>
+        <Link prefetch={false} href="/admin/scholarship-leads">Scholarship leads</Link>
+        <Link prefetch={false} href="/admin/downloads">Downloads</Link>
+        <Link prefetch={false} href="/admin/talent">Applicants list</Link>
+        <Link prefetch={false} href="/admin/mjc">MJC recruitment list</Link>
+        <Link prefetch={false} href="/admin/offer">Featured offer</Link>
+        <Link prefetch={false} href="/admin/landing-pages">Landing pages</Link>
+        <Link prefetch={false} className="btn blue small" href="/admin/jobs/new">Add a job</Link>
       </nav>
       {children}
     </div>

@@ -27,13 +27,13 @@ export default function CompanyPastQuestions({ slug, posts, related, jobs }: { s
   return (
     <div className="wrap landing">
       {ld.map((x, i) => <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(x).replace(/</g, "\\u003c") }} />)}
-      <nav className="crumbs" aria-label="Breadcrumb"><Link href="/">Home</Link> › <Link href="/past-questions/graduate-trainee">Past questions</Link> › <span>{companyPQLabel(slug)}</span></nav>
+      <nav className="crumbs" aria-label="Breadcrumb"><Link prefetch={false} href="/">Home</Link> › <Link prefetch={false} href="/past-questions/graduate-trainee">Past questions</Link> › <span>{companyPQLabel(slug)}</span></nav>
       <h1>{companyPQTitle(slug)}</h1>
       <p className="lead">{c.intro}</p>
       {c.note && <p className="note">{c.note}</p>}
       <div className="pq-cta">
         <a className="btn sun" href="#downloads">Download {c.linkLabel ? "study packs" : `${c.name} past questions`}</a>
-        <Link className="btn ghost" href="/graduate-trainee-jobs">See graduate trainee jobs</Link>
+        <Link prefetch={false} className="btn ghost" href="/graduate-trainee-jobs">See graduate trainee jobs</Link>
       </div>
 
       <section id="downloads">
@@ -68,7 +68,7 @@ export default function CompanyPastQuestions({ slug, posts, related, jobs }: { s
 
       {jobs.length > 0 && (
         <section>
-          <div className="bar"><h2>Latest jobs to apply for</h2><Link href={c.industryHref.href}>See all →</Link></div>
+          <div className="bar"><h2>Latest jobs to apply for</h2><Link prefetch={false} href={c.industryHref.href}>See all →</Link></div>
           <div className="list">{jobs.map((j) => <JobCard key={j.id} job={j} t={dict("en")} />)}</div>
         </section>
       )}
@@ -81,9 +81,9 @@ export default function CompanyPastQuestions({ slug, posts, related, jobs }: { s
       <section>
         <h2>More past questions</h2>
         <div className="cats">
-          {others.map(([s]) => <Link className="cat" key={s} href={`/past-questions/${s}`}>{companyPQLabel(s)}</Link>)}
-          <Link className="cat" href="/past-questions/graduate-trainee">All graduate trainee past questions</Link>
-          <Link className="cat" href={c.industryHref.href}>{c.industryHref.label}</Link>
+          {others.map(([s]) => <Link prefetch={false} className="cat" key={s} href={`/past-questions/${s}`}>{companyPQLabel(s)}</Link>)}
+          <Link prefetch={false} className="cat" href="/past-questions/graduate-trainee">All graduate trainee past questions</Link>
+          <Link prefetch={false} className="cat" href={c.industryHref.href}>{c.industryHref.label}</Link>
         </div>
       </section>
 

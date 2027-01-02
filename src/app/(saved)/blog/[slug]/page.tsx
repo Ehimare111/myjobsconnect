@@ -59,7 +59,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
     <article className="wrap page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <PostViewCounter postId={post.id} />
-      <Link className="back" href={cat.path}>← {cat.label}</Link>
+      <Link prefetch={false} className="back" href={cat.path}>← {cat.label}</Link>
       <h1>{post.title}</h1>
       <p className="when">{postDate(post)}</p>
       <Markdown source={post.body} />
@@ -67,7 +67,7 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
       <div className="promo">
         <strong>Looking for a job?</strong>
         <p style={{ margin: "6px 0 12px" }}>Browse open jobs in every industry across Nigeria, updated every day.</p>
-        <Link className="btn blue" href="/">Find jobs</Link>
+        <Link prefetch={false} className="btn blue" href="/">Find jobs</Link>
       </div>
       <section className="more">
         <h2>Jobs and resources for you</h2>

@@ -19,7 +19,7 @@ export default function VerifyWall({ email, name, phone }: { email: string; name
         </p>
         <div style={{ display: "grid", gap: 8 }}>
           <a className="btn wa" style={{ justifyContent: "center", textAlign: "center" }} href={wa} target="_blank" rel="noopener">Message us on WhatsApp to verify</a>
-          <Link className="btn ghost" href="/post">I&apos;ve been verified, continue</Link>
+          <Link prefetch={false} className="btn ghost" href="/post">I&apos;ve been verified, continue</Link>
         </div>
         <p className="note" style={{ marginTop: 10 }}>Signed in as {email}. Use this email when you contact us so we can find your account.</p>
       </div>

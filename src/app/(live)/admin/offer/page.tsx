@@ -23,9 +23,9 @@ export default async function OfferPage({ searchParams }: { searchParams: Promis
       <p className="co">Tell employers they can feature a job for {FEATURE_PRICE} {FEATURE_PERIOD}. Admins and blocked accounts are left out.</p>
       <p>
         Send to:{" "}
-        {audience === "all" ? <strong>All employer accounts</strong> : <Link href="/admin/offer?to=all">All employer accounts</Link>}
+        {audience === "all" ? <strong>All employer accounts</strong> : <Link prefetch={false} href="/admin/offer?to=all">All employer accounts</Link>}
         {" · "}
-        {audience === "posted" ? <strong>Only those who have posted a job</strong> : <Link href="/admin/offer?to=posted">Only those who have posted a job</Link>}
+        {audience === "posted" ? <strong>Only those who have posted a job</strong> : <Link prefetch={false} href="/admin/offer?to=posted">Only those who have posted a job</Link>}
       </p>
       {error && <p className="err">Couldn&apos;t load accounts: {error.message}</p>}
       {sp.sent && <div className="ok" role="status">Emails sent: {sp.sent} of {sp.of}. Don&apos;t press Send again, or people will get it twice.</div>}

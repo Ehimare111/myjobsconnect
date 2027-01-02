@@ -64,7 +64,7 @@ export default async function CleanersIbadan() {
           </ul>
           <h2>How to apply</h2>
           <p className="prose">Tap <strong>Apply now</strong> to message us on WhatsApp. Send your name and a little about yourself, and we&apos;ll tell you the next steps.</p>
-          <p className="note">Never pay an employer or agent to get a job. Genuine employers don&apos;t charge for interviews, training or uniforms. <Link href="/terms">Report a problem</Link>.</p>
+          <p className="note">Never pay an employer or agent to get a job. Genuine employers don&apos;t charge for interviews, training or uniforms. <Link prefetch={false} href="/terms">Report a problem</Link>.</p>
         </div>
         <div>
           <div className="box">
@@ -76,7 +76,7 @@ export default async function CleanersIbadan() {
               <dt>Experience</dt><dd>Entry level</dd>
               {job && <><dt>Closing date</dt><dd><strong>{closingDate(job.expires_at)}</strong></dd></>}
             </dl>
-            <div id="apply">{open ? <WhatsAppApply className="btn blue" /> : <p className="err">This job is no longer taking applications. <Link href="/">See other jobs</Link>.</p>}</div>
+            <div id="apply">{open ? <WhatsAppApply className="btn blue" /> : <p className="err">This job is no longer taking applications. <Link prefetch={false} href="/">See other jobs</Link>.</p>}</div>
             <WhatsAppFollow />
           </div>
         </div>

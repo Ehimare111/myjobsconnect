@@ -18,7 +18,7 @@ export default async function MjcList() {
       <p className="co">
         Applicants for jobs in <strong>{MJC_INDUSTRIES.join(" and ")}</strong> located in <strong>Edo, Lagos or Abuja</strong> or <strong>remote</strong> ({jobCount} job{jobCount === 1 ? "" : "s"} so far).
         One row per person, most recent first. These applicants see the VIP job placement offer when they apply.
-        Everyone here is also in the general <Link href="/admin/talent">Applicants list</Link>.
+        Everyone here is also in the general <Link prefetch={false} href="/admin/talent">Applicants list</Link>.
       </p>
       {people.length ? (
         <div className="scroll">
@@ -33,7 +33,7 @@ export default async function MjcList() {
                   <td data-l="Email"><a href={`mailto:${p.email}`}>{p.email}</a></td>
                   <td data-l="Profession">{p.profession}</td>
                   <td data-l="State of residence">{p.state || "–"}</td>
-                  <td data-l="MJC jobs">{p.jobs.map((j) => <div key={j.id}><Link href={`/admin/jobs/${j.id}`}>{j.title}</Link></div>)}</td>
+                  <td data-l="MJC jobs">{p.jobs.map((j) => <div key={j.id}><Link prefetch={false} href={`/admin/jobs/${j.id}`}>{j.title}</Link></div>)}</td>
                 </tr>
               ))}
             </tbody>

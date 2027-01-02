@@ -32,9 +32,9 @@ export default async function AdminPosts({ searchParams }: PageProps<"/admin/pos
   const filtered = Boolean(safeQ || section || status);
   return (
     <>
-      <div className="bar"><h1 style={{ margin: 0 }}>Blog, past questions &amp; scholarships</h1><div className="acts"><Link className="btn blue small" href="/admin/posts/past-questions">Upload past questions (PDF)</Link><Link className="btn ghost small" href="/admin/posts/new">Write a blog post</Link><Link className="btn ghost small" href="/admin/posts/new?section=scholarship">Add a scholarship</Link></div></div>
+      <div className="bar"><h1 style={{ margin: 0 }}>Blog, past questions &amp; scholarships</h1><div className="acts"><Link prefetch={false} className="btn blue small" href="/admin/posts/past-questions">Upload past questions (PDF)</Link><Link prefetch={false} className="btn ghost small" href="/admin/posts/new">Write a blog post</Link><Link prefetch={false} className="btn ghost small" href="/admin/posts/new?section=scholarship">Add a scholarship</Link></div></div>
       {error && <p className="err">The posts table isn&apos;t set up yet. Run the SQL in supabase/migrations/0004_posts.sql.</p>}
-      <Form action="/admin/posts" className="toolbar">
+      <Form prefetch={false} action="/admin/posts" className="toolbar">
         <input name="q" type="search" defaultValue={q} placeholder="Search blogs, past questions and scholarships" aria-label="Search posts" />
         <select name="section" defaultValue={section} aria-label="Section">
           <option value="">All sections</option>
@@ -44,7 +44,7 @@ export default async function AdminPosts({ searchParams }: PageProps<"/admin/pos
           <option value="">Live and drafts</option><option value="live">Live</option><option value="draft">Draft</option>
         </select>
         <button className="btn blue" type="submit">Search</button>
-        {filtered && <Link className="btn ghost" href="/admin/posts">Clear</Link>}
+        {filtered && <Link prefetch={false} className="btn ghost" href="/admin/posts">Clear</Link>}
       </Form>
       {!error && <p className="co">{posts.length} {posts.length === 1 ? "result" : "results"}{filtered ? " found" : ""}</p>}
       <div className="scroll">
@@ -53,10 +53,10 @@ export default async function AdminPosts({ searchParams }: PageProps<"/admin/pos
           <tbody>
             {posts.map((p) => (
               <tr key={p.id}>
-                <td data-l="Title"><Link href={`/admin/posts/${p.id}`}><strong>{p.title}</strong></Link><div className="co">/blog/{p.slug}</div>{p.published && <div className="acts" style={{ marginTop: 6 }}><AdminShare url={`${SITE_URL}/blog/${p.slug}`} title={p.title} summary={postShareSummary(p).long} short={postShareSummary(p).short} kind="article" /></div>}</td>
+                <td data-l="Title"><Link prefetch={false} href={`/admin/posts/${p.id}`}><strong>{p.title}</strong></Link><div className="co">/blog/{p.slug}</div>{p.published && <div className="acts" style={{ marginTop: 6 }}><AdminShare url={`${SITE_URL}/blog/${p.slug}`} title={p.title} summary={postShareSummary(p).long} short={postShareSummary(p).short} kind="article" /></div>}</td>
                 <td data-l="Section">{CATEGORIES[p.category].label}</td>
                 <td data-l="Status"><span className={`status ${p.published ? "live" : ""}`}>{p.published ? "Live" : "Draft"}</span></td>
-                <td data-l="PDF">{isWritten(p.category) ? "—" : p.pdf_name ? <span title={p.pdf_name}>Attached</span> : <Link href={`/admin/posts/${p.id}`}>Add PDF</Link>}</td>
+                <td data-l="PDF">{isWritten(p.category) ? "—" : p.pdf_name ? <span title={p.pdf_name}>Attached</span> : <Link prefetch={false} href={`/admin/posts/${p.id}`}>Add PDF</Link>}</td>
                 <td data-l="Views">{p.published ? (p.views ?? 0).toLocaleString("en-NG") : "—"}</td>
                 <td data-l="Date" style={{ whiteSpace: "nowrap" }}>{postDate(p)}</td>
               </tr>
@@ -64,8 +64,8 @@ export default async function AdminPosts({ searchParams }: PageProps<"/admin/pos
           </tbody>
         </table>
       </div>
-      {!posts.length && !error && filtered && <div className="empty">Nothing matches your search. <Link href="/admin/posts">Show everything</Link>.</div>}
-      {!posts.length && !error && !filtered && <div className="empty">No posts yet. <Link href="/admin/posts/new">Write your first one</Link>.</div>}
+      {!posts.length && !error && filtered && <div className="empty">Nothing matches your search. <Link prefetch={false} href="/admin/posts">Show everything</Link>.</div>}
+      {!posts.length && !error && !filtered && <div className="empty">No posts yet. <Link prefetch={false} href="/admin/posts/new">Write your first one</Link>.</div>}
     </>
   );
 }
