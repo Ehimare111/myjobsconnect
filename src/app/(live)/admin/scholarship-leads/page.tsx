@@ -11,7 +11,7 @@ export default async function ScholarshipLeads() {
   const { leads, failed } = await scholarshipLeads();
   return (
     <>
-      <div className="bar"><h1 style={{ margin: 0 }}>Scholarship leads</h1><Link className="btn blue small" href="/admin/posts/new?section=scholarship">Add a scholarship</Link></div>
+      <div className="bar"><h1 style={{ margin: 0 }}>Scholarship leads</h1><Link prefetch={false} className="btn blue small" href="/admin/posts/new?section=scholarship">Add a scholarship</Link></div>
       <p className="co">The newest scholarships from scholarship news sites, with ones for Nigerians first. Updated every hour. Open a lead, follow it to the <strong>official website</strong>, copy the official details, then click <strong>Add a scholarship</strong> and paste them into &ldquo;Sort into sections&rdquo;. Don&apos;t copy these sites&apos; own write-ups.</p>
       {failed.length > 0 && <p className="err">Couldn&apos;t load: {failed.join(", ")}. Try again later.</p>}
         <table className="table stack">

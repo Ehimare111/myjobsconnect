@@ -10,11 +10,11 @@ export default async function NewPastQuestions({ searchParams }: PageProps<"/adm
   const one = sp.mode === "one";
   return (
     <div style={{ maxWidth: 960 }}>
-      <Link className="back" href="/admin/posts">← All posts</Link>
+      <Link prefetch={false} className="back" href="/admin/posts">← All posts</Link>
       <h1>Upload past questions</h1>
       <div className="acts" style={{ marginBottom: 16 }}>
-        <Link className={`btn small ${one ? "ghost" : "blue"}`} href={`/admin/posts/past-questions?section=${kind}`}>Many at once</Link>
-        <Link className={`btn small ${one ? "blue" : "ghost"}`} href={`/admin/posts/past-questions?section=${kind}&mode=one`}>One with a description</Link>
+        <Link prefetch={false} className={`btn small ${one ? "ghost" : "blue"}`} href={`/admin/posts/past-questions?section=${kind}`}>Many at once</Link>
+        <Link prefetch={false} className={`btn small ${one ? "blue" : "ghost"}`} href={`/admin/posts/past-questions?section=${kind}&mode=one`}>One with a description</Link>
       </div>
       {one ? (
         <>

@@ -59,19 +59,19 @@ export default function GradPastQuestions({ posts, jobs }: { posts: Post[]; jobs
   return (
     <div className="wrap landing">
       {ld.map((x, i) => <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(x) }} />)}
-      <nav className="crumbs" aria-label="Breadcrumb"><Link href="/">Home</Link> › <span>Graduate trainee past questions</span></nav>
+      <nav className="crumbs" aria-label="Breadcrumb"><Link prefetch={false} href="/">Home</Link> › <span>Graduate trainee past questions</span></nav>
       <h1>{h1}</h1>
       <p className="lead">Get ready for graduate trainee aptitude tests and interviews at Nigerian banks, oil and gas companies, FMCGs, telecoms and consulting firms. Download past questions and answers as PDFs, learn what each test section covers, and see the latest graduate trainee jobs.</p>
       <div className="pq-cta">
         <a className="btn sun" href="#companies">Download past questions</a>
-        <Link className="btn ghost" href="/graduate-trainee-jobs">See graduate trainee jobs</Link>
+        <Link prefetch={false} className="btn ghost" href="/graduate-trainee-jobs">See graduate trainee jobs</Link>
       </div>
 
       <section id="companies">
         <h2>Past questions by company</h2>
         <p>Choose a company to download its past questions as PDFs.</p>
         <div className="cats">
-          {Object.entries(COMPANY_PQ).map(([slug, c]) => <Link className="cat" key={slug} href={`/past-questions/${slug}`}>{c.linkLabel ?? `${c.name} past questions`}</Link>)}
+          {Object.entries(COMPANY_PQ).map(([slug, c]) => <Link prefetch={false} className="cat" key={slug} href={`/past-questions/${slug}`}>{c.linkLabel ?? `${c.name} past questions`}</Link>)}
         </div>
       </section>
 
@@ -92,14 +92,14 @@ export default function GradPastQuestions({ posts, jobs }: { posts: Post[]; jobs
         <h2>How to pass your graduate trainee test</h2>
         <ul>
           {TIPS.map((t) => (
-            <li key={t.s}><strong>{t.s}</strong> {t.t}{t.link && <> <Link href={t.link.href}>{t.link.label}</Link>.</>}</li>
+            <li key={t.s}><strong>{t.s}</strong> {t.t}{t.link && <> <Link prefetch={false} href={t.link.href}>{t.link.label}</Link>.</>}</li>
           ))}
         </ul>
       </section>
 
       {jobs.length > 0 && (
         <section>
-          <div className="bar"><h2>Latest graduate trainee jobs</h2><Link href="/graduate-trainee-jobs">See all →</Link></div>
+          <div className="bar"><h2>Latest graduate trainee jobs</h2><Link prefetch={false} href="/graduate-trainee-jobs">See all →</Link></div>
           <div className="list">{jobs.map((j) => <JobCard key={j.id} job={j} t={dict("en")} />)}</div>
         </section>
       )}
@@ -119,7 +119,7 @@ export default function GradPastQuestions({ posts, jobs }: { posts: Post[]; jobs
             { href: "/bank-jobs-in-nigeria", label: "Bank jobs" },
             { href: "/past-questions/civil-service", label: "Civil service past questions" },
             { href: "/cv-writing", label: "CV writing" },
-          ].map((r) => <Link className="cat" key={r.href} href={r.href}>{r.label}</Link>)}
+          ].map((r) => <Link prefetch={false} className="cat" key={r.href} href={r.href}>{r.label}</Link>)}
         </div>
       </section>
     </div>

@@ -35,7 +35,7 @@ export default async function DriversLanding() {
       <p style={{ margin: "0 0 8px", fontWeight: 700 }}>Where do you live? Tap your city to apply:</p>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
         {cities.map((c) => isOpen(c.job)
-          ? <Link key={c.id} className={cls} href={`/jobs/${c.id}#apply`} data-gate={c.title} data-job={c.id} data-mjc="1">I live in {c.city}: apply →</Link>
+          ? <Link prefetch={false} key={c.id} className={cls} href={`/jobs/${c.id}#apply`} data-gate={c.title} data-job={c.id} data-mjc="1">I live in {c.city}: apply →</Link>
           : <span key={c.id} className="co">{c.city}: no longer taking applications</span>)}
       </div>
     </div>
@@ -80,7 +80,7 @@ export default async function DriversLanding() {
           </ul>
           <h2>How to apply</h2>
           <p className="prose">Tap your city and fill in your name, phone and email. That&apos;s your application. You can also send your CV on the next page if you have one. Shortlisted drivers will be contacted by MJC Recruitment for the next steps.</p>
-          <p className="note">Never pay an employer or agent to get a job. Genuine employers don&apos;t charge for interviews, training or uniforms. <Link href="/terms">Report a problem</Link>.</p>
+          <p className="note">Never pay an employer or agent to get a job. Genuine employers don&apos;t charge for interviews, training or uniforms. <Link prefetch={false} href="/terms">Report a problem</Link>.</p>
         </div>
         <div>
           <div className="box">

@@ -79,7 +79,7 @@ export default function BulkPastQuestions({ defaultCategory = "graduate-trainee"
                   <td data-l="Title"><input value={r.title} maxLength={140} disabled={r.status !== "ready" || busy} onChange={(e) => set(i, { title: e.target.value })} style={{ width: "100%" }} /></td>
                   <td data-l="File" className="co">{r.file.name} · {(r.file.size / 1024 / 1024).toFixed(1)} MB</td>
                   <td data-l="Status">
-                    {r.status === "done" && r.id ? <Link href={`/admin/posts/${r.id}`}>✓ Live</Link>
+                    {r.status === "done" && r.id ? <Link prefetch={false} href={`/admin/posts/${r.id}`}>✓ Live</Link>
                       : r.status === "error" ? <span className="err" style={{ margin: 0 }}>{r.note}</span>
                       : r.status === "working" ? r.note : "Ready"}
                   </td>

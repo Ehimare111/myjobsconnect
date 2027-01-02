@@ -78,11 +78,11 @@ export default async function Landing({ path, h1, intro, jobFilter, partner, pag
     <div className="wrap landing">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: crumbs }} />
       {faqLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faqLd }} />}
-      <nav className="crumbs" aria-label="Breadcrumb"><Link href={home}>{t.jobs}</Link> › <span>{h1}</span></nav>
+      <nav className="crumbs" aria-label="Breadcrumb"><Link prefetch={false} href={home}>{t.jobs}</Link> › <span>{h1}</span></nav>
       <h1>{h1}</h1>
       <p className="lead">{intro}</p>
       {langLinks.length > 0 && (
-        <p className="langlinks"><span>{t.alsoIn}</span>{langLinks.map((l) => <Link key={l.href} href={l.href} hrefLang={l.hrefLang}>{l.label}</Link>)}</p>
+        <p className="langlinks"><span>{t.alsoIn}</span>{langLinks.map((l) => <Link prefetch={false} key={l.href} href={l.href} hrefLang={l.hrefLang}>{l.label}</Link>)}</p>
       )}
 
       <section>
@@ -93,15 +93,15 @@ export default async function Landing({ path, h1, intro, jobFilter, partner, pag
           {interleave(jobs.map((j) => <JobCard key={j.id} job={j} />), pagePartners.map((j) => <PartnerCard key={j.id} job={j} />))}
         </div>
         {!jobs.length && !featured.length && !pagePartners.length && (
-          <div className="empty">{t.noOpenings}<br /><br /><Link className="btn ghost" href={home}>{t.seeAllJobs}</Link></div>
+          <div className="empty">{t.noOpenings}<br /><br /><Link prefetch={false} className="btn ghost" href={home}>{t.seeAllJobs}</Link></div>
         )}
         {total > PER_PAGE && (
           <div className="pager">
-            {page > 1 && <Link className="btn ghost" href={href(1)}>{t.first}</Link>}
-            {page > 1 && <Link className="btn ghost" href={href(page - 1)}>{t.previous}</Link>}
+            {page > 1 && <Link prefetch={false} className="btn ghost" href={href(1)}>{t.first}</Link>}
+            {page > 1 && <Link prefetch={false} className="btn ghost" href={href(page - 1)}>{t.previous}</Link>}
             <span style={{ alignSelf: "center" }}>{t.pageOf(page, lastPage)}</span>
-            {page < lastPage && <Link className="btn ghost" href={href(page + 1)}>{t.next}</Link>}
-            {page < lastPage && <Link className="btn ghost" href={href(lastPage)}>{t.last}</Link>}
+            {page < lastPage && <Link prefetch={false} className="btn ghost" href={href(page + 1)}>{t.next}</Link>}
+            {page < lastPage && <Link prefetch={false} className="btn ghost" href={href(lastPage)}>{t.last}</Link>}
           </div>
         )}
       </section>

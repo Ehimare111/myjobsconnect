@@ -1,6 +1,6 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
 import handler from "vinext/server/fetch-handler";
-import { visitorPage } from "./src/lib/sharedPages";
+import { asksForData, visitorPage } from "./src/lib/sharedPages";
 
 export * from "vinext/server/fetch-handler";
 
@@ -29,6 +29,8 @@ const worker = {
   async fetch(request: Request, env: unknown, ctx: { exports?: unknown }): Promise<Response> {
     const shared = visitorPage(request);
     if (!shared) return handler.fetch(request, env as never, ctx as never);
+    // A web page instead of page data makes the browser open the link normally, so it gets the shared copy too.
+    if (asksForData(request)) return new Response("", { headers: { "content-type": "text/html", "cache-control": "no-store" } });
     const res = await (ctx.exports as Exports).SharedPage.fetch(shared);
     // Browsers ask again each time, so signing in or changing language shows at once.
     const headers = new Headers(res.headers);

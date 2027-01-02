@@ -108,7 +108,7 @@ export default function ApplyGate() {
           </div>
           {error && <p className="err" role="alert">{error}</p>}
           <button className="btn blue" type="submit">Continue to apply</button>
-          <p className="note">We may contact you about jobs that match your profession. See our <Link href="/privacy">privacy policy</Link>.</p>
+          <p className="note">We may contact you about jobs that match your profession. See our <Link prefetch={false} href="/privacy">privacy policy</Link>.</p>
           <DataJaraLine />
         </form>
       </div>

@@ -43,7 +43,7 @@ export default async function GraduateTraineeLanding() {
   const url = job?.apply_url || FALLBACK_URL;
   const apply = open
     ? <ApplyLink jobId={JOB_ID} url={url} />
-    : <p className="err">This programme is no longer taking applications here. <Link href="/">See other jobs</Link>.</p>;
+    : <p className="err">This programme is no longer taking applications here. <Link prefetch={false} href="/">See other jobs</Link>.</p>;
 
   return (
     <>
@@ -87,7 +87,7 @@ export default async function GraduateTraineeLanding() {
             Tap <strong>Apply for this job</strong>, fill in your name, phone and email, and we&apos;ll open Limeswood&apos;s application page in
             a new tab. You apply directly to Limeswood; myjobsconnect is a job board and is not part of the selection.
           </p>
-          <p className="note">Never pay an employer or agent to get a job. Genuine graduate programmes don&apos;t charge for applications, tests or interviews. <Link href="/terms">Report a problem</Link>.</p>
+          <p className="note">Never pay an employer or agent to get a job. Genuine graduate programmes don&apos;t charge for applications, tests or interviews. <Link prefetch={false} href="/terms">Report a problem</Link>.</p>
         </div>
         <div>
           <div className="box">

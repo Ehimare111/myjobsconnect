@@ -14,7 +14,7 @@ export default function AutoForm({ children, className }: { children: React.Reac
     return () => mq.removeEventListener("change", sync);
   }, []);
   return (
-    <Form ref={ref} action="/" className={className} onChange={(e) => e.currentTarget.requestSubmit()}>
+    <Form prefetch={false} ref={ref} action="/" className={className} onChange={(e) => e.currentTarget.requestSubmit()}>
       {children}
     </Form>
   );

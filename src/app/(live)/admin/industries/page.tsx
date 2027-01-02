@@ -32,8 +32,8 @@ export default async function AdminIndustries() {
               <tbody>
                 {names.map((n) => (
                   <tr key={n}>
-                    <td>{used[n] ? <Link href={jobsLink(n)}>{n}</Link> : n}</td>
-                    <td>{used[n] ? <Link href={jobsLink(n)}>{used[n]}</Link> : 0}</td>
+                    <td>{used[n] ? <Link prefetch={false} href={jobsLink(n)}>{n}</Link> : n}</td>
+                    <td>{used[n] ? <Link prefetch={false} href={jobsLink(n)}>{used[n]}</Link> : 0}</td>
                     <td style={{ textAlign: "right" }}>
                       <form action={removeIndustry}>
                         <input type="hidden" name="name" value={n} />
@@ -44,8 +44,8 @@ export default async function AdminIndustries() {
                 ))}
                 {removed.map((n) => (
                   <tr key={`removed-${n}`}>
-                    <td><Link href={jobsLink(n)}>{n}</Link> <span className="co">(removed from list)</span></td>
-                    <td><Link href={jobsLink(n)}>{used[n]}</Link></td>
+                    <td><Link prefetch={false} href={jobsLink(n)}>{n}</Link> <span className="co">(removed from list)</span></td>
+                    <td><Link prefetch={false} href={jobsLink(n)}>{used[n]}</Link></td>
                     <td></td>
                   </tr>
                 ))}

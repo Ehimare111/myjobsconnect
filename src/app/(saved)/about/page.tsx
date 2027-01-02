@@ -48,8 +48,8 @@ export default function About() {
       <h2>Contact us</h2>
       <p>Call or WhatsApp <a href={`tel:${tel}`}>{SUPPORT_PHONE}</a>, or email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.</p>
       <div className="cta">
-        <Link className="btn blue" href="/">Browse jobs</Link>
-        <Link className="btn ghost" href="/post">Post a job</Link>
+        <Link prefetch={false} className="btn blue" href="/">Browse jobs</Link>
+        <Link prefetch={false} className="btn ghost" href="/post">Post a job</Link>
       </div>
     </div>
   );

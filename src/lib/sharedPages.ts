@@ -12,13 +12,16 @@ const TRACKING = /^(?:utm_\w+|fbclid|gclid|gbraid|wbraid|msclkid|ttclid|igshid)$
 export function visitorPage(request: Request): Request | null {
   const url = new URL(request.url);
   if (request.method !== "GET" || NOT_SHARED.test(url.pathname) || url.hostname.startsWith("www.")) return null;
-  // Moving around the site asks for page data instead of a page.
   const h = request.headers;
-  if (h.has("rsc") || h.has("next-action") || url.searchParams.has("_rsc") || h.has("authorization")) return null;
+  if (h.has("next-action") || h.has("authorization")) return null;
   const cookies = h.get("cookie") ?? "";
   if (/(?:^|;\s*)sb-[^=;]+=/.test(cookies)) return null;
   const lang = cookies.match(new RegExp(`(?:^|;\\s*)${LANG_COOKIE}=([^;]*)`))?.[1];
   if (lang && lang !== "en") return null;
+  url.searchParams.delete("_rsc");
   for (const k of [...url.searchParams.keys()]) if (TRACKING.test(k)) url.searchParams.delete(k);
   return new Request(url, { headers: { accept: "text/html", host: url.host, "user-agent": "Mozilla/5.0 (myjobsconnect shared page)" } });
 }
+
+/** Following a link inside the site asks for page data instead of a whole page. */
+export const asksForData = (request: Request) => request.headers.has("rsc") || new URL(request.url).searchParams.has("_rsc");
